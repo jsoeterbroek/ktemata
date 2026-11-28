@@ -5,14 +5,18 @@
 // 12.6 V DC5521 charge jack, the 10 mm latching switch and a guarded air-flow opening, and it closes
 // the whole tray opening. There is no separate display frame any more.
 //
-// One joint: four M3 countersunk screws down through the top face into the tray's four Ø8 bosses
-// (pattern shared with r6_tray.scad). Those four points sit outside the panel's 192.96 x 110.76
-// outline, so no screw ever passes through the display. The panel is held by its own four M3
+// The Waveshare UPS Module 3S is mounted upside down on the underside of this deck, left of the
+// fan, on M3 bosses. The tray no longer carries the UPS.
+//
+// One joint: six M3 countersunk screws down through the top face into heat-set inserts in the
+// tray's wall gussets (pattern shared with r6_tray.scad). The screw bosses sit in the deck's solid
+// perimeter, so no screw ever passes through the display. The panel is held by its own four M3
 // inserts through the floor ring around a large central through-opening, entered from below once
 // the deck is out - the same service order r5 used.
 //
-// Coordinates: deck-local, y = 0 at the hinge edge, z = 0 at the underside (the plane that lands on
-// the bosses) and z = 13.5 at the visible top face. In the cassette the underside is at z 53, so the
+// Coordinates: deck-local, y = 0 at the hinge edge, z = 0 at the underside (the deck body; six
+// support pads project 5 mm below it) and z = 13.5 at the visible top face. In the cassette the
+// body underside is at z 53, so the
 // glass lands at 66.5: 1.5 mm proud of the tray's 65 mm rim and 7.9 mm under the Peli 1200 base's
 // 74.4 mm interior.
 //
@@ -39,9 +43,26 @@ R6D_R         = 5.2;                      // tray inner corner 5.5 less the clea
 R6D_T         = 13.5;                     // underside -> visible top face
 R6D_BASE      = 3;                        // material under the panel
 
-// The deck's four screws, in assembly (tray) coordinates. They are outside the panel outline by
-// more than a screw head; r6_tray.scad's R6T_DECK_BOSS must equal this list.
-R6D_BOSS      = [[9, 74], [9, 150], [224.5, 74], [224.5, 150]];
+// Six tray wall-gusset screw centres, in assembly (tray) coordinates. r6_tray.scad's
+// R6T_DECK_SUPPORTS must equal this list; its flat tops are 5 mm below this deck's underside.
+R6D_SUPPORTS = [
+    [20, 9.5, 0, 1],
+    [200, 9.5, 0, 1],
+    [14, 168.6, 0, -1],
+    [200, 168.6, 0, -1],
+    [9.5, 89.05, 1, 0],
+    [224, 89.05, -1, 0]
+];
+R6D_PAD_DROP = 5;                          // deck underside down to the support top
+R6D_PAD_D    = 10;                         // local boss that lands on the gusset
+// The bottom-right gusset at x 200 is under the display pocket. Its screw is driven from the
+// pocket floor before the panel is fitted; use an M3 low-head screw and remove the display to
+// service it. It is not accessible from the visible deck face.
+R6D_HIDDEN_SUPPORT = [200, 168.6];
+R6D_HIDDEN_HEAD = 5.0;
+function r6d_hidden(s) =
+    abs(s[0] - R6D_HIDDEN_SUPPORT[0]) < 0.01
+    && abs(s[1] - R6D_HIDDEN_SUPPORT[1]) < 0.01;
 
 // ---------------------------------------------------------------- panel
 R6D_PANEL     = [192.96, 110.76];         // Waveshare 7inch DSI LCD (C)
@@ -102,6 +123,20 @@ R6D_GRILLE_EMBED = 1.5;
 R6D_SCREW     = 3.4;                      // M3 clearance
 R6D_CSK       = 6.4;                      // 90 deg countersink for an M3 countersunk head
 
+// ---------------------------------------------------------------- under-deck UPS
+// UPS Module 3S: 93 x 60 x 21.1 mm, four O3 holes on an 86 x 46 mm pattern. The long axis is y
+// (left of the fan); its top two and lower-left holes land on deck material, while the lower-right
+// hole is over the through-opening and is intentionally left off the mount. The board sits 4 mm
+// below the deck on M3 inserts; the cells hang below it into the tray.
+R6D_UPS_W        = 60;
+R6D_UPS_L        = 93;
+R6D_UPS_X0       = 28;
+R6D_UPS_Y0       = 2;
+R6D_UPS_BOSS_D   = 8;
+R6D_UPS_STANDOFF = 4;
+R6D_UPS_H        = 21.1;
+R6D_UPS_HOLES = [[35, 5.5], [81, 5.5], [35, 91.5]];  // fourth hole at (81, 91.5) is over the opening
+
 // Pocket edges, deck-local (the pocket is the panel plus clearance).
 R6D_POCKET_X0 = R6D_PANEL_C[0] - R6D_POCKET[0]/2;   // 17.12
 R6D_POCKET_X1 = R6D_PANEL_C[0] + R6D_POCKET[0]/2;   // 210.78
@@ -135,21 +170,41 @@ for (p = R6D_PANEL_INSETS) {
     assert(px < R6D_OPEN_X0 || px > R6D_OPEN_X1 || py < R6D_OPEN_Y0 || py > R6D_OPEN_Y1,
            "a panel fixing insert would fall inside the through-opening");
 }
-for (b = R6D_BOSS)
-    assert(b[0] - R6D_TRAY_X0 - R6D_CLR < R6D_OPEN_X0
-           || b[0] - R6D_TRAY_X0 - R6D_CLR > R6D_OPEN_X1,
-           "a deck screw boss would fall inside the through-opening");
 assert(R6D_SLOT_Y > R6D_POCKET_Y0 && R6D_SLOT_Y + R6D_SLOT[1] < R6D_POCKET_Y1,
        "the panel lead slot must stay under the panel");
 assert(R6D_JACK[1] - R6D_RECESS/2 > 2 && R6D_SW[1] - R6D_RECESS/2 > 2,
        "a connector recess would break out of the deck's hinge edge");
 assert(abs(R6D_JACK[0] - R6D_SW[0]) > R6D_RECESS + 2,
        "the jack and switch recesses touch");
-for (b = R6D_BOSS)
-    assert(r6d_edge_dist(b[0] - R6D_TRAY_X0 - R6D_CLR, b[1] - R6D_TRAY_Y0 - R6D_CLR,
-                         R6D_POCKET_X0, R6D_POCKET_Y0, R6D_POCKET_X1, R6D_POCKET_Y1)
-             > R6D_CSK/2 + 1,
-           "a deck screw or its head would land in the panel pocket");
+for (s = R6D_SUPPORTS) {
+    bx = s[0] - R6D_TRAY_X0 - R6D_CLR;
+    by = s[1] - R6D_TRAY_Y0 - R6D_CLR;
+    if (r6d_hidden(s)) {
+        assert(by - R6D_HIDDEN_HEAD/2 > R6D_OPEN_Y1,
+               "the hidden support head reaches the through-opening");
+        assert(by + R6D_HIDDEN_HEAD/2 < R6D_POCKET_Y1,
+               "the hidden support head breaks out of the display pocket");
+    } else {
+        assert(r6d_edge_dist(bx, by, R6D_POCKET_X0, R6D_POCKET_Y0,
+                             R6D_POCKET_X1, R6D_POCKET_Y1) > R6D_CSK/2 + 1,
+               "a deck support screw or its head would land in the panel pocket");
+        assert(r6d_edge_dist(bx, by, R6D_OPEN_X0, R6D_OPEN_Y0,
+                             R6D_OPEN_X1, R6D_OPEN_Y1) > R6D_CSK/2 + 1,
+               "a deck support screw would land in the through-opening");
+    }
+    assert(bx > R6D_PAD_D/2 && bx < R6D_W - R6D_PAD_D/2
+           && by > R6D_PAD_D/2 && by < R6D_L - R6D_PAD_D/2,
+           "a support pad would break out of the deck edge");
+}
+for (s = R6D_SUPPORTS) {
+    bx = s[0] - R6D_TRAY_X0 - R6D_CLR;
+    by = s[1] - R6D_TRAY_Y0 - R6D_CLR;
+    assert(bx < R6D_UPS_X0 - 8 || bx > R6D_UPS_X0 + R6D_UPS_W + 8
+           || by < R6D_UPS_Y0 - 8 || by > R6D_UPS_Y0 + R6D_UPS_L + 8,
+           "a wall gusset runs into the under-deck UPS envelope");
+}
+assert(R6D_UPS_STANDOFF + R6D_UPS_H < 53 - 3,
+       "the under-deck UPS hangs below the tray floor");
 assert(R6D_FAN_C[1] - R6D_FAN_D/2 > 2
        && R6D_FAN_C[1] + R6D_FAN_D/2 < R6D_POCKET_Y0 - 2,
        "the fan opening must leave material at the hinge edge and panel pocket");
@@ -162,9 +217,22 @@ for (c = [R6D_JACK, R6D_SW])
 module r6d_box(x0, y0, x1, y1, z, h) translate([x0, y0, z]) cube([x1 - x0, y1 - y0, h]);
 
 // 90 deg M3 countersink opening in the visible top face at z = R6D_T.
-module r6d_csk(x, y)
-    translate([x, y, R6D_T - (R6D_CSK - R6D_SCREW)/2 - 0.02])
-        cylinder(d1=R6D_SCREW, d2=R6D_CSK + 1.4, h=(R6D_CSK - R6D_SCREW)/2 + 0.03);
+module r6d_csk(x, y, z=R6D_T, head=R6D_CSK)
+    translate([x, y, z - (head - R6D_SCREW)/2 - 0.02])
+        cylinder(d1=R6D_SCREW, d2=head + 1.4, h=(head - R6D_SCREW)/2 + 0.03);
+
+module r6d_support_pads() {
+    for (s = R6D_SUPPORTS)
+        translate([s[0] - R6D_TRAY_X0 - R6D_CLR,
+                   s[1] - R6D_TRAY_Y0 - R6D_CLR, -R6D_PAD_DROP])
+            cylinder(d=R6D_PAD_D, h=R6D_PAD_DROP + 0.01);
+}
+
+module r6d_ups_bosses() {
+    for (h = R6D_UPS_HOLES)
+        translate([h[0], h[1], -R6D_UPS_STANDOFF])
+            cylinder(d=R6D_UPS_BOSS_D, h=R6D_UPS_STANDOFF + 0.01);
+}
 
 module r6d_fan_cut() {
     translate([R6D_FAN_C[0], R6D_FAN_C[1], -1])
@@ -188,7 +256,11 @@ module r6d_fan_grille() {
 
 module r6_deck() union() {
     difference() {
-        linear_extrude(R6D_T) rrect(R6D_W, R6D_L, R6D_R);
+        union() {
+            linear_extrude(R6D_T) rrect(R6D_W, R6D_L, R6D_R);
+            r6d_support_pads();
+            r6d_ups_bosses();
+        }
         // panel pocket, opening in the top face; corners follow the panel's R8
         translate([R6D_PANEL_C[0] - R6D_POCKET[0]/2,
                    R6D_PANEL_C[1] - R6D_POCKET[1]/2, R6D_BASE])
@@ -199,13 +271,24 @@ module r6_deck() union() {
         // panel lead slot through the pocket floor
         r6d_box(R6D_SLOT_CX - R6D_SLOT[0]/2, R6D_SLOT_Y,
                 R6D_SLOT_CX + R6D_SLOT[0]/2, R6D_SLOT_Y + R6D_SLOT[1], -1, R6D_BASE + 2);
-        // 4 x M3 down into the tray's bosses
-        for (b = R6D_BOSS) {
-            bx = b[0] - R6D_TRAY_X0 - R6D_CLR;
-            by = b[1] - R6D_TRAY_Y0 - R6D_CLR;
-            translate([bx, by, -1]) cylinder(d=R6D_SCREW, h=R6D_T + 2);
-            r6d_csk(bx, by);
+        // 6 x M3 down through the pads into the tray's wall inserts
+        for (s = R6D_SUPPORTS) {
+            bx = s[0] - R6D_TRAY_X0 - R6D_CLR;
+            by = s[1] - R6D_TRAY_Y0 - R6D_CLR;
+            if (r6d_hidden(s)) {
+                translate([bx, by, -R6D_PAD_DROP - 1])
+                    cylinder(d=R6D_SCREW, h=R6D_BASE + R6D_PAD_DROP + 2);
+                r6d_csk(bx, by, R6D_BASE, R6D_HIDDEN_HEAD);
+            } else {
+                translate([bx, by, -R6D_PAD_DROP - 1])
+                    cylinder(d=R6D_SCREW, h=R6D_T + R6D_PAD_DROP + 2);
+                r6d_csk(bx, by);
+            }
         }
+        // 3 x M3 insert sockets for the under-deck UPS board
+        for (h = R6D_UPS_HOLES)
+            translate([h[0], h[1], -R6D_UPS_STANDOFF])
+                cylinder(d=M3_INS_D, h=M3_INS_H + 0.1);
         // 4 x M3 up into the panel's measured outer inserts, heads below the deck
         for (p = R6D_PANEL_INSETS)
             translate([R6D_PANEL_X0 + p[0], R6D_PANEL_Y0 + p[1], -1])
