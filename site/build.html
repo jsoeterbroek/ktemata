@@ -35,19 +35,43 @@
   STLs in the <a href="https://github.com/jsoeterbroek/ktemata">repository</a>.
 </p>
 
+<h2>R6 deck revision</h2>
+<p>
+  The full-face deck now has a rounded display pocket and a large central opening. The Waveshare
+  panel sits in a <b>193.66 × 111.46 × 10.5&nbsp;mm</b> pocket with <b>R8.35</b> corners: R8 on the
+  panel plus 0.35&nbsp;mm clearance. The glass still lands at 66.5&nbsp;mm above the host floor,
+  flush with the deck top.
+</p>
+<ul>
+  <li><b>Through-opening:</b> <b>107.9 × 102.5&nbsp;mm</b> through the pocket floor at deck-local
+  <code>x 60–167.9</code>, <code>y 60–162.5</code>. Measured from the deck outline, that leaves
+  <b>60&nbsp;mm side rails</b>, a <b>60&nbsp;mm fan/connector strip</b> and a <b>10&nbsp;mm far edge</b>.
+  The display bridges the opening.</li>
+  <li><b>Panel fixing:</b> four outer M3 inserts on the remaining floor ring; four M3 deck screws
+  outside the 192.96 × 110.76&nbsp;mm panel outline. Remove the deck first, then the panel.</li>
+  <li><b>Pi/Duo mounting:</b> the display’s four inner M2.5 standoffs now hang inside the opening.
+  There are no Ø6.5&nbsp;mm floor passages to clear.</li>
+  <li><b>Leads:</b> the 34 × 6&nbsp;mm slot at the hinge edge merges into the opening; the DSI and
+  touch tails drop straight into the tray.</li>
+</ul>
+<p class="note">
+  Source and dimensions: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R6.md">docs/R6.md</a>.
+  STL: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r6/ktemata_r6_deck.stl">ktemata_r6_deck.stl</a>.
+</p>
+
 <h2>Planned steps</h2>
 <p>Each heading becomes a section with its own photographs; the list is the running order, not the
 final wording.</p>
 
 <dl>
   <dt>01</dt><dd>Parts check — Pi&nbsp;5, NVMe Base Duo and drives, UPS Module 3S with three 18650 cells, 7inch DSI LCD (C), K06, Peli 1200, pad foam</dd>
-  <dt>02</dt><dd>Print the cassette — tray, deck and lid plate; orientation and profile</dd>
+  <dt>02</dt><dd>Print the cassette — tray, revised full-face deck (R8.35 display corners and central opening) and lid plate; orientation and profile</dd>
   <dt>03</dt><dd>Bolt the boards to the tray floor — the display/Pi/Duo stack and the UPS mounting posts</dd>
   <dt>04</dt><dd>Connect the UPS Module 3S harness and the 12.6&nbsp;V charge input</dd>
   <dt>05</dt><dd>Fit the three cells</dd>
   <dt>06</dt><dd>Glue the keyboard into the deck recess</dd>
-  <dt>07</dt><dd>Mount the display/Pi/Duo stack and the full-face deck</dd>
-  <dt>08</dt><dd>Route the DSI and touch leads through the deck slot and hinge side</dd>
+  <dt>07</dt><dd>Mount the display/Pi/Duo stack and the full-face deck; the inner standoffs hang into the through-opening</dd>
+  <dt>08</dt><dd>Route the DSI and touch leads through the hinge-edge slot and opening</dd>
   <dt>09</dt><dd>Close the case and check the closed-case clearances</dd>
   <dt>10</dt><dd>First boot, display rotation, hotspot, library install</dd>
 </dl>
