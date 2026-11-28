@@ -14,7 +14,7 @@ if [[ "${1:-}" != "--no-build" ]]; then
 fi
 
 # scp only adds/overwrites; remove files on the host if you delete one here.
-scp -q "$here"/*.html "$here/style.css" "$here/logo.svg" "$remote"
-scp -qr "$here/img" "$remote"
+scp "$here"/*.html "$here/style.css" "$here/logo.svg" "$remote"
+scp -r "$here/img" "$remote"
 
 echo "deployed to $remote"
