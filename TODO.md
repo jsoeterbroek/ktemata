@@ -12,3 +12,4 @@
 - [ ] Add a Raspberry Pi Active Cooler.
 - [ ] Add fan control based on CPU temperature.
 - [ ] Add a temperature sensor for the case interior.
+- [ ] Add two USB connector holes to `ktemata_r6_deck`.
