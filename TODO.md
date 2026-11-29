@@ -5,11 +5,11 @@
 - [ ] Create a proper build guide at https://ktemata.org/build.html.
 - [ ] Add a Raspberry Pi Case Fan.
 - [ ] Create a YouTube video.
+- [ ] simplify the 'Ask the library' search box in admin.
 
 ## R7 (on the horizon)
 
 - [ ] Add a physical button to disable display power (to conserve power when in Wi-Fi AP mode).
-- [ ] simplify the 'Ask the library' search box in admin
 - [ ] Add a Raspberry Pi Active Cooler.
 - [ ] Add fan control based on CPU temperature.
 - [ ] Add a temperature sensor for the case interior.
