@@ -2,8 +2,8 @@
 #
 #   cad/tools/export.py, cad/tools/render.py   stdlib only (drive the openscad CLI)
 #   cad/tools/paint.py                         matplotlib + numpy + Pillow
-#   work/scripts/crop.py                       Pillow (PDF page crops with a measurement grid)
-#   work/scripts/zim.py                        libzim (inspect/verify the Kiwix ZIM library)
+#   scripts/crop.py                            Pillow (PDF page crops with a measurement grid)
+#   scripts/zim.py                             libzim (inspect/verify the Kiwix ZIM library)
 #
 # libzim ships prebuilt wheels, so this never compiles anything. Do NOT substitute an
 # older lxml-based ZIM reader: lxml <= 5.2.2 fails to build against libxml2 >= 2.15

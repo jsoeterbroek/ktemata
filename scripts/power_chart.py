@@ -4,11 +4,11 @@
 Single source of truth for the numbers in that page. It prints the markdown tables and
 writes the two charts, so the prose, the tables and the images cannot drift apart.
 
-  python3 work/scripts/power_chart.py            # tables to stdout + charts to ../docs/
-  python3 work/scripts/power_chart.py --tables   # tables only
-  python3 work/scripts/power_chart.py --site     # dark-theme charts to ../site/img/
-  python3 work/scripts/power_chart.py --compare  # Prepper Disk charts + tables
-  python3 work/scripts/power_chart.py --emp      # EMP shielding tables
+  python3 scripts/power_chart.py            # tables to stdout + charts into docs/
+  python3 scripts/power_chart.py --tables   # tables only
+  python3 scripts/power_chart.py --site     # dark-theme charts to site/img/
+  python3 scripts/power_chart.py --compare  # Prepper Disk charts + tables
+  python3 scripts/power_chart.py --emp      # EMP shielding tables
 
 Inputs are measured where a measurement exists (see docs/POWER.md for the sources); the
 efficiency, depth-of-discharge, peak-sun-hour and panel-derate figures are assumptions and
@@ -21,7 +21,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DOCS = os.path.join(os.path.dirname(os.path.dirname(HERE)), "docs")
+DOCS = os.path.join(os.path.dirname(HERE), "docs")
 
 # ---------------- assumptions ----------------
 ETA = 0.88          # UPS Module 3S 3S -> 5 V converter, assumed

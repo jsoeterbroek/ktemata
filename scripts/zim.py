@@ -5,12 +5,12 @@ The ZIM files live on the external disk (default /run/media/joost/data/zim) and 
 listed in zim/zim.md. This tool reads each archive with libzim (no compiler needed; the
 libzim wheel is prebuilt) and prints what the Pi actually gets:
 
-  python3 work/scripts/zim.py                      # table of the library + totals
-  python3 work/scripts/zim.py --dir /path/to/zim   # a different library
-  python3 work/scripts/zim.py --check              # also verify checksums (slow)
-  python3 work/scripts/zim.py --missing            # list zim/zim.md entries not on disk
-  python3 work/scripts/zim.py --extra              # list on-disk files missing from zim.md
-  python3 work/scripts/zim.py --update-list        # rewrite zim/zim.md from the disk
+  python3 scripts/zim.py                      # table of the library + totals
+  python3 scripts/zim.py --dir /path/to/zim   # a different library
+  python3 scripts/zim.py --check              # also verify checksums (slow)
+  python3 scripts/zim.py --missing            # list zim/zim.md entries not on disk
+  python3 scripts/zim.py --extra              # list on-disk files missing from zim.md
+  python3 scripts/zim.py --update-list        # rewrite zim/zim.md from the disk
 
 Exit status is 1 when --check finds a corrupt archive, or when --missing finds listed
 files that are absent. Read-only: this never writes to a ZIM file.
@@ -25,8 +25,8 @@ except ImportError:
     sys.exit("libzim is missing: .venv/bin/pip install libzim")
 
 DEFAULT_DIR = "/run/media/joost/data/zim"
-LIST = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(
-    os.path.abspath(__file__)))), "zim", "zim.md")
+LIST = os.path.join(os.path.dirname(os.path.dirname(
+    os.path.abspath(__file__))), "zim", "zim.md")
 
 
 def human(n):

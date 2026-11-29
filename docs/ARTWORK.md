@@ -1,19 +1,19 @@
 # Desktop artwork: wallpaper and boot splash
 
-[`work/scripts/desktop-artwork.sh`](../work/scripts/desktop-artwork.sh) installs the Ktemata
+[`scripts/desktop-artwork.sh`](../scripts/desktop-artwork.sh) installs the Ktemata
 wallpaper and the early boot logo. It is a **separate step after**
-[`post-install.sh`](POST_INSTALL.md) and runs at **runlevel 5** — `graphical.target`:
+[`install_ktemata.sh`](POST_INSTALL.md) and runs at **runlevel 5** — `graphical.target`:
 
 ```bash
-sudo ./work/scripts/desktop-artwork.sh                  # logo + splash, now
-sudo ./work/scripts/desktop-artwork.sh --no-splash      # wallpaper only
-sudo ./work/scripts/desktop-artwork.sh --no-wallpaper   # splash only
-sudo ./work/scripts/desktop-artwork.sh --user ktemata   # other desktop account
-sudo ./work/scripts/desktop-artwork.sh --wait 120       # wait for the session bus
-./work/scripts/desktop-artwork.sh --dry-run             # print, change nothing
+sudo ./scripts/desktop-artwork.sh                  # logo + splash, now
+sudo ./scripts/desktop-artwork.sh --no-splash      # wallpaper only
+sudo ./scripts/desktop-artwork.sh --no-wallpaper   # splash only
+sudo ./scripts/desktop-artwork.sh --user ktemata   # other desktop account
+sudo ./scripts/desktop-artwork.sh --wait 120       # wait for the session bus
+./scripts/desktop-artwork.sh --dry-run             # print, change nothing
 ```
 
-`post-install.sh` installs the script as `/usr/local/lib/ktemata/desktop-artwork.sh`, copies
+`install_ktemata.sh` installs the script as `/usr/local/lib/ktemata/desktop-artwork.sh`, copies
 its assets to `/usr/local/share/ktemata/src/`, and enables
 **`ktemata-artwork.service`** (`Type=oneshot`, `WantedBy=graphical.target`,
 `ExecStart=… --user ktemata --wait 120`). It is **enabled, not started**, so the install cannot
@@ -30,8 +30,8 @@ sudo rm /usr/local/share/ktemata/.artwork-applied
 sudo systemctl start ktemata-artwork      # or run the script directly, which ignores the marker
 ```
 
-Why it is not in `post-install.sh`: applying the wallpaper goes through the desktop user's
-D-Bus session. Post-install is often run over SSH in a text console, where that `gsettings` call
+Why it is not in `install_ktemata.sh`: applying the wallpaper goes through the desktop user's
+D-Bus session. install_ktemata.sh is often run over SSH in a text console, where that `gsettings` call
 can block — which is how it hung. The script therefore:
 
 - refuses to apply the wallpaper without a session bus instead of waiting on one; `--wait N`
@@ -97,7 +97,7 @@ Notes:
 - The **rainbow square** before the firmware logo is separate: add `disable_splash=1` to
   `/boot/firmware/config.txt` to hide it (the script only hints at this).
 - **Plymouth** draws the second splash and keeps its own theme background.
-- Only the early splash is a static image; the console rotation from `post-install.sh --rotate`
+- Only the early splash is a static image; the console rotation from `install_ktemata.sh --rotate`
   applies after it.
 - Nothing changes on a machine with no `/boot/firmware/cmdline.txt`. `CMDLINE_FILE` overrides
   the path for tests.

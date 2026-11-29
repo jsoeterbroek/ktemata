@@ -8,7 +8,7 @@ part. What must not drift is the *link*: every block names its BOM item(s) in a 
 script fails if a block names an item the BOM does not have, or if two blocks claim the same item.
 
     kicad-cli sch export netlist --format kicadxml -o /tmp/kt.xml cad/kicad/r6/ktemata.kicad_sch
-    python3 work/scripts/check_bom.py /tmp/kt.xml
+    python3 scripts/check_bom.py /tmp/kt.xml
 
 Exit status 1 on a broken link; unclaimed BOM items are reported, not failed - they are the mechanical
 and cable parts, which have no symbol.

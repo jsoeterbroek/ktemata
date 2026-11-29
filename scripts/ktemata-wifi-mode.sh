@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ktemata Wi-Fi mode switch, installed as /usr/local/bin/ktemata-wifi-mode by post-install.sh.
+# Ktemata Wi-Fi mode switch, installed as /usr/local/bin/ktemata-wifi-mode by install_ktemata.sh.
 #
 # The desktop entry runs "ktemata-wifi-mode menu": pick client, access point, or radio off. The same
 # choices are available from a terminal, which is what the installer verifies.
@@ -17,7 +17,7 @@
 # whatever uplink is present. hostapd is not touched; images without NetworkManager are out of
 # scope.
 #
-# The AP profile is created on first use from /etc/ktemata/wifi.conf, which post-install.sh
+# The AP profile is created on first use from /etc/ktemata/wifi.conf, which install_ktemata.sh
 # writes from --hotspot-ssid/-pass/-addr/-band. Running the installer with --hotspot still
 # creates and starts the profile immediately; this helper is for switching afterwards.
 #
@@ -62,7 +62,7 @@ check_config_secure() {
     [ "$(id -u)" -eq 0 ] || return 0
     owner=$(stat -c '%u' "$f" 2>/dev/null || true)
     mode=$(stat -c '%a' "$f" 2>/dev/null || true)
-    [ "$owner" = 0 ] || die "$f must be owned by root; run post-install.sh"
+    [ "$owner" = 0 ] || die "$f must be owned by root; run install_ktemata.sh"
     case $mode in
         ''|*[!0-7]*) die "cannot check the permissions of $f" ;;
     esac
@@ -99,7 +99,7 @@ USAGE
   off       Radio off. NetworkManager keeps this across reboots.
 
 No argument is the same as 'menu'. AP_NAME, AP_WELCOME, AP_PASSWORD and the network
-settings are read from $CONFIG; post-install.sh writes it.
+settings are read from $CONFIG; install_ktemata.sh writes it.
 EOF
 }
 
@@ -250,7 +250,7 @@ configure_ap_profile() {
 # untouched; a profile created without it is open.
 ensure_ap_profile() {
     if [ ! -r "$CONFIG" ] && [ ! -r "$LEGACY_CONFIG" ]; then
-        die "neither $CONFIG nor $LEGACY_CONFIG exists; run post-install.sh"
+        die "neither $CONFIG nor $LEGACY_CONFIG exists; run install_ktemata.sh"
     fi
     if [ -n "$AP_PASS" ] && [ ${#AP_PASS} -lt 8 ]; then
         die "AP_PASSWORD needs 8-63 characters (WPA2); current length is ${#AP_PASS}"

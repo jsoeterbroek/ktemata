@@ -23,7 +23,7 @@ netlist:
 
 ```bash
 kicad-cli sch export netlist --format kicadxml -o /tmp/ktemata_r6.xml ktemata.kicad_sch
-python3 ../../../work/scripts/kicad_netlist_csv.py /tmp/ktemata_r6.xml \
+python3 ../../../scripts/kicad_netlist_csv.py /tmp/ktemata_r6.xml \
   -o ktemata_r6_connections.csv
 ```
 

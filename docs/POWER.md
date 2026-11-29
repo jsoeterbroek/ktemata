@@ -170,9 +170,9 @@ much ($500–800 against $150–300).
 Every figure on this page comes from one script, which also writes the two charts:
 
 ```bash
-python3 work/scripts/power_chart.py            # tables to stdout + charts into docs/
-python3 work/scripts/power_chart.py --tables   # tables only, no images
-python3 work/scripts/power_chart.py --site     # the dark-theme set used by site/power.html
+python3 scripts/power_chart.py            # tables to stdout + charts into docs/
+python3 scripts/power_chart.py --tables   # tables only, no images
+python3 scripts/power_chart.py --site     # the dark-theme set used by site/power.html
 ```
 
 Edit the measured constants at the top of that file (`K`, `PACK_WH`, `PACK_WH_35`, `NOMAD`,

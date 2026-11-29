@@ -20,9 +20,8 @@ __pycache__/
 # macOS Finder
 .DS_Store
 
-# Scratch / working files (keep the helper scripts)
+# Scratch / working files (scripts/ and work/patches/ stay tracked)
 work/*
-!work/scripts/
 !work/patches/
 
 # content from Kiwix library

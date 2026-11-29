@@ -54,7 +54,7 @@ Reboot, then confirm the gauge answers at `0x41`:
 sudo i2cdetect -y 2
 ```
 
-`post-install.sh --ups-i2c-alt-pins` applies the same overlay. On standard GPIO2/3 pins the UPS is on
+`install_ktemata.sh --ups-i2c-alt-pins` applies the same overlay. On standard GPIO2/3 pins the UPS is on
 bus 1 and the overlay is not needed; both cases use the same tray monitor, selected with `--i2c-bus`.
 
 ## Harness reference
@@ -77,5 +77,5 @@ the whole telemetry interface.
 - [ ] `sudo i2cdetect -y 2` lists `41`
 - [ ] GND shared between the UPS header and the Pi
 - [ ] 3.3 V and 5 V header pins left open at both ends
-- [ ] `sudo ./work/scripts/UPS_3S/install.sh --i2c-bus 2` installed
+- [ ] `sudo ./scripts/UPS_3S/install.sh --i2c-bus 2` installed
 - [ ] `ktemata-ups-tray --i2c-bus 2 --once` reports pack voltage, charge state and runtime

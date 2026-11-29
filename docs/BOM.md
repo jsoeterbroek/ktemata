@@ -7,7 +7,7 @@ Prices are indicative, in euro, for scale only.
 Wiring: the [`R6 KiCad project`](../cad/kicad/r6/ktemata.kicad_pro), with [`WIRING.md`](WIRING.md)
 for the assembly rules. **This list is not derived from the schematic** - it carries prices, suppliers,
 quantities and mechanical parts a schematic has none of - but the two are cross-checked: each schematic
-block names its item here in a `Part` field, and `python3 work/scripts/check_bom.py` fails if a block
+block names its item here in a `Part` field, and `python3 scripts/check_bom.py` fails if a block
 points at an item that does not exist. Re-export the netlist first (see `WIRING.md` §1).
 
 Design notes: [`R6.md`](R6.md).

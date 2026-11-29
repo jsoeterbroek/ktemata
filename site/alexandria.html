@@ -193,7 +193,7 @@ kiwix-serve --library output/library.xml</code></pre>
 
 <p>
   Ktemata already installs <code>kiwix-serve</code> and serves the library on <code>:8080</code>
-  (<code>work/scripts/post-install.sh --hotspot</code> makes it reachable at
+  (<code>scripts/install_ktemata.sh --hotspot</code> makes it reachable at
   <code>10.10.10.1:8080</code> from a phone or laptop). Adding books is therefore a copy and a
   restart: drop the <code>.zim</code> files into <code>/srv/kiwix/zim</code>, rebuild
   <code>library.xml</code> — the service does that on start — and the catalogue picks them up. There

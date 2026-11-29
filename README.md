@@ -82,7 +82,7 @@ python3 cad/tools/export.py --variant R6_PCH
 
 - [`docs/R6.md`](docs/R6.md) — R6 hardware and CAD specifications
 - [`cad/kicad/r6/README.md`](cad/kicad/r6/README.md) — KiCad design rules and board documentation
-- [`work/scripts/check_r6.sh`](work/scripts/check_r6.sh) — interference check script for R6 variants
+- [`scripts/check_r6.sh`](scripts/check_r6.sh) — interference check script for R6 variants
 
 ---
 

@@ -29,8 +29,8 @@ simply not installed.
 From the root of your fork:
 
 ```bash
-bash work/scripts/install-arm64-workflows.sh --dry-run   # preview
-bash work/scripts/install-arm64-workflows.sh             # apply
+bash scripts/install-arm64-workflows.sh --dry-run   # preview
+bash scripts/install-arm64-workflows.sh             # apply
 git add .github/workflows && git commit -m 'ci: build amd64 + arm64 images'
 git push
 ```

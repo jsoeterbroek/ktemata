@@ -63,7 +63,7 @@ python3 cad/tools/export.py r6_deck             # full-face deck with panel
 
 # Render and validate
 openscad -o out.png --render --imgsize=1400,1100 cad/assembly.scad
-bash work/scripts/check_r6.sh                   # interference check (HOST defaults to 1200)
+bash scripts/check_r6.sh                   # interference check (HOST defaults to 1200)
 python3 cad/tools/paint.py --rev R6             # paint patterns and masks
 ```
 

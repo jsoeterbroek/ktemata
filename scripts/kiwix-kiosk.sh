@@ -7,10 +7,10 @@
 #   kiwix-kiosk                  # start the kiosk (normally via the autostart entry)
 #   kiwix-kiosk --url URL        # show something else, e.g. a menu page
 #   kiwix-kiosk --app kiwix      # native kiwix-desktop instead of a browser
-#   kiwix-kiosk --selftest       # check the environment and exit (used by post-install)
+#   kiwix-kiosk --selftest       # check the environment and exit (used by install_ktemata.sh)
 #   kiwix-kiosk --stop           # stop a running kiosk
 #
-# Installed by work/scripts/post-install.sh --kiosk, which also writes the autostart entry.
+# Installed by scripts/install_ktemata.sh --kiosk, which also writes the autostart entry.
 # Works on X11 and on Wayland (Raspberry Pi OS Bookworm+ runs labwc/wlroots).
 
 set -euo pipefail

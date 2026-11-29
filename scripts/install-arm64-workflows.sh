@@ -29,7 +29,7 @@
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-src="$here/../patches/arm64-workflows"
+src="$here/../work/patches/arm64-workflows"
 files=(build-primary-image.yml build-sidecar-updater.yml build-disk-collector.yml)
 
 mode=install

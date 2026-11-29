@@ -414,7 +414,7 @@ function renderTable(zims) {
     if (ui.aiInstalled === false) {
       aiTone = 'bad';
       aiText = 'Unavailable';
-      aiTitle = 'KiwixRAG is not installed — run post-install-ai.sh';
+      aiTitle = 'KiwixRAG is not installed — run install_ai.sh';
       buttonText = '';
     } else if (state.failed) {
       aiTone = 'bad';
@@ -878,7 +878,7 @@ async function refreshAiStatus() {
     if (!state || state.installed === false) {
       ui.aiInstalled = false;
       if (ui.state) renderTable(ui.state.zims);
-      label.textContent = 'offline AI is not installed — run post-install-ai.sh';
+      label.textContent = 'offline AI is not installed — run install_ai.sh';
       setAiControls(false, 'offline AI is not installed');
       return;
     }

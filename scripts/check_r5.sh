@@ -1,9 +1,9 @@
 #!/bin/bash
 # Interference check: the cassette's printed parts against each other and the components.
-#   bash work/scripts/check_r5.sh            # default host (1200)
-#   HOST=1400 bash work/scripts/check_r5.sh  # bigger host interior
+#   bash scripts/check_r5.sh            # default host (1200)
+#   HOST=1400 bash scripts/check_r5.sh  # bigger host interior
 # A "HIT" whose bbox is flat in one axis is a zero-volume (tangent) contact and expected.
-cd "$(dirname "$0")/../../cad"
+cd "$(dirname "$0")/../cad"
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 extra=""
@@ -17,7 +17,7 @@ deck:oledbutton oledbutton:tray oledbutton:pi oledbutton:ups oledbutton:cells ol
 oledbutton:keyboard
 charger:deck charger:pi charger:ups charger:cells charger:tray charger:keyboard
 ups:cells pi:ups"
-report="../work/scripts/stl_report.py"
+report="../scripts/stl_report.py"
 for pr in $pairs; do
   f="$tmp/chk_${pr/:/_}.stl"
   out=$(timeout 300 openscad -o "$f" $extra -D "CHECK=\"$pr\"" assembly_r5.scad 2>&1)

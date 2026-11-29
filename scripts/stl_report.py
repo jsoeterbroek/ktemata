@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Describe an STL intersection exported by check_r5.sh.
 
-  python3 work/scripts/stl_report.py bbox  <file>   # bounding box of the overlap
-  python3 work/scripts/stl_report.py vol   <file>   # intersection volume in cm3
+  python3 scripts/stl_report.py bbox  <file>   # bounding box of the overlap
+  python3 scripts/stl_report.py vol   <file>   # intersection volume in cm3
 
 `bbox` is the original rule: a bbox flat in one axis is a tangent contact, not a collision.
 `vol` is for tools whose pieces meet over large faces (the corner mould): there only a

@@ -1,17 +1,17 @@
 #!/usr/bin/env bash
 # Ktemata desktop artwork: the wallpaper and the early boot splash.
 #
-# Split out of post-install.sh because applying the wallpaper needs the desktop user's
-# session bus; post-install is often run over SSH from a text console, where gsettings can
+# Split out of install_ktemata.sh because applying the wallpaper needs the desktop user's
+# session bus; install_ktemata.sh is often run over SSH from a text console, where gsettings can
 # block for a long time. Run this afterwards from the running desktop (runlevel 5 /
 # graphical.target):
 #
-#   sudo ./work/scripts/desktop-artwork.sh                  # logo + splash
-#   sudo ./work/scripts/desktop-artwork.sh --no-splash       # wallpaper only
-#   sudo ./work/scripts/desktop-artwork.sh --no-wallpaper    # splash only
-#   sudo ./work/scripts/desktop-artwork.sh --wallpaper mine.png
-#   sudo ./work/scripts/desktop-artwork.sh --user ktemata    # other desktop account
-#   ./work/scripts/desktop-artwork.sh --dry-run              # no root needed
+#   sudo ./scripts/desktop-artwork.sh                  # logo + splash
+#   sudo ./scripts/desktop-artwork.sh --no-splash       # wallpaper only
+#   sudo ./scripts/desktop-artwork.sh --no-wallpaper    # splash only
+#   sudo ./scripts/desktop-artwork.sh --wallpaper mine.png
+#   sudo ./scripts/desktop-artwork.sh --user ktemata    # other desktop account
+#   ./scripts/desktop-artwork.sh --dry-run              # no root needed
 #
 # Idempotent: re-running is safe. The splash takes effect on the next boot; the wallpaper
 # applies immediately when the session bus is reachable.
@@ -37,7 +37,7 @@ SHARE=/usr/local/share/ktemata
 # delete it to let the unit run again.
 DONE_MARKER="$SHARE/.artwork-applied"
 # Every external call is bounded: a dead session bus or a stalled initramfs must not hang
-# the operator, which is exactly why this step left post-install.
+# the operator, which is exactly why this step left install_ktemata.sh.
 TIMEOUT=30
 
 if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
@@ -55,11 +55,11 @@ die()       { log_warn "$*"; exit 1; }
 
 has_command() { command -v "$1" >/dev/null 2>&1; }
 
-# Assets live beside the checkout (docs/ or work/scripts/) during development and in
+# Assets live beside the checkout (docs/ or scripts/) during development and in
 # $SHARE/src on the installed system; look in both.
 find_asset() {
     local name=$1 candidate
-    for candidate in "$SCRIPT_DIR/../../docs/$name" "$SCRIPT_DIR/$name" "$SHARE/src/$name"; do
+    for candidate in "$SCRIPT_DIR/../docs/$name" "$SCRIPT_DIR/$name" "$SHARE/src/$name"; do
         [ -r "$candidate" ] && { printf '%s' "$candidate"; return 0; }
     done
     return 1
@@ -72,11 +72,11 @@ ${C_BOLD}$SCRIPT $SCRIPT_VERSION${C_OFF} — Ktemata wallpaper and boot splash
 ${C_BOLD}USAGE${C_OFF}
   [sudo] ./$SCRIPT [OPTION]...
 
-Run this after post-install.sh, from the desktop session (runlevel 5), so the wallpaper
+Run this after install_ktemata.sh, from the desktop session (runlevel 5), so the wallpaper
 can be applied through the live session bus.
 
 ${C_BOLD}OPTIONS${C_OFF}
-  -y, --yes              Accepted for symmetry with post-install.sh; nothing to confirm.
+  -y, --yes              Accepted for symmetry with install_ktemata.sh; nothing to confirm.
   -n, --dry-run          Print the commands instead of running them (no root needed).
       --user NAME        Desktop account to set the wallpaper for (default: \$SUDO_USER,
                          else the logged-in user, else ktemata).
@@ -98,7 +98,7 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
      it as the firmware logo (configure-splash, /lib/firmware/logo.tga, cmdline.txt)
   3. installs librsvg2-bin/imagemagick/file when missing (apt, root only)
 
-post-install.sh installs this script as /usr/local/lib/ktemata/desktop-artwork.sh and enables
+install_ktemata.sh installs this script as /usr/local/lib/ktemata/desktop-artwork.sh and enables
 ktemata-artwork.service at graphical.target (runlevel 5); the unit passes --wait and is
 conditioned on /usr/local/share/ktemata/.artwork-applied, so it runs once. The splash takes
 effect on the next boot. The wallpaper needs the desktop session: if the user has no session

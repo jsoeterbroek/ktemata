@@ -21,11 +21,11 @@ Reboot afterwards.
 The INA219 is at `0x41` on bus 2. Install the tray monitor for that bus:
 
 ```bash
-cd work/scripts/UPS_3S
+cd scripts/UPS_3S
 sudo ./install.sh --i2c-bus 2
 ```
 
-`post-install.sh --ups-i2c-alt-pins` applies the same overlay and bus choice. If you write your own
+`install_ktemata.sh --ups-i2c-alt-pins` applies the same overlay and bus choice. If you write your own
 script against the vendor-derived module, pass the bus explicitly — the default is bus 1:
 
 ```python
@@ -43,7 +43,7 @@ display driver:
 - Display driver circuit — gone
 
 Battery monitoring is the Pi's job: the UPS Module 3S already has its INA219 at `0x41` with a 0.1 Ω
-shunt, and `work/scripts/UPS_3S` reads it on bus 2 through the PCH header. The supplied DC5521 lead
+shunt, and `scripts/UPS_3S` reads it on bus 2 through the PCH header. The supplied DC5521 lead
 and self-lock button connect directly at the UPS, not on the carrier.
 
 ## Verification

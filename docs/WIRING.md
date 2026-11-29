@@ -45,9 +45,9 @@ Derived views, generated from the project — never edited by hand:
 kicad-cli sch export pdf -o ktemata_r6_wiring.pdf cad/kicad/r6/ktemata.kicad_sch
 kicad-cli sch erc --severity-all -o /tmp/ktemata_r6_erc.rpt cad/kicad/r6/ktemata.kicad_sch
 kicad-cli sch export netlist --format kicadxml -o /tmp/ktemata_r6.xml cad/kicad/r6/ktemata.kicad_sch
-python3 work/scripts/kicad_netlist_csv.py /tmp/ktemata_r6.xml \
+python3 scripts/kicad_netlist_csv.py /tmp/ktemata_r6.xml \
   -o cad/kicad/r6/ktemata_r6_connections.csv
-python3 work/scripts/check_bom.py /tmp/ktemata_r6.xml
+python3 scripts/check_bom.py /tmp/ktemata_r6.xml
 ```
 
 The PCH board is checked separately — ERC for the schematic, DRC for the PCB:
@@ -67,7 +67,7 @@ cannot drift from the schematic. Edit the schematic to change a connection; neve
 schematic has. The link between the two is a `Part` field on every block naming its BOM item, and
 
 ```bash
-python3 work/scripts/check_bom.py /tmp/kt.xml
+python3 scripts/check_bom.py /tmp/kt.xml
 ```
 
 fails if a block names an item the BOM does not have, or if two blocks claim the same one. BOM items with
@@ -93,7 +93,7 @@ Use the **R6** schematic for the prototyping build. The custom PCH is a separate
 5. **UPS gauge I²C.** Take SDA, SCL and GND from the UPS 2×4 header to Pi GPIO12/13 (physical pins 32/33)
    plus a ground pin; the header's 3.3 V and 5 V pins stay open. Enable
    `dtoverlay=i2c2-pi5,pins_12_13`, confirm the INA219 answers at `0x41` with `sudo i2cdetect -y 2`, then
-   install the tray monitor with `sudo ./work/scripts/UPS_3S/install.sh --i2c-bus 2`.
+   install the tray monitor with `sudo ./scripts/UPS_3S/install.sh --i2c-bus 2`.
 6. **Display software.** The Waveshare panel is not the automatically configured Touch Display 2. Validate
    the R6 overlay and touch operation on the intended Ubuntu release before final assembly.
 7. **First power-up.** Follow the R6 schematic with the Pi disconnected, verify the pack and regulated

@@ -4,7 +4,7 @@
 The device itself runs the kiosk; this is the maintenance page you open from a laptop on
 the same network (or over the hotspot) to add, inspect and remove archives.
 
-  python3 work/scripts/ktemata-admin.py --zim-dir /srv/kiwix/zim --auth-file /etc/ktemata/admin.conf
+  python3 scripts/ktemata-admin.py --zim-dir /srv/kiwix/zim --auth-file /etc/ktemata/admin.conf
 
 Nothing here needs a third-party package: http.server, JSON and subprocess cover it, which
 keeps the appliance free of a web framework to patch.
@@ -202,7 +202,7 @@ def ai_command(args, timeout=110):
     if not os.path.isfile(binary):
         raise AdminError(
             HTTPStatus.SERVICE_UNAVAILABLE,
-            "offline AI is not installed; run post-install-ai.sh",
+            "offline AI is not installed; run install_ai.sh",
         )
     try:
         result = subprocess.run(
@@ -352,7 +352,7 @@ def start_zim_ai_index(cfg, name):
     if known.returncode != 0:
         raise AdminError(
             HTTPStatus.SERVICE_UNAVAILABLE,
-            "ZIM index service is not installed; re-run post-install-ai.sh",
+            "ZIM index service is not installed; re-run install_ai.sh",
         )
     result = systemctl("start", "--no-block", unit, timeout=30)
     if result.returncode != 0:
@@ -601,7 +601,7 @@ class Library:
             if not os.path.isfile(self.cfg.helper):
                 raise AdminError(
                     HTTPStatus.SERVICE_UNAVAILABLE,
-                    f"{self.cfg.helper} not found; install it with post-install.sh",
+                    f"{self.cfg.helper} not found; install it with install_ktemata.sh",
                 )
             try:
                 proc = subprocess.run(

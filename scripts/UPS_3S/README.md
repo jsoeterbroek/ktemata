@@ -15,7 +15,7 @@ It uses the adjacent vendor-derived `INA219.py` without changing its calibration
 Standard Pi I²C wiring uses GPIO2/GPIO3 (physical pins 3/5), Linux bus `1`:
 
 ```bash
-cd work/scripts/UPS_3S
+cd scripts/UPS_3S
 sudo ./install.sh
 # Optional one-reading hardware smoke test:
 ktemata-ups-tray --once
@@ -52,7 +52,7 @@ ktemata-ups-tray --i2c-bus 2 --once
 The main repository installer can apply the same boot patch:
 
 ```bash
-sudo ./work/scripts/post-install.sh --ups-i2c-alt-pins
+sudo ./scripts/install_ktemata.sh --ups-i2c-alt-pins
 ```
 
 The boot overlay only creates the bus. The application's `--i2c-bus 2` selects it; changing the
@@ -123,5 +123,5 @@ On Raspberry Pi OS, the desktop user normally has access through the `i2c` group
 Run the deterministic model tests on any Python 3.10+ machine (no GTK, SMBus or UPS needed):
 
 ```bash
-python3 -m unittest discover -s work/scripts/UPS_3S -p 'test_*.py' -v
+python3 -m unittest discover -s scripts/UPS_3S -p 'test_*.py' -v
 ```

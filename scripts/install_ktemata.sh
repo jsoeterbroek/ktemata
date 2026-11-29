@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ktemata post-install for Ubuntu / Debian derivatives.
+# Ktemata installer for Ubuntu / Debian derivatives.
 #
 # Installs Kiwix (the offline library reader the device is built around), sets up the ZIM
 # library directory, and enables kiwix-serve as a systemd service so the library is reachable
@@ -7,14 +7,14 @@
 # leaves the library to Project NOMAD. Hardware checks target the Pi 5 and its directly attached
 # Waveshare UPS Module 3S on the simplified PCH.
 #
-#   sudo ./work/scripts/post-install.sh                 # update, install, enable the service
-#   sudo ./work/scripts/post-install.sh --sample        # also fetch one small ZIM to test with
-#   sudo ./work/scripts/post-install.sh --rotate left   # + turn the Touch Display 2 90 deg left
-#   sudo ./work/scripts/post-install.sh --kiosk         # + boot straight into the library
-#   sudo ./work/scripts/post-install.sh --hwtest-only   # just the hardware checks, change nothing
-#   ./work/scripts/post-install.sh --dry-run            # show what would happen (no root)
-#   sudo ./work/scripts/post-install.sh --no-service    # packages only
-#   sudo ./work/scripts/post-install.sh --no-update     # skip the system upgrade
+#   sudo ./scripts/install_ktemata.sh                 # update, install, enable the service
+#   sudo ./scripts/install_ktemata.sh --sample        # also fetch one small ZIM to test with
+#   sudo ./scripts/install_ktemata.sh --rotate left   # + turn the Touch Display 2 90 deg left
+#   sudo ./scripts/install_ktemata.sh --kiosk         # + boot straight into the library
+#   sudo ./scripts/install_ktemata.sh --hwtest-only   # just the hardware checks, change nothing
+#   ./scripts/install_ktemata.sh --dry-run            # show what would happen (no root)
+#   sudo ./scripts/install_ktemata.sh --no-service    # packages only
+#   sudo ./scripts/install_ktemata.sh --no-update     # skip the system upgrade
 #
 # Idempotent: re-running is safe, already-installed packages are skipped.
 # Tested on Ubuntu 24.04 (noble), amd64 and arm64.
@@ -147,7 +147,7 @@ die()         { log_error "$*"; exit 1; }
 
 usage() {
     cat <<EOF
-${C_BOLD}$SCRIPT $SCRIPT_VERSION${C_OFF} — Ktemata post-install (Ubuntu / Debian derivatives)
+${C_BOLD}$SCRIPT $SCRIPT_VERSION${C_OFF} — Ktemata installer (Ubuntu / Debian derivatives)
 
 ${C_BOLD}USAGE${C_OFF}
   [sudo] ./$SCRIPT [OPTION]...
@@ -1449,7 +1449,7 @@ install_hotspot_hostapd() {
     esac
 
     cat >/etc/hostapd/hostapd.conf <<APCONF
-# Ktemata library hotspot (written by post-install.sh)
+# Ktemata library hotspot (written by install_ktemata.sh)
 interface=wlan0
 driver=nl80211
 ssid=$HOTSPOT_SSID
@@ -1475,7 +1475,7 @@ APCONF
 
     # dnsmasq: DHCP on wlan0 only, and answer every name with this box so any URL works
     cat >/etc/dnsmasq.d/ktemata-hotspot.conf <<DNSCONF
-# Ktemata library hotspot (written by post-install.sh)
+# Ktemata library hotspot (written by install_ktemata.sh)
 interface=wlan0
 bind-interfaces
 dhcp-range=${HOTSPOT_ADDR%.*}.10,${HOTSPOT_ADDR%.*}.200,12h
@@ -1567,7 +1567,7 @@ install_wifi_switch() {
             (
                 umask 077
                 {
-                    printf '# Ktemata AP settings (post-install.sh)\n'
+                    printf '# Ktemata AP settings (install_ktemata.sh)\n'
                     printf '# AP_NAME is the NetworkManager profile; AP_WELCOME is the SSID clients see.\n'
                     if [ -r "$WIFI_SWITCH_LEGACY_CONF" ]; then
                         # It is about to be sourced as root; tighten it first.
@@ -1628,7 +1628,7 @@ install_wifi_switch() {
     local tmp
     tmp=$(mktemp)
     {
-        printf '# Ktemata Wi-Fi mode switch (post-install.sh)\n'
+        printf '# Ktemata Wi-Fi mode switch (install_ktemata.sh)\n'
         printf '# The helper is root-owned and accepts only client, ap and off.\n'
         printf '%s ALL=(root) NOPASSWD: %s client, %s ap, %s off\n' \
             "$user" "$WIFI_SWITCH_BIN" "$WIFI_SWITCH_BIN" "$WIFI_SWITCH_BIN"
@@ -1664,14 +1664,14 @@ EOF
 }
 
 # The offline AI is a separate installer: it downloads models and has its own config. Keep it
-# opt-in so a plain post-install does not turn a Pi into a slow model host.
+# opt-in so a plain install does not turn a Pi into a slow model host.
 install_offline_ai() {
     $WITH_AI || return 0
     log_stage "Offline AI"
     local dir script
     dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-    script="$dir/post-install-ai.sh"
-    [ -x "$script" ] || die "cannot find post-install-ai.sh next to this script"
+    script="$dir/install_ai.sh"
+    [ -x "$script" ] || die "cannot find install_ai.sh next to this script"
     if $DRY_RUN; then
         printf '%s  [dry-run]%s %s --yes --dry-run --zim-home %s\n' \
             "$C_YELLOW" "$C_OFF" "$script" "$LIBRARY_DIR"
@@ -2037,7 +2037,7 @@ grant_library_access() {
 }
 
 # Build $LIBRARY_XML only when the ZIM paths, sizes or mtimes change. The installed helper is
-# shared with ExecStartPre, so post-install and systemd use exactly the same cache and error paths.
+# shared with ExecStartPre, so the installer and systemd use exactly the same cache and error paths.
 rebuild_library() {
     $DRY_RUN && { printf '%s  [dry-run]%s build %s\n' "$C_YELLOW" "$C_OFF" "$LIBRARY_XML"; return 0; }
     install -d -m 0755 -o "$SERVICE_USER" -g "$SERVICE_USER" "$STATE_DIR"
@@ -2147,9 +2147,9 @@ install_artwork_unit() {
 
     local asset missing=0
     for asset in \
-        "$dir/../../docs/ktemata-wallpaper.svg" \
-        "$dir/../../docs/ktemata-splash.svg" \
-        "$dir/../../docs/ktemata-splash-portrait.svg" \
+        "$dir/../docs/ktemata-wallpaper.svg" \
+        "$dir/../docs/ktemata-splash.svg" \
+        "$dir/../docs/ktemata-splash-portrait.svg" \
         "$dir/ktemata-wallpaper.png" \
         "$dir/ktemata-splash.png"; do
         [ -r "$asset" ] || { log_warn "missing artwork asset: $asset"; missing=1; }
@@ -2168,9 +2168,9 @@ install_artwork_unit() {
     install -d -m 0755 /usr/local/lib/ktemata "$share/src"
     install -m 0755 "$dir/desktop-artwork.sh" "$dest"
     for asset in \
-        "$dir/../../docs/ktemata-wallpaper.svg" \
-        "$dir/../../docs/ktemata-splash.svg" \
-        "$dir/../../docs/ktemata-splash-portrait.svg" \
+        "$dir/../docs/ktemata-wallpaper.svg" \
+        "$dir/../docs/ktemata-splash.svg" \
+        "$dir/../docs/ktemata-splash-portrait.svg" \
         "$dir/ktemata-wallpaper.png" \
         "$dir/ktemata-splash.png"; do
         [ -r "$asset" ] && install -m 0644 "$asset" "$share/src/"
@@ -2484,7 +2484,7 @@ summary() {
     fi
     if $WITH_ARTWORK; then
         printf '  artwork   %s.service (graphical.target; next boot)\n' "$ARTWORK_SERVICE"
-        printf '  now       sudo ./work/scripts/desktop-artwork.sh  (from the desktop)\n'
+        printf '  now       sudo ./scripts/desktop-artwork.sh  (from the desktop)\n'
     fi
     if $WITH_KIOSK; then
         printf '  kiosk     %s autostarts kiwix-kiosk on login\n' "$KIOSK_USER"

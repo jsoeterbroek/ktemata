@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ktemata offline AI, installed and configured separately from the library post-install.
+# Ktemata offline AI, installed and configured separately from the library installer.
 #
 # Installs Ollama, pulls a small local model and an embedding model, installs the ktemata-ai CLI,
 # installs KiwixRAG (brunuff, https://github.com/brunuff/KiwixRAG) for ZIM retrieval,
@@ -8,9 +8,9 @@
 # localhost and the CLI is local. The library admin can build ZIM indexes and call
 # `ktemata-ai ask --json`.
 #
-#   sudo ./post-install-ai.sh --yes
-#   sudo ./post-install-ai.sh --model llama3.2:1b --no-ingest
-#   ./post-install-ai.sh --dry-run
+#   sudo ./install_ai.sh --yes
+#   sudo ./install_ai.sh --model llama3.2:1b --no-ingest
+#   ./install_ai.sh --dry-run
 #
 # The model download is the long part (about 2 GB for llama3.2:3b and 274 MB for the embeddings).
 

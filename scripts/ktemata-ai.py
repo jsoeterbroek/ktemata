@@ -721,7 +721,7 @@ def fix_index_owner(index: str, cfg: dict[str, str]) -> None:
 def cmd_zim_index(args: argparse.Namespace, cfg: dict[str, str]) -> int:
     root, venv_python, index_helper, query_helper = kiwixrag_paths(cfg)
     if not (os.path.isfile(venv_python) and os.path.isfile(index_helper)):
-        die("KiwixRAG is not installed; run: sudo ./work/scripts/post-install-ai.sh --yes")
+        die("KiwixRAG is not installed; run: sudo ./scripts/install_ai.sh --yes")
 
     zim_home = os.path.abspath(os.path.expanduser(cfg["AI_ZIM_HOME"]))
     if args.zim:
@@ -780,7 +780,7 @@ def cmd_zim_index(args: argparse.Namespace, cfg: dict[str, str]) -> int:
 def cmd_zim_ask(args: argparse.Namespace, cfg: dict[str, str]) -> int:
     root, venv_python, index_helper, helper = kiwixrag_paths(cfg)
     if not (os.path.isfile(venv_python) and os.path.isfile(helper)):
-        die("KiwixRAG is not installed; run: sudo ./work/scripts/post-install-ai.sh --yes")
+        die("KiwixRAG is not installed; run: sudo ./scripts/install_ai.sh --yes")
 
     zim_home = os.path.abspath(os.path.expanduser(cfg["AI_ZIM_HOME"]))
     zims = sorted(glob(os.path.join(zim_home, "*.zim")))

@@ -44,7 +44,7 @@ Wi-Fi. At 3.05 W that is ~152 mW of server power per connected device, against 5
 holding the Ktemata.
 
 Ktemata now does this too, so this is **no longer a difference in capability**. The Pi 5 has the
-same dual-band radio as the Prepper Disk's Pi 4B, and `post-install.sh --hotspot` builds the access
+same dual-band radio as the Prepper Disk's Pi 4B, and `install_ktemata.sh --hotspot` builds the access
 point (NetworkManager profile, else `hostapd` + `dnsmasq`) serving the same ZIM files to the same
 browsers. The cost is about 0.4 W, which moves r5 to 4.4 W and **220 mW per connected device** —
 the same league, with the machine keeping its own screen and battery while it serves.
@@ -117,7 +117,7 @@ repo, ZIM files from the Kiwix catalogue, no account, no content licence that ca
 company that can stop shipping. The Prepper Disk's exclusive content and curated UI are genuine value
 — and also a dependency.
 
-**It is repairable and inspectable at the source level.** The Pi-side software in `work/scripts/` is
+**It is repairable and inspectable at the source level.** The Pi-side software in `scripts/` is
 plain Python and shell you can read, with the I²C addresses and the UPS gauge protocol documented. A
 battery-percentage bug is a pull request, not a support ticket.
 
@@ -250,5 +250,5 @@ between.
   performance on plastic from [MAJR](https://www.majr.com/conductive-coatings-for-plastic-hardened-enclosures/).
   **No shielding-effectiveness measurement has been made on a Ktemata case, and none is planned
   until a prototype exists.**
-- Reproduce every number here with `python3 work/scripts/power_chart.py --compare` (power, cost,
-  per-reader) and `python3 work/scripts/power_chart.py --emp` (shielding geometry).
+- Reproduce every number here with `python3 scripts/power_chart.py --compare` (power, cost,
+  per-reader) and `python3 scripts/power_chart.py --emp` (shielding geometry).
