@@ -105,13 +105,9 @@
         </div>
       </div>
       <form id="ai-form" class="ai-form">
-        <label class="sr-only" for="ai-source">Answer source</label>
-        <select id="ai-source" aria-label="Answer source" disabled>
-          <option value="documents">Documents</option>
-        </select>
         <label class="sr-only" for="ai-question">Question</label>
         <input id="ai-question" type="text" name="question" maxlength="2000" autocomplete="off"
-               placeholder="Ask about the documents or an indexed ZIM…" disabled required>
+               placeholder="Ask about the indexed ZIMs…" disabled required>
         <button id="ai-ask" class="primary" type="submit" disabled>Ask</button>
       </form>
       <div id="ai-answer" class="ai-answer" hidden>
@@ -146,9 +142,6 @@
             </th>
             <th scope="col" class="when" aria-sort="none">
               <button class="sort" type="button" data-sort="mtime">Modified<span class="sort-mark" aria-hidden="true"></span></button>
-            </th>
-            <th scope="col" aria-sort="none">
-              <button class="sort" type="button" data-sort="index">Index<span class="sort-mark" aria-hidden="true"></span></button>
             </th>
             <th scope="col" aria-sort="none">
               <button class="sort" type="button" data-sort="ai">AI index<span class="sort-mark" aria-hidden="true"></span></button>

@@ -346,11 +346,6 @@ function aiStateFor(zim) {
 function sortValue(zim, key) {
   if (key === 'size') return Number(zim.size) || 0;
   if (key === 'mtime') return Number(zim.mtime) || 0;
-  if (key === 'index') {
-    if (ui.state?.index?.error) return 0;
-    if (ui.reindexing) return 2;
-    return zim.indexed ? 3 : 1;
-  }
   if (key === 'ai') {
     const state = aiStateFor(zim);
     if (state.failed) return 0;
@@ -408,27 +403,6 @@ function renderTable(zims) {
     when.className = 'when';
     when.textContent = relTime(zim.mtime);
     when.title = absTime(zim.mtime);
-
-    const index = document.createElement('td');
-    const indexBadge = document.createElement('span');
-    if (ui.state?.index?.error) {
-      indexBadge.className = 'badge bad';
-      indexBadge.textContent = 'Error';
-      indexBadge.title = ui.state.index.error;
-    } else if (ui.reindexing) {
-      indexBadge.className = 'badge busy';
-      indexBadge.textContent = 'Indexing';
-      indexBadge.title = 'library.xml is being rebuilt';
-    } else if (zim.indexed) {
-      indexBadge.className = 'badge ok';
-      indexBadge.textContent = 'Indexed';
-      indexBadge.title = 'Present in library.xml';
-    } else {
-      indexBadge.className = 'badge warn';
-      indexBadge.textContent = 'Not indexed';
-      indexBadge.title = 'Not in library.xml yet — rebuild the index to publish it';
-    }
-    index.append(indexBadge);
 
     const ai = document.createElement('td');
     ai.className = 'ai';
@@ -499,7 +473,7 @@ function renderTable(zims) {
     del.addEventListener('click', () => deleteZim(zim.name));
 
     act.append(download, del);
-    tr.append(name, size, when, index, ai, act);
+    tr.append(name, size, when, ai, act);
     rows.append(tr);
   }
   updateSortHeaders();
@@ -888,76 +862,31 @@ async function waitForAiIndex(name) {
   }
 }
 
-function renderSources(state, docsReady, zimReady, zims) {
-  const select = $('#ai-source');
+function setAiControls(enabled, reason = '') {
   const input = $('#ai-question');
   const button = $('#ai-ask');
-  const current = select.value;
-  select.replaceChildren();
-
-  if (state?.chunks) {
-    const option = document.createElement('option');
-    option.value = 'documents';
-    option.textContent = 'Documents';
-    option.disabled = !docsReady;
-    select.append(option);
-  }
-  if (zims.length) {
-    const group = document.createElement('optgroup');
-    group.label = 'ZIM archives';
-    if (zims.length > 1) {
-      const all = document.createElement('option');
-      all.value = 'zim:*';
-      all.textContent = 'All indexed ZIMs';
-      all.disabled = !zimReady;
-      group.append(all);
-    }
-    for (const zim of zims) {
-      const option = document.createElement('option');
-      option.value = `zim:${zim.name}`;
-      option.textContent = zim.name;
-      option.disabled = !zimReady;
-      group.append(option);
-    }
-    select.append(group);
-  }
-
-  const choices = Array.from(select.options)
-    .filter((option) => !option.disabled)
-    .map((option) => option.value);
-  if (choices.includes(current)) select.value = current;
-  else if (choices.length) select.value = choices[0];
-  const enabled = choices.length > 0;
-  select.disabled = !enabled;
   input.disabled = !enabled;
   button.disabled = !enabled;
-  select.title = enabled
-    ? 'Choose documents or a KiwixRAG-indexed ZIM'
-    : 'No indexed source with a pulled model';
+  input.title = enabled ? '' : reason;
+  button.title = enabled ? '' : reason;
 }
 
 async function refreshAiStatus() {
   const label = $('#ai-status');
-  const input = $('#ai-question');
-  const button = $('#ai-ask');
   try {
     const state = await api('/api/ai/status');
     if (!state || state.installed === false) {
       ui.aiInstalled = false;
-      renderSources(null, false, false, []);
       if (ui.state) renderTable(ui.state.zims);
       label.textContent = 'offline AI is not installed — run post-install-ai.sh';
-      input.disabled = true;
-      button.disabled = true;
+      setAiControls(false, 'offline AI is not installed');
       return;
     }
     if (state.error) {
       ui.aiInstalled = null;
-      renderSources(null, false, false, []);
       if (ui.state) renderTable(ui.state.zims);
       label.textContent = `offline AI · ${state.error}`;
-      input.disabled = true;
-      button.disabled = true;
+      setAiControls(false, state.error);
       return;
     }
 
@@ -976,99 +905,77 @@ async function refreshAiStatus() {
     );
     if (ui.state) renderTable(ui.state.zims);
 
+    if (!rag?.installed) {
+      label.textContent = 'offline AI · KiwixRAG is not installed';
+      setAiControls(false, 'KiwixRAG is not installed');
+      return;
+    }
+    if (!state.ollama) {
+      label.textContent = 'offline AI · Ollama is not running';
+      setAiControls(false, 'Ollama is not running');
+      return;
+    }
+    if (!zims.length) {
+      label.textContent = 'offline AI · no indexed ZIM yet — build a ZIM index';
+      setAiControls(false, 'No indexed ZIM');
+      return;
+    }
+
     const models = state.ollama_models || [];
     const hasModel = (wanted) =>
       Boolean(wanted) &&
       models.some((name) => name === wanted || name.startsWith(`${wanted}:`));
-    const docsReady = Boolean(state.chunks) && hasModel(state.model) && hasModel(state.embed_model);
-    const zimReady = zims.length > 0 && hasModel(rag?.model);
-    renderSources(state, docsReady, zimReady, zims);
-
-    if (!state.ollama) {
-      label.textContent = 'offline AI · Ollama is not running';
-      input.disabled = true;
-      button.disabled = true;
-      return;
-    }
-    if (!state.chunks && !zims.length) {
-      label.textContent = 'offline AI · no indexed source yet — run ingest or build a ZIM index';
-      input.disabled = true;
-      button.disabled = true;
-      return;
-    }
-    if (!docsReady && !zimReady) {
+    if (!hasModel(rag.model)) {
       label.textContent = 'offline AI · model not pulled — see docs/OFFLINE_AI.md';
-      input.disabled = true;
-      button.disabled = true;
+      setAiControls(false, 'The KiwixRAG model is not pulled');
       return;
     }
 
-    const when = state.last_ingest ? relTime(state.last_ingest) : 'never';
-    const parts = [];
-    if (state.chunks) {
-      parts.push(`${state.docs} documents`, `${state.chunks} chunks`, `indexed ${when}`);
-    }
-    if (zims.length) {
-      parts.push(`${rag.indexed}/${rag.files} ZIM AI`);
-    }
-    parts.push(docsReady ? state.model : rag.model);
-    label.textContent = `offline AI · ${parts.join(' · ')}`;
+    label.textContent = `offline AI · ${rag.indexed}/${rag.files} ZIM AI · ${rag.model}`;
+    setAiControls(true);
   } catch (err) {
     ui.aiInstalled = null;
-    renderSources(null, false, false, []);
     if (ui.state) renderTable(ui.state.zims);
     label.textContent = `offline AI · ${err.message}`;
-    input.disabled = true;
-    button.disabled = true;
+    setAiControls(false, err.message);
   }
 }
 
 async function askAi(event) {
   event.preventDefault();
-  const select = $('#ai-source');
   const input = $('#ai-question');
   const button = $('#ai-ask');
   const box = $('#ai-answer');
   const text = $('#ai-text');
   const sources = $('#ai-sources');
-  const choice = select.value;
   const question = input.value.trim();
-  if (!choice || !question) return;
-  const isZim = choice.startsWith('zim:');
-  const name = isZim ? choice.slice(4) : '';
+  if (!question) return;
 
   button.disabled = true;
   button.textContent = 'Thinking…';
   box.hidden = true;
   try {
-    const result = isZim
-      ? await api('/api/ai/zim-ask', { method: 'POST', json: { name, question } })
-      : await api('/api/ai/ask', { method: 'POST', json: { question } });
+    const result = await api('/api/ai/zim-ask', {
+      method: 'POST',
+      json: { name: '*', question },
+    });
     text.textContent = result.answer || '(the model returned an empty answer)';
     sources.replaceChildren();
     for (const [index, source] of (result.sources || []).entries()) {
       const item = document.createElement('li');
       const where = document.createElement('span');
-      if (isZim) {
-        where.textContent =
-          `[${index + 1}] ${source.zim ? `${source.zim} — ` : ''}` +
-          `${source.title || source.path} · chunk ${source.chunk}`;
-        item.append(where);
-      } else {
-        where.textContent = `[${index + 1}] ${source.path} · chunk ${source.ordinal}`;
-        const score = document.createElement('span');
-        score.className = 'score';
-        score.textContent = Number(source.score).toFixed(3);
-        item.append(where, score);
-      }
+      where.textContent =
+        `[${index + 1}] ${source.zim ? `${source.zim} — ` : ''}` +
+        `${source.title || source.path} · chunk ${source.chunk}`;
+      item.append(where);
       sources.append(item);
     }
     box.hidden = false;
   } catch (err) {
     toast(err.message, 'bad');
   } finally {
-    button.disabled = false;
     button.textContent = 'Ask';
+    button.disabled = input.disabled;
   }
 }
 

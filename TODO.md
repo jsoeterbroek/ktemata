@@ -5,7 +5,7 @@
 - [ ] Create a proper build guide at https://ktemata.org/build.html.
 - [ ] Add a Raspberry Pi Case Fan.
 - [ ] Create a YouTube video.
-- [ ] simplify the 'Ask the library' search box in admin.
+- [x] simplify the 'Ask the library' search box in admin.
 
 ## R7 (on the horizon)
 
