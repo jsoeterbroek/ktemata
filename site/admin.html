@@ -34,6 +34,13 @@
   <li><b>Dark / light</b><span>a theme that stays with the browser</span></li>
 </ul>
 
+<figure>
+  <img src="img/admin_1.png" width="800" height="605" loading="lazy"
+       alt="Ktemata admin overview: storage use, Kiwix service, library index, UPS power, and the ZIM archive table.">
+  <figcaption>The admin overview: storage, Kiwix service, library index, UPS power and the archive
+  table. The light/dark theme follows the browser.</figcaption>
+</figure>
+
 <h2>Storage &amp; archives</h2>
 <p>
   The top row combines disk use with the archive count and total ZIM size. Upload a ZIM by drag and
@@ -69,19 +76,30 @@
   in the background through a systemd unit, and shows the same four states as the library index. The
   page reports the article and chunk count when it finishes.
 </p>
+
+<figure>
+  <img src="img/admin_2.png" width="800" height="461" loading="lazy"
+       alt="Ask the library answer about economic mercantilism with six numbered source entries naming ZIM files, chapters and chunks.">
+  <figcaption>Ask the library: a local-model answer with numbered sources. Each source names the ZIM
+  archive, article and chunk.</figcaption>
+</figure>
+
 <p>
-  <b>Ask the library</b> has one question box and a source selector:
+  <b>Ask the library</b> has one question box. It queries every complete ZIM index, merges the chunks
+  by embedding distance, and answers from the best few. There is no source selector: all indexed ZIMs
+  are used every time.
 </p>
-<ul>
-  <li><b>Documents</b> searches the extracted document index;</li>
-  <li><b>a ZIM archive</b> queries that archive's Chroma index;</li>
-  <li><b>All indexed ZIMs</b> queries every complete index, merges the chunks by embedding distance,
-  and answers from the best few. Sources name the archive and chunk.</li>
-</ul>
 <p>
   The answer is local-model output, not a lookup. It can be wrong even when the retrieval is right; the
   source paths under the answer are the part to check.
 </p>
+
+<figure>
+  <img src="img/admin_3.png" width="800" height="415" loading="lazy"
+       alt="Ask the library answer about Rikki-Tikki-Tavi with six numbered sources from The Jungle Book ZIM.">
+  <figcaption>A second question over the same all-ZIM search path; the sources still name the archive
+  and chunk.</figcaption>
+</figure>
 
 <h2>Theme and access</h2>
 <p>
