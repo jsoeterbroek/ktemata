@@ -24,15 +24,13 @@
 <h1>Build guide</h1>
 <p class="deck">
   A step-by-step record of the R6 cassette build, with photographs and short video of each stage.
-  <b>This page is a placeholder.</b> The parts and the geometry are final enough to print; the
-  photographs are being shot during the build itself.
+  Steps 01–03 and 10 are written; the middle steps follow as the build progresses.
 </p>
 
 <p class="note">
-  <b>Status: not yet written.</b> Every step below is planned and will be filled in as the build
-  progresses. Until then, the measurements, print settings and fit checks live in
-  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R6.md">docs/R6.md</a>, and the
-  STLs in the <a href="https://github.com/jsoeterbroek/ktemata">repository</a>.
+  <b>Status: steps 01–03 and 10 written; 04–09 pending.</b> The measurements, print settings and fit
+  checks live in <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R6.md">docs/R6.md</a>,
+  and the STLs in the <a href="https://github.com/jsoeterbroek/ktemata">repository</a>.
 </p>
 
 <h2>R6 deck revision</h2>
@@ -63,35 +61,68 @@
   STL: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r6/ktemata_r6_deck.stl">ktemata_r6_deck.stl</a>.
 </p>
 
-<h2>Planned steps</h2>
-<p>Each heading becomes a section with its own photographs; the list is the running order, not the
-final wording.</p>
+<h2>Build steps</h2>
 
-<dl>
-  <dt>01</dt><dd>Parts check — Pi&nbsp;5, NVMe Base Duo and drives, UPS Module 3S with three 18650 cells, 7inch DSI LCD (C), K06, Peli 1200, pad foam</dd>
-  <dt>02</dt><dd>Print the cassette — tray, revised full-face deck (R8.35 display corners and central opening) and lid plate; orientation and profile</dd>
-  <dt>03</dt><dd>Mount the display/Pi/Duo stack and the upside-down UPS board on the deck underside</dd>
-  <dt>04</dt><dd>Connect the UPS Module 3S harness and the 12.6&nbsp;V charge input</dd>
-  <dt>05</dt><dd>Fit the three cells</dd>
-  <dt>06</dt><dd>Glue the keyboard into the deck recess</dd>
-  <dt>07</dt><dd>Mount the display/Pi/Duo stack and the full-face deck with six M3 screws; the inner standoffs hang into the through-opening</dd>
-  <dt>08</dt><dd>Route the DSI and touch leads through the hinge-edge slot and opening</dd>
-  <dt>09</dt><dd>Close the case and check the closed-case clearances</dd>
-  <dt>10</dt><dd>First boot, display rotation, hotspot, library install</dd>
-</dl>
-
-<h2>Photographs</h2>
+<h3>01–02 — Parts check and cassette print</h3>
 <p>
-  The first parts photo is below; more slots will be added per step as the build is photographed, using
-  the same figure style as the <a href="power.html">Power</a> page so captions and credits stay consistent.
+  Lay out the complete parts set first: Pi&nbsp;5, NVMe Base Duo and drives, UPS Module 3S with three
+  matched 18650 cells, 7inch DSI LCD (C), Rii K06 keyboard, Peli 1200 and pad foam. Check the printed
+  tray, full-face deck and lid plate against the display and board outlines before assembly.
+</p>
+<p>
+  Print the cassette floor-down as modelled. The deck uses the current R8.35 display pocket, central
+  opening and six wall-gusset screw pads; print it with the support pads on the bed. The lid plate
+  prints visible-face down. Deburr the screw holes and test-fit the heat-set inserts before assembly.
 </p>
 
 <figure>
   <img src="img/start.jpg" width="444" height="402" loading="lazy"
-       alt="R6 starting parts laid out on a table: yellow Peli case, printed tray and deck, display, keyboard, UPS Module 3S with three cells, NVMe Base Duo, PCH board, tools and fasteners.">
-  <figcaption>The starting parts for the R6 build: case, printed cassette, display, keyboard, UPS and
-  cells, NVMe storage, PCH, tools and fasteners.</figcaption>
+       alt="Prototype R6 parts laid out on a table: yellow Peli case, prototype printed tray and deck, display, keyboard, UPS Module 3S with three cells, NVMe Base Duo, PCH board, tools and fasteners.">
+  <figcaption><b>Prototype R6 parts, not the final R6.</b> This is the starting layout for the
+  prototype build; the final deck, UPS mounting and some printed parts differ. Use it as a parts
+  check, not as a dimensioned assembly drawing.</figcaption>
 </figure>
+
+<h3>03 — Display, Pi, NVMe and UPS stack</h3>
+<p>
+  Work on a soft surface with the display face-down. Bolt the Pi&nbsp;5 to the display’s inner M2.5
+  standoffs, fit the NVMe Base Duo underneath the Pi, and connect the DSI, touch and PCIe leads. The
+  UPS Module 3S mounts upside down on the deck underside, with its cells hanging into the tray; keep
+  the USB-C, charge and switch leads clear of the through-opening.
+</p>
+<p>
+  Test-fit the complete display/Pi/UPS subassembly before closing anything. The display should sit
+  flat in its pocket, the Pi and Duo should clear the opening, and the UPS board and cell holder
+  should clear the tray gussets.
+</p>
+
+<figure>
+  <img src="img/step3.png" width="600" height="450" loading="lazy"
+       alt="Step 3: Waveshare display face-down with Raspberry Pi 5, cooler, NVMe storage and UPS boards test-fitted on its rear standoffs.">
+  <figcaption>Step 3: display, Pi&nbsp;5, NVMe storage and UPS test-fitted on the bench before the
+  assembly goes into the cassette.</figcaption>
+</figure>
+
+<h3>04–09 — To follow</h3>
+<p>The remaining assembly write-ups and photographs will be added as the build progresses:</p>
+<ol start="4">
+  <li>Connect the UPS Module 3S harness and the 12.6&nbsp;V charge input.</li>
+  <li>Fit the three 18650 cells.</li>
+  <li>Glue the keyboard into the lid recess.</li>
+  <li>Mount the display/Pi/UPS stack and the full-face deck with six M3 screws.</li>
+  <li>Route the DSI and touch leads through the hinge-edge slot and opening.</li>
+  <li>Close the case and check the closed-case clearances.</li>
+</ol>
+
+<h3>10 — Install Ktemata</h3>
+<p>On the Pi, clone the repository and run the installer as root:</p>
+<pre><code>git clone https://github.com/jsoeterbroek/ktemata
+cd ktemata
+sudo bash scripts/install_ktemata.sh</code></pre>
+<p>
+  The installer handles everything: it downloads the required components and configures the
+  services. No separate service setup is needed.
+</p>
 
 <h2>Video</h2>
 <p>
