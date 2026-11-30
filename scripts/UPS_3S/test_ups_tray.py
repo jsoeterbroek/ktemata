@@ -1,10 +1,14 @@
 import math
+import tempfile
 import unittest
+import xml.etree.ElementTree as ET
+from pathlib import Path
 
 from ups_tray import (
     AlertState,
     BatteryModel,
     Reading,
+    cache_icon,
     format_duration,
     icon_name,
     parse_args,
@@ -97,6 +101,30 @@ class BatteryModelTests(unittest.TestCase):
         self.assertEqual(format_duration(0.4), "<1m")
         self.assertEqual(format_duration(59.6), "1h00m")
         self.assertEqual(format_duration(65, long=True), "1 h 05 min")
+
+
+class SmartUPSIconTests(unittest.TestCase):
+    def test_icons_show_charge_and_use_the_matching_state_color(self):
+        cases = (
+            ("normal", Reading(10.8, -1000, -10.0), "50", "#28b43c"),
+            ("charging", Reading(10.8, 1000, 10.0), "50", "#1e8cff"),
+            ("warning", Reading(10.08, 0, 0), "30", "#e6b414"),
+            ("critical", Reading(9.54, 0, 0), "15", "#dc2828"),
+        )
+        namespace = {"svg": "http://www.w3.org/2000/svg"}
+        with tempfile.TemporaryDirectory() as directory:
+            for state, reading, percent, color in cases:
+                with self.subTest(state=state):
+                    status = BatteryModel().update(reading)
+                    name, path = cache_icon(status, Path(directory))
+                    self.assertEqual(name, f"ups-{state}-{percent}")
+                    root = ET.fromstring(path.read_text(encoding="utf-8"))
+                    self.assertEqual(root.attrib["viewBox"], "0 0 64 64")
+                    self.assertEqual(
+                        root.find("svg:rect", namespace).attrib["fill"], color
+                    )
+                    self.assertEqual(root.find("svg:text", namespace).text, percent)
+            self.assertEqual(len(list(Path(directory).glob("*.svg"))), 4)
 
 
 class AlertStateTests(unittest.TestCase):

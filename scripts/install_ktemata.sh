@@ -170,7 +170,7 @@ ${C_BOLD}OPTIONS${C_OFF}
       --ups-i2c-alt-pins Add dtoverlay=i2c2-pi5,pins_12_13 for the UPS on Pi 5 GPIO12/13
                          (physical pins 32/33, Linux bus 2). Opt-in; reboot to apply.
       --no-brightness    Do not install the Waveshare Brightness app (Qt5 GUI).
-      --no-gui           Skip the desktop Kiwix app (headless / server installs).
+      --no-gui           Skip desktop applications and the UPS tray (headless / server installs).
       --no-update        Skip the system upgrade (apt full-upgrade).
       --rotate WHAT      Rotate the display: normal | left | right | inverted,
                          or 0|90|180|270 (degrees clockwise, as the kernel takes them).
@@ -236,7 +236,8 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
       for uploading and deleting ZIM files and controlling kiwix-serve unless --no-admin
   7. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
   8. adds the Waveshare 7inch DSI LCD (C) overlay unless --no-display-overlay
-  9. optionally enables UPS I2C on Pi 5 GPIO12/13 (--ups-i2c-alt-pins)
+  9. optionally enables UPS I2C on Pi 5 GPIO12/13 (--ups-i2c-alt-pins), and installs the
+     numbered UPS desktop tray unless --no-gui
  10. installs the Waveshare Brightness app unless --no-brightness / --no-gui
  11. optionally sets display rotation, autologin, kiosk, RTC charging and networking
      (including the desktop Wi-Fi mode switcher unless --no-wifi-switch)
@@ -906,6 +907,11 @@ install_packages() {
         done
         if apt-cache show libgl1 >/dev/null 2>&1; then pkgs+=(libgl1); fi
     fi
+    # The UPS monitor needs GTK, AppIndicator and desktop notifications in the user's session.
+    if $WITH_GUI; then
+        pkgs+=(python3 python3-gi python3-smbus gir1.2-gtk-3.0
+               gir1.2-ayatanaappindicator3-0.1 gir1.2-notify-0.7)
+    fi
     # desktop rotation is done with wlr-randr; only needed when a rotation was requested
     if [ -n "$ROTATE" ] && $WITH_GUI; then
         pkgs+=(wlr-randr)
@@ -928,8 +934,8 @@ install_packages() {
             log_warn "no chromium package in this archive; the kiosk will need another browser"
         fi
     fi
-    # the hardware report uses i2cdetect/vcgencmd; harmless if a package is unavailable
-    $WITH_HWTEST && pkgs+=(i2c-tools)
+    # The hardware report and UPS tray both use I2C tools.
+    if $WITH_HWTEST || $WITH_GUI; then pkgs+=(i2c-tools); fi
     # hwclock moved to util-linux-extra on Debian 12+ (still in util-linux on older releases)
     if apt-cache show util-linux-extra >/dev/null 2>&1; then
         pkgs+=(util-linux-extra)
@@ -2252,6 +2258,62 @@ setup_ups_i2c() {
     fi
 }
 
+# Install the numbered SmartUPS-style indicator and start it in the desktop user's session.
+install_ups_tray() {
+    log_stage "UPS desktop tray"
+    if ! $WITH_GUI; then
+        log_info "skipped (--no-gui)"
+        return 0
+    fi
+
+    local dir src lib bin bus user home group autostart
+    dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+    src="$dir/UPS_3S"
+    lib=/usr/local/lib/ktemata-ups-tray
+    bin=/usr/local/bin/ktemata-ups-tray
+    bus=1
+    $UPS_I2C_ALT_PINS && bus=2
+    user=${KIOSK_USER:-$AUTOLOGIN_USER}
+
+    local file
+    for file in ups_tray.py INA219.py ktemata-ups-tray; do
+        [ -r "$src/$file" ] || die "cannot find $src/$file"
+    done
+    id -u "$user" >/dev/null 2>&1 || die "no desktop user for the UPS tray: $user"
+    home=$(getent passwd "$user" | cut -d: -f6)
+    [ -d "$home" ] || die "home directory not found for $user"
+    group=$(id -gn "$user")
+    autostart="$home/.config/autostart"
+
+    if $DRY_RUN; then
+        printf '%s  [dry-run]%s install %s -> %s and %s\n' \
+            "$C_YELLOW" "$C_OFF" "$src" "$lib" "$bin"
+        printf '%s  [dry-run]%s write %s/ktemata-ups-tray.desktop (I2C bus %s)\n' \
+            "$C_YELLOW" "$C_OFF" "$autostart" "$bus"
+        return 0
+    fi
+
+    install -d -m 0755 -o root -g root "$lib/icons"
+    install -m 0755 -o root -g root "$src/ups_tray.py" "$lib/ups_tray.py"
+    install -m 0644 -o root -g root "$src/INA219.py" "$lib/INA219.py"
+    install -m 0644 -o root -g root "$src"/icons/*.svg "$lib/icons/"
+    install -m 0755 -o root -g root "$src/ktemata-ups-tray" "$bin"
+
+    install -d -m 0755 -o "$user" -g "$group" "$autostart"
+    cat >"$autostart/ktemata-ups-tray.desktop" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Ktemata UPS Monitor
+Comment=Numbered Waveshare UPS Module 3S battery and runtime indicator
+Exec=$bin --i2c-bus $bus
+Terminal=false
+X-GNOME-Autostart-enabled=true
+EOF
+    chown "$user:$group" "$autostart/ktemata-ups-tray.desktop"
+    chmod 0644 "$autostart/ktemata-ups-tray.desktop"
+    log_ok "$bin and $autostart/ktemata-ups-tray.desktop (I2C bus $bus)"
+}
+
 # Add the Waveshare DSI overlay to config.txt. The panel is not auto-detected on the Pi 5, so
 # without this it stays dark. Idempotent, one live line, backup kept once.
 setup_display_overlay() {
@@ -2489,6 +2551,9 @@ summary() {
     if $WITH_KIOSK; then
         printf '  kiosk     %s autostarts kiwix-kiosk on login\n' "$KIOSK_USER"
     fi
+    if $WITH_GUI; then
+        printf '  ups tray  numbered battery icon (next desktop login)\n'
+    fi
     if $WITH_AI; then
         printf '  ai        ktemata-ai ask "..." (see docs/OFFLINE_AI.md)\n'
     fi
@@ -2637,6 +2702,7 @@ main() {
     install_brightness
     setup_rotation
     install_autologin
+    install_ups_tray
     set_camera_autodetect_off
     setup_rtc_charge
     set_radio_off

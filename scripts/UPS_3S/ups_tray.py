@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import math
 import sys
+import tempfile
 import threading
 import time
 from collections import deque
@@ -162,6 +163,34 @@ def icon_name(status: Status) -> str:
     if status.severity in ("warning", "critical"):
         return "ups-" + status.severity
     return "ups-normal"
+
+
+def render_icon_svg(status: Status) -> str:
+    """Render SmartUPS-style numbered icons without adding a Pillow dependency."""
+    colors = {
+        "ups-charging": "#1e8cff",
+        "ups-critical": "#dc2828",
+        "ups-warning": "#e6b414",
+        "ups-normal": "#28b43c",
+    }
+    color = colors[icon_name(status)]
+    percent = round(status.percent)
+    return f"""<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect x="4" y="10" width="56" height="44" rx="6" fill="{color}"/>
+  <rect x="26" y="4" width="12" height="7" rx="1" fill="{color}"/>
+  <text x="32" y="41" fill="#ffffff" font-family="DejaVu Sans, sans-serif"
+        font-size="22" font-weight="700" text-anchor="middle">{percent}</text>
+</svg>
+"""
+
+
+def cache_icon(status: Status, directory: Path) -> tuple[str, Path]:
+    """Give every displayed percentage a distinct name so panels refresh the icon."""
+    name = f"{icon_name(status)}-{status.percent:.0f}"
+    path = directory / f"{name}.svg"
+    if not path.exists():
+        path.write_text(render_icon_svg(status), encoding="utf-8")
+    return name, path
 
 
 class SensorWorker(threading.Thread):
@@ -326,11 +355,12 @@ def run_tray(args: argparse.Namespace) -> int:
             self.model = model_from_args(args)
             self.alerts = AlertState()
             self.sensor_failed = False
+            self.icon_files = tempfile.TemporaryDirectory(prefix="ktemata-ups-icons-")
+            self.icon_dir = Path(self.icon_files.name)
             self.indicator = AppIndicator.Indicator.new_with_path(
                 APP_ID, "ups-unknown", AppIndicator.IndicatorCategory.HARDWARE, str(ICON_DIR)
             )
             self.indicator.set_title("Ktemata UPS 3S")
-            self.indicator.set_attention_icon_full("ups-critical", "Critical UPS battery")
             self.menu = Gtk.Menu()
             self.items = {}
             for key in ("state", "charge", "energy", "runtime", "pack", "power", "error"):
@@ -359,10 +389,12 @@ def run_tray(args: argparse.Namespace) -> int:
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 2, self.quit)   # SIGINT
             GLib.unix_signal_add(GLib.PRIORITY_DEFAULT, 15, self.quit)  # SIGTERM
 
-        def notify(self, summary: str, body: str, critical: bool = False) -> None:
+        def notify(
+            self, summary: str, body: str, critical: bool = False, icon: str | None = None
+        ) -> None:
             try:
                 notification = Notify.Notification.new(
-                    summary, body, "battery-low" if critical else "battery-caution"
+                    summary, body, icon or ("battery-low" if critical else "battery-caution")
                 )
                 notification.set_urgency(
                     Notify.Urgency.CRITICAL if critical else Notify.Urgency.NORMAL
@@ -396,8 +428,11 @@ def run_tray(args: argparse.Namespace) -> int:
             )
             self.items["power"].set_label(f"Instantaneous battery power: {reading.power_w:.3f} W")
             self.items["error"].set_label("Alerts only; automatic shutdown is not configured")
-            name = icon_name(status)
+            name, icon_path = cache_icon(status, self.icon_dir)
+            self.indicator.set_icon_theme_path(str(self.icon_dir))
             self.indicator.set_icon_full(name, f"UPS battery {status.severity}")
+            if status.severity == "critical":
+                self.indicator.set_attention_icon_full(name, "Critical UPS battery")
             self.indicator.set_label(tray_label(status), "100% · charging")
             self.indicator.set_status(
                 AppIndicator.IndicatorStatus.ATTENTION
@@ -409,7 +444,10 @@ def run_tray(args: argparse.Namespace) -> int:
                 if status.runtime_minutes is not None:
                     body += f"; about {format_duration(status.runtime_minutes, long=True)} left"
                 body += ". Connect the 12.6 V charger."
-                self.notify(f"UPS battery {status.severity}", body, status.severity == "critical")
+                self.notify(
+                    f"UPS battery {status.severity}", body, status.severity == "critical",
+                    icon=str(icon_path)
+                )
             return False
 
         def apply_error(self, error: str) -> bool:
@@ -422,12 +460,16 @@ def run_tray(args: argparse.Namespace) -> int:
             self.items["error"].set_label(
                 f"I2C bus {args.i2c_bus}, address 0x{args.address:02x}: {error}"
             )
+            self.indicator.set_icon_theme_path(str(ICON_DIR))
             self.indicator.set_icon_full("ups-unknown", "UPS sensor unavailable")
             self.indicator.set_label("UPS !", "UPS !")
             # ACTIVE selects the crossed-sensor icon; ATTENTION would select the low-battery icon.
             self.indicator.set_status(AppIndicator.IndicatorStatus.ACTIVE)
             if first_error:
-                self.notify("UPS monitor unavailable", error, critical=True)
+                self.notify(
+                    "UPS monitor unavailable", error, critical=True,
+                    icon=str(ICON_DIR / "ups-unknown.svg")
+                )
             return False
 
         def quit(self, *_args) -> bool:
@@ -435,8 +477,11 @@ def run_tray(args: argparse.Namespace) -> int:
             Gtk.main_quit()
             return False
 
-    TrayApp()
-    Gtk.main()
+    app = TrayApp()
+    try:
+        Gtk.main()
+    finally:
+        app.icon_files.cleanup()
     return 0
 
 

@@ -3,12 +3,13 @@
 Small GTK/AppIndicator monitor for the Waveshare UPS Module 3S and its INA219 at `0x41`.
 It uses the adjacent vendor-derived `INA219.py` without changing its calibration.
 
-- Tray charge estimate and estimated time remaining (on panels that render AppIndicator labels).
-- Click/right-click the icon for voltage, current, instantaneous power, usable Wh and runtime.
-- **Yellow** at low charge/runtime, **red** plus desktop notification at critical charge/runtime.
+- [SmartUPS](https://github.com/Xza85hrf/SmartUPS/)-style numbered icons show the charge estimate even on panels that hide AppIndicator labels.
+- Estimated time remaining and voltage, current, instantaneous power and usable Wh in the detail menu.
+- **Yellow** at low charge/runtime, **red** plus a matching desktop notification icon at critical charge/runtime.
 - Blue while charging; red crossed battery and one notification when the sensor disappears.
 - Notifications on escalation; critical reminders every five minutes. No notification spam while yellow.
-- No automatic shutdown and no writes except normal INA219 calibration/configuration registers.
+- No automatic shutdown and no UPS writes except normal INA219 calibration/configuration registers.
+  Numbered SVG icons are cached in a private temporary directory.
 
 ## Install
 
@@ -20,6 +21,9 @@ sudo ./install.sh
 # Optional one-reading hardware smoke test:
 ktemata-ups-tray --once
 ```
+
+The main `install_ktemata.sh` performs the same installation by default for GUI builds, using
+I²C bus 2 when `--ups-i2c-alt-pins` is selected and bus 1 otherwise. `--no-gui` omits the tray.
 
 The installer adds `~/.config/autostart/ktemata-ups-tray.desktop` for the user who invoked
 `sudo`, and starts the monitor at the next desktop login. To start it immediately in that
