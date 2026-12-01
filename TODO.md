@@ -2,7 +2,11 @@
 
 ## R6
 
-- [ ] Customise the html for kiwix-serve (ktemata look-and-feel)
+- [ ] Customise the html for kiwix-serve
+      - ktemata look-and-feel
+      - flag --blockexternal
+      - flag --customIndex
+
 - [ ] Create a proper build guide at https://ktemata.org/build.html.
 - [ ] Add a Raspberry Pi Case Fan.
 - [ ] Create a YouTube video.
