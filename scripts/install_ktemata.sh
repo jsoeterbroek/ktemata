@@ -228,10 +228,10 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
   1. checks it is running as root on a Debian derivative
   2. checks the Pi, display, UPS Module 3S gauge, RTC, storage and network
   3. updates the system (apt update + full-upgrade) unless --no-update
-  4. installs kiwix-tools (+ kiwix desktop app unless --no-gui)   [--library host]
+  4. installs kiwix-tools                                               [--library host]
   5. creates the ZIM library directory                            [--library host]
   6. writes and enables $SERVICE_NAME.service (kiwix-serve on :$SERVICE_PORT)  [--library host]
-     and adds a Firefox full-screen library icon to the desktop unless --no-gui
+     and installs ktemata-reader with a desktop launcher unless --no-gui
   6a. writes and enables $ADMIN_SERVICE.service: the library admin on :$ADMIN_PORT,
       for uploading and deleting ZIM files and controlling kiwix-serve unless --no-admin
   7. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
@@ -880,16 +880,9 @@ install_packages() {
 
     local pkgs=(curl ca-certificates)
     $HOST_LIBRARY && pkgs+=(kiwix-tools)
-    if $WITH_GUI && $HOST_LIBRARY; then
-        pkgs+=(kiwix)
-    fi
-    # The desktop shortcut opens the host library in Firefox's full-screen kiosk mode.
-    if $WITH_GUI && $HOST_LIBRARY && $WITH_SERVICE && ! has_command firefox; then
-        if apt-cache show firefox >/dev/null 2>&1; then
-            pkgs+=(firefox)
-        else
-            log_warn "Firefox is not available from this system's package sources"
-        fi
+    # Ktemata Reader is cloned and installed into the desktop user's own virtual environment.
+    if $WITH_GUI; then
+        pkgs+=(git python3-venv python3-pip)
     fi
     # The Waveshare Brightness app is a Qt5 GUI; add the libs it links when the archive has
     # them (t64 names on Debian 13, plain names on Ubuntu 24.04).
@@ -1750,7 +1743,7 @@ EOF
     fi
 }
 
-# Desktop shortcut for the management page, matching the Ktemata Library icon. The page is
+# Desktop shortcut for the management page, matching the Ktemata Reader icon. The page is
 # protected by HTTP Basic auth, so the browser prompts for /etc/ktemata/admin.conf credentials.
 install_admin_icon() {
     $WITH_GUI || return 0
@@ -1991,17 +1984,13 @@ enable_desktop_quick_exec() {
     log_ok "$conf (quick_exec=1)"
 }
 
-install_library_icon() {
-    if ! $WITH_GUI || ! $HOST_LIBRARY || ! $WITH_SERVICE; then
-        log_stage "Library desktop icon"
-        log_info "skipped (requires the host service and a desktop)"
+install_reader() {
+    if ! $WITH_GUI; then
+        log_stage "Ktemata Reader"
+        log_info "skipped (--no-gui)"
         return 0
     fi
-    log_stage "Library desktop icon"
-    if ! $DRY_RUN && ! has_command firefox; then
-        log_warn "Firefox is not installed; no library icon created"
-        return 0
-    fi
+    log_stage "Ktemata Reader"
 
     local user=${KIOSK_USER:-$AUTOLOGIN_USER}
     id -u "$user" >/dev/null 2>&1 || die "no desktop user: $user"
@@ -2009,30 +1998,25 @@ install_library_icon() {
     home=$(getent passwd "$user" | cut -d: -f6)
     [ -d "$home" ] || die "home directory not found for $user"
 
-    local desktop="$home/Desktop"
-    local entry="$desktop/ktemata-library.desktop"
+    local source="$home/ktemata-reader"
     if $DRY_RUN; then
-        printf '%s  [dry-run]%s write %s (Firefox kiosk on 127.0.0.1:%s)\n' \
-            "$C_YELLOW" "$C_OFF" "$entry" "$SERVICE_PORT"
+        printf '%s  [dry-run]%s clone/update %s as %s\n' "$C_YELLOW" "$C_OFF" "$source" "$user"
+        printf '%s  [dry-run]%s install reader with ZIM library %s and replace the browser desktop icon\n' \
+            "$C_YELLOW" "$C_OFF" "$LIBRARY_DIR"
         enable_desktop_quick_exec "$user" "$home"
         return 0
     fi
 
-    install -d -m 0755 -o "$user" -g "$(id -gn "$user")" "$desktop"
-    cat >"$entry" <<EOF
-[Desktop Entry]
-Type=Application
-Name=Ktemata Library
-Comment=Open the offline library full screen in Firefox
-Exec=/usr/bin/firefox --kiosk http://127.0.0.1:$SERVICE_PORT/
-Icon=firefox
-Terminal=false
-Categories=Education;Network;
-EOF
-    chown "$user":"$(id -gn "$user")" "$entry"
-    chmod 0755 "$entry"
+    if [ -d "$source/.git" ]; then
+        sudo -u "$user" -H git -C "$source" pull --ff-only origin main
+    elif [ -e "$source" ]; then
+        die "$source exists but is not a Git checkout; move it aside and rerun"
+    else
+        sudo -u "$user" -H git clone https://github.com/jsoeterbroek/ktemata-reader.git "$source"
+    fi
+    sudo -u "$user" -H "$source/install.sh" --zim-dir "$LIBRARY_DIR"
     enable_desktop_quick_exec "$user" "$home"
-    log_ok "$entry"
+    log_ok "$home/Desktop/ktemata-reader.desktop"
 }
 
 # The service runs as SERVICE_USER; every archive must be group-readable by it. Called again
@@ -2565,8 +2549,10 @@ summary() {
     if $WITH_HWTEST; then
         printf '  hardware  %d checks, %d failed, %d warning(s)\n' "$HW_CHECKS" "$HW_FAILS" "$HW_WARNS"
     fi
+    if $WITH_GUI; then
+        printf '  desktop   ktemata-reader (fullscreen, arrow-only)\n'
+    fi
     if $HOST_LIBRARY; then
-        printf '  desktop   kiwix (or "kiwix-desktop" if your release names it that way)\n'
         printf '  list      %s\n' "${SAMPLE_URL%/*}/"
     fi
 }
@@ -2695,13 +2681,13 @@ main() {
     setup_library
     install_service
     install_admin
-    install_library_icon
     install_artwork_unit
     setup_display_overlay
     setup_ups_i2c
     install_brightness
     setup_rotation
     install_autologin
+    install_reader
     install_ups_tray
     set_camera_autodetect_off
     setup_rtc_charge
