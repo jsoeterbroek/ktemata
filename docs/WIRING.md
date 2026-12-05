@@ -2,7 +2,8 @@
 
 Wiring is defined **in KiCad**, not here. Two self-contained KiCad 10 projects: the R6 system schematic and
 the R6 PCH, a single-sheet board project with its own PCB. Each is opened and checked on its own. **If this
-page and a schematic ever disagree, the schematic is right.**
+page and a schematic ever disagree, the schematic is right.** The one exception is the Pi 5 fan pair in
+§2 item 3: it plugs into the dedicated 4-pin header and has no schematic symbol.
 
 | Project | Path | Status |
 |---|---|---|
@@ -85,21 +86,32 @@ Use the **R6** schematic for the prototyping build. The custom PCH is a separate
 2. **Pi power.** Use the UPS manufacturer's Pi power lead. Never connect the bench USB-C supply and the UPS
    to the Pi simultaneously. No USB-PD capability is documented; verify loaded voltage, peripheral-current
    behaviour and `vcgencmd get_throttled` rather than relying on the desktop warning.
-3. **Nothing crosses the hinge.** The keyboard is wireless, the display lead stays inside the cassette, and
+3. **Case fan and splitter.** The Pi 5's dedicated 4-pin **JST-SH 1.0** fan header drives the Active
+   Cooler (BOM 27) and the deck fan (BOM 28) through the 2-way splitter (BOM 29). Pinout: **1 +5 V
+   (red), 2 PWM (blue), 3 GND (black), 4 tach (yellow)**. The plugs are keyed but small; verify pin 1
+   and continuity before power. Wire the splitter's male plug to the Pi; one socket carries all four
+   wires to the Active Cooler, the other **5 V, PWM and GND only** to the deck fan. Leave the deck
+   fan's tach open — cut it at the plug if the splitter commons all four pins — and never parallel the
+   two tach wires: the firmware's boot check must see the Active Cooler. Both fans are 5 V; keep the
+   pair under 0.5 A. Route the deck fan's lead inside the cassette from the deck's hinge strip to the
+   Pi; it must not cross the host hinge. After boot, confirm a non-zero `fan1_input` and a rising
+   `pwm1` under load. This harness is outside the KiCad project: the fan pair has no schematic symbol
+   and is not in the netlist. The drive curve is in [`COOLING.md`](COOLING.md).
+4. **Nothing crosses the hinge.** The keyboard is wireless, the display lead stays inside the cassette, and
    the lid plate is solid. Do not route any cable or ribbon across the case hinge.
-4. **One controller.** The Pi 5 is the only computer and the only I²C master. Its bus 2 carries the UPS
+5. **One controller.** The Pi 5 is the only computer and the only I²C master. Its bus 2 carries the UPS
    gauge; the Waveshare display's touch interface is a separate connection to the same Pi. Do not add a
    second bus master or a separate controller board.
-5. **UPS gauge I²C.** Take SDA, SCL and GND from the UPS 2×4 header to Pi GPIO12/13 (physical pins 32/33)
+6. **UPS gauge I²C.** Take SDA, SCL and GND from the UPS 2×4 header to Pi GPIO12/13 (physical pins 32/33)
    plus a ground pin; the header's 3.3 V and 5 V pins stay open. Enable
    `dtoverlay=i2c2-pi5,pins_12_13`, confirm the INA219 answers at `0x41` with `sudo i2cdetect -y 2`, then
    install the tray monitor with `sudo ./scripts/UPS_3S/install.sh --i2c-bus 2`.
-6. **Display software.** The Waveshare panel is not the automatically configured Touch Display 2. Validate
+7. **Display software.** The Waveshare panel is not the automatically configured Touch Display 2. Validate
    the R6 overlay and touch operation on the intended Ubuntu release before final assembly.
-7. **First power-up.** Follow the R6 schematic with the Pi disconnected, verify the pack and regulated
+8. **First power-up.** Follow the R6 schematic with the Pi disconnected, verify the pack and regulated
    outputs, then confirm the UPS gauge at `0x41` once the Pi is connected. Repeat the undervoltage check
    under load.
-8. **Proposal gate.** ERC and netlist validation are complete, but the UPS, display, spacer stack and
+9. **Proposal gate.** ERC and netlist validation are complete, but the UPS, display, spacer stack and
    thermal design still require the bench and fit gates in [`R6.md`](R6.md).
 
 ## 3. R6 PCH assembly rules
