@@ -36,12 +36,14 @@ PACK_WH_35 = 3 * 3.7 * 3.5  # 3.5 Ah cells = 38.9 Wh
 # Pi 5 4 GB: 3.0 W headless idle, 8.8 W all-core (raspberry.tips measurements, Oct 2026);
 # Waveshare 7inch DSI LCD (C): 5 V / 0.5 A = 2.5 W with backlight; SN740 NVMe: 0.5 W idle /
 # 4.7 W max. The 7-inch panel is ~1.1 W above R5's 5-inch panel.
+# Cooling: Active Cooler + 40 mm 4010 deck fan on the Pi 5's 5 V header. Neither current is
+# published; comparable 4010 fans draw 0.07-0.14 A. Model 0.3 W at low duty, 1.0 W at full.
 K = {
-    "screen off, Pi up":  (4.0, "Pi 3.0 + NVMe 0.5 + panel logic 0.3 + 0.2 W margin"),
-    "idle, screen on":    (6.2, "as above + 2.5 W 7-inch backlight"),
-    "reading / Kiwix":    (7.6, "idle + touch and page turns"),
-    "browsing + maps":    (9.8, "Chromium, one tab set"),
-    "heavy (video/CPU)":  (13.6, "~8.8 W CPU-bound + 7-inch display; thermally capped in R6"),
+    "screen off, Pi up":  (4.0, "Pi 3.0 + NVMe 0.5 + panel logic 0.3 + 0.2 W margin; fans off"),
+    "idle, screen on":    (6.5, "Pi 3.0 + NVMe 0.5 + 2.5 W backlight + 0.3 W fans + 0.2 W margin"),
+    "reading / Kiwix":    (7.9, "idle + touch and page turns"),
+    "browsing + maps":    (10.3, "Chromium, one tab set + 0.5 W fans"),
+    "heavy (video/CPU)":  (14.6, "~8.8 W CPU-bound + 7-inch display + 1.0 W fans; thermally capped"),
 }
 
 # Ktemata's Pi 5 has the same 2.4/5 GHz radio on board. R6 ships with it DISABLED by policy
@@ -107,6 +109,11 @@ def battery_wh(wh_day_at_pack):
 
 def eur_year(wh_day):
     return wh_day * 365 / 1000.0 * GRID
+
+
+def fmt_w(w):
+    """Whole watts above 20, one decimal below so 6.5 and 14.6 do not read as 6 and 15."""
+    return f"{w:.1f}" if w < 20 else f"{w:.0f}"
 
 
 def rows():
@@ -189,7 +196,7 @@ def chart_profile(path):
     for bars in (b1, b2):
         for b in bars:
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() * 1.08,
-                    f"{b.get_height():.0f}", ha="center", fontsize=8, color="#333")
+                    fmt_w(b.get_height()), ha="center", fontsize=8, color="#333")
     ax.set_yscale("log")
     ax.set_ylabel("power (W, log scale)", fontsize=9)
     ax.set_xticks(list(x))
@@ -414,7 +421,7 @@ def chart_site_profile(path):
     for bars in (b1, b2):
         for b in bars:
             ax.text(b.get_x() + b.get_width() / 2, b.get_height() * 1.1,
-                    f"{b.get_height():.0f}", ha="center", fontsize=8, color=SC["fg"])
+                    fmt_w(b.get_height()), ha="center", fontsize=8, color=SC["fg"])
     ax.set_yscale("log")
     ax.set_ylabel("watts (log)", fontsize=9)
     ax.set_xticks(x)

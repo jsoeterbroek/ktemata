@@ -18,8 +18,8 @@ device, so its profiles include screen-off and screen-on duty:
 | Platform (24/7, AI off) | Draw | Wh/day | Solar panel | Battery, 1 day | €/yr at €0.30/kWh |
 |---|---|---|---|---|---|
 | Ktemata R6 — screen off 24 h | 4.0 W (5 V) | 109 | 48 W | 128 Wh | €12 |
-| Ktemata R6 — 4 h reading + 20 h off | 4.6 W (5 V) | 125 | 55 W | 148 Wh | €14 |
-| Ktemata R6 — kiosk, display on 24 h | 6.2 W (5 V) | 169 | 74 W | 199 Wh | €19 |
+| Ktemata R6 — 4 h reading + 20 h off | 4.6 W (5 V) | 127 | 56 W | 149 Wh | €14 |
+| Ktemata R6 — kiosk, display on 24 h | 6.5 W (5 V) | 177 | 78 W | 209 Wh | €19 |
 | Ktemata R6 — Wi-Fi hotspot (est. +0.4 W) | 4.4 W (5 V) | 120 | 53 W | 141 Wh | €13 |
 | NOMAD budget (refurb SFF) | 14.5 W (wall) | 348 | 153 W | 409 Wh | €38 |
 | NOMAD recommended (UM890 class) | 8.0 W (wall) | 192 | 84 W | 226 Wh | €21 |
@@ -30,7 +30,7 @@ actually has to supply. Panel and daily-battery columns use 3.5 peak-sun-hours a
 0.85 depth of discharge. Those are assumptions, named in [Caveats](#caveats).
 
 **The 3S pack is a session buffer, not a 24/7 battery.** It holds 33.3 Wh with 3.0 Ah cells or
-38.9 Wh with 3.5 Ah cells. The 24/7 profiles need 128–199 Wh of battery for one day without sun;
+38.9 Wh with 3.5 Ah cells. The 24/7 profiles need 128–209 Wh of battery for one day without sun;
 R6 is carried and recharged, or run from the 12.6 V supply. The three-cell holder is the case's
 floor; a 6× pack does not fit.
 
@@ -43,11 +43,14 @@ Component draws, from measurements where measurements exist:
 | Pi 5 (4 GB) | 3.0 W headless; 3.6 W with Ethernet + USB + HDMI | 8.8 W all-core; up to 16 W with USB-SSD + 4K | [raspberry.tips Pi 5 measurements, Oct 2026](https://raspberry.tips/en/raspberrypi-tutorials/raspberry-pi-power-consumption-update-2026-all-models-compared) |
 | Waveshare 7inch DSI LCD (C) | 2.5 W (5 V / 0.5 A) with backlight | 2.5 W | Waveshare specification; ~1.1 W above R5's 5-inch panel |
 | NVMe, WD SN740 | ~0.5 W | 4.7 W max | drive datasheet; Pi 5 NVMe figures |
+| Cooling fans, Active Cooler + 40 mm 4010 | 0.3 W at low duty | 1.0 W both full | **estimate**: 5 V PWM on the Pi header; 0.5 W each at full, 0.5 W browsing. Comparable 4010 fans draw 0.07–0.14 A; Active Cooler current unpublished; measure by unplugging the pair at the INA219 |
 | UPS Module 3S, 3S → 5 V | — | η ≈ 0.88 **assumed** | not measured on this build |
 
-The R6 idle-screen-on figure is therefore **6.2 W** (Pi 3.0 + 7-inch panel 2.5 + NVMe 0.5 + 0.2 W margin), and heavy load is **13.6 W** (Pi load + 7-inch panel). R6's flat-open case has
-more airflow than R5's sealed host; the Pi still thermal-limits a sustained all-core load, so the
-heavy figure is a power ceiling, not a promise of indefinite full-speed operation.
+The R6 idle-screen-on figure is therefore **6.5 W** (Pi 3.0 + 7-inch panel 2.5 + NVMe 0.5 +
+fans 0.3 + 0.2 W margin), and heavy load is **14.6 W** (Pi load + 7-inch panel + 1.0 W fans).
+R6's flat-open case has more airflow than R5's sealed host; the Pi still thermal-limits a sustained
+all-core load, so the heavy figure is a power ceiling, not a promise of indefinite full-speed
+operation.
 
 **The Pi 5 will say its supply is not 5 A capable, and it is right.** The UPS Module 3S delivers
 5 V onto the Pi header; the Pi can only certify a 5 A supply by negotiating USB-C PD, which no
@@ -68,13 +71,13 @@ States and runtime. The pack column applies η = 0.88 and 0.85 usable depth of d
 | State (R6) | 5 V rail | at pack | runtime, 33.3 Wh | runtime, 38.9 Wh |
 |---|---|---|---|---|
 | screen off, Pi up | 4.0 W | 4.5 W | 6.2 h | 7.3 h |
-| idle, screen on | 6.2 W | 7.0 W | 4.0 h | 4.7 h |
-| reading / Kiwix | 7.6 W | 8.6 W | 3.3 h | 3.8 h |
-| browsing + maps | 9.8 W | 11.1 W | 2.5 h | 3.0 h |
-| heavy (video/CPU) | 13.6 W | 15.5 W | 1.8 h | 2.1 h |
+| idle, screen on | 6.5 W | 7.4 W | 3.8 h | 4.5 h |
+| reading / Kiwix | 7.9 W | 9.0 W | 3.2 h | 3.7 h |
+| browsing + maps | 10.3 W | 11.7 W | 2.4 h | 2.8 h |
+| heavy (video/CPU) | 14.6 W | 16.6 W | 1.7 h | 2.0 h |
 
-R6's shipped three-cell pack gives a useful **3.3–4.0 h reading/idle buffer** with 3.0 Ah cells,
-or **3.8–4.7 h** with 3.5 Ah cells. The conservative headline remains about **2–3 h** for mixed
+R6's shipped three-cell pack gives a useful **3.2–3.8 h reading/idle buffer** with 3.0 Ah cells,
+or **3.7–4.5 h** with 3.5 Ah cells. The conservative headline remains about **2–3 h** for mixed
 screen-on use; screen-off server duty is longer. These are calculated estimates, not discharge
 measurements on the current pack.
 
@@ -124,7 +127,7 @@ ThinkCentre M710q 11–13 W, M920q 12–15 W, M75q Gen 2 ≈ 12 W (same series);
 
 | Platform | Idle | Load | Ratio load/idle |
 |---|---|---|---|
-| Ktemata R6 | 6.2 W (5 V) | 13.6 W (5 V) | 2.2x |
+| Ktemata R6 | 6.5 W (5 V) | 14.6 W (5 V) | 2.2x |
 | NOMAD budget (refurb SFF) | 14.5 W | 50 W | 3.4x |
 | NOMAD recommended (UM890 class) | 8.0 W | 85 W | 10.6x |
 | NOMAD power (+RTX 3060) | 35.0 W | 250 W | 7.1x |
@@ -139,14 +142,14 @@ much ($500–800 against $150–300).
 
 | | Ktemata R6 | NOMAD budget | NOMAD recommended | NOMAD power |
 |---|---|---|---|---|
-| Energy per day (24/7) | **96–149 Wh at 5 V; 109–169 Wh at pack** | 348 Wh | 192 Wh | 840 Wh |
-| Solar panel to sustain it | **48–74 W** | 153 W | 84 W | 369 W |
-| Battery for 1 day without sun | **128–199 Wh** | 409 Wh | 226 Wh | 988 Wh |
-| Typical continuous draw | 4.0–6.2 W (5 V) | 14.5 W | 8.0 W | 35 W |
-| Ratio to Ktemata (4 h reading) | 1.0× | 3.2× | 1.7× | 7.6× |
+| Energy per day (24/7) | **96–156 Wh at 5 V; 109–177 Wh at pack** | 348 Wh | 192 Wh | 840 Wh |
+| Solar panel to sustain it | **48–78 W** | 153 W | 84 W | 369 W |
+| Battery for 1 day without sun | **128–209 Wh** | 409 Wh | 226 Wh | 988 Wh |
+| Typical continuous draw | 4.0–6.5 W (5 V) | 14.5 W | 8.0 W | 35 W |
+| Ratio to Ktemata (4 h reading) | 1.0× | 3.1× | 1.7× | 7.5× |
 | Grid cost per year | €12–19 | €38 | €21 | €92 |
 
-- **On identical 24/7 duty, Ktemata uses 1.7–7.6× less energy than any NOMAD tier**, and it is the
+- **On identical 24/7 duty, Ktemata uses 1.7–7.5× less energy than any NOMAD tier**, and it is the
   only one of the four whose shipped battery can run it at all. The 33.3 Wh pack gives a
   recommended NOMAD box roughly 3.1 h idle or 0.3 h loaded, so the pack is a handheld buffer, not
   a station battery.
@@ -156,12 +159,12 @@ much ($500–800 against $150–300).
   fair single number, so this page does not claim one.
 - **The power tier is in a different class.** A 24/7 RTX build (840 Wh/day, 369 W of panel) is a
   fixed installation with a battery bank, not something you carry. Its idle draw alone (35 W) is
-  4.6× Ktemata's reading draw (7.6 W).
+  4.4× Ktemata's reading draw (7.9 W).
 - **The 20–30 W panel in this repository cannot run any NOMAD tier 24/7.** At 3.5 peak-sun-hours
-  and 0.65 derate it delivers ≈ 46–68 Wh/day, i.e. 42–62 % of Ktemata's 4 h reading profile
-  (110 Wh/day). A 24/7 role needs the 48–74 W in the table, not the 20–30 W the BOM lists.
-- **Ktemata's own pack does not cover a 24/7 day.** 128–199 Wh is what the 24/7 profiles need;
-  the shipped 33.3 Wh is a 3–4 h screen-on buffer (1.8 h at heavy load) or 6.2 h screen-off. That
+  and 0.65 derate it delivers ≈ 46–68 Wh/day, i.e. 41–61 % of Ktemata's 4 h reading profile
+  (112 Wh/day). A 24/7 role needs the 48–78 W in the table, not the 20–30 W the BOM lists.
+- **Ktemata's own pack does not cover a 24/7 day.** 128–209 Wh is what the 24/7 profiles need;
+  the shipped 33.3 Wh is a 3.2–3.8 h screen-on buffer (1.7 h at heavy load) or 6.2 h screen-off. That
   is a design statement, not a shortfall: the device is carried and recharged, and the three-cell
   3S holder is the case's floor.
 
@@ -186,6 +189,9 @@ step as well.
 - **Assumptions, not measurements**: η = 0.88 for the UPS Module 3S 3S → 5 V converter, 0.85
   usable depth of discharge, 3.5 peak-sun-hours, 0.65 panel derate, €0.30/kWh. The Module 3S's
   INA219 at I²C 0x41 reports the pack side directly; that is the measurement to make first.
+- **The fan pair is modelled, not measured.** 0.3 W at low duty and 1.0 W at full for the Active
+  Cooler plus the 40 mm 4010; neither current is published. Unplug both fans and read the INA219
+  to replace the estimate.
 - **Cell capacity drives the runtime.** 3.0 Ah cells give 33.3 Wh, 3.5 Ah cells 38.9 Wh (+17 %);
   both columns are in the table because the BOM fixes only the 3.0–3.5 Ah range.
 - **3S is not 2S.** The UPS Module 3S needs a **12.6 V / 2 A** charge source and a 3S solar/crank

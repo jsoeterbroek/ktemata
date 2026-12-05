@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Power — Ktemata R6</title>
-<meta name="description" content="Ktemata R6 power budget: 4.0 W screen off, 6.2 W with the 7-inch display lit, 33.3/38.9 Wh 3S 18650 pack, and 3.3–4.0 h reading/idle runtime.">
+<meta name="description" content="Ktemata R6 power budget: 4.0 W screen off, 6.5 W with the 7-inch display lit, 33.3/38.9 Wh 3S 18650 pack, and 3.2–3.8 h reading/idle runtime.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -28,9 +28,9 @@
 
 <ul class="kpis">
   <li><b>4.0 W</b><span>screen off, Pi&nbsp;5 up, from the 5&nbsp;V rail</span></li>
-  <li><b>6.2 W</b><span>idle with the 7&Prime; display lit</span></li>
+  <li><b>6.5 W</b><span>idle with the 7&Prime; display lit</span></li>
   <li><b>33.3 / 38.9 Wh</b><span>3S pack: 3.0 / 3.5&nbsp;Ah cells</span></li>
-  <li><b>3.3–4.0 h</b><span>reading to idle, screen on</span></li>
+  <li><b>3.2–3.8 h</b><span>reading to idle, screen on</span></li>
 </ul>
 
 <h2>Where the energy goes</h2>
@@ -38,7 +38,7 @@
 <p>
   Everything on the device hangs off one 5&nbsp;V rail. The Waveshare UPS Module 3S takes the
   <strong>3S pack</strong> (approximately 9–12.6&nbsp;V), converts it to 5&nbsp;V at an efficiency
-  of about 0.88, and the Pi distributes it to the 7-inch display, the SSD and the status
+  of about 0.88, and the Pi distributes it to the 7-inch display, the SSD, the fans and the status
   microcontroller. Charging comes in the other way, at <strong>12.6&nbsp;V / 2&nbsp;A</strong>,
   through the same module.
 </p>
@@ -46,7 +46,7 @@
 <figure>
 <svg class="figure" viewBox="0 0 748 292" role="img" aria-labelledby="flowTitle flowDesc" font-family="Liberation Sans, Helvetica Neue, Arial, sans-serif" font-size="13">
   <title id="flowTitle">Ktemata R6 power path</title>
-  <desc id="flowDesc">A 3S 18650 pack of 33.3 watt-hours feeds a 3S to 5 volt converter at 88 percent efficiency. The 5 volt rail supplies about 6.2 watts idle: 3.0 watts for the Pi 5, 2.5 watts for the 7-inch display, 0.5 watts for the NVMe drive and 0.2 watts for status electronics. The pack is charged at 12.6 volts from mains, a 3S solar regulator or the hand crank.</desc>
+  <desc id="flowDesc">A 3S 18650 pack of 33.3 watt-hours feeds a 3S to 5 volt converter at 88 percent efficiency. The 5 volt rail supplies about 6.5 watts idle: 3.0 watts for the Pi 5, 2.5 watts for the 7-inch display, 0.5 watts for the NVMe drive, 0.3 watts for the fans and 0.2 watts for status electronics. The pack is charged at 12.6 volts from mains, a 3S solar regulator or the hand crank.</desc>
 
   <text x="10" y="24" fill="var(--muted)" font-size="10.5" letter-spacing="1.2">CHARGE IN &#183; 12.6 V / 2 A</text>
   <g fill="var(--panel)" stroke="var(--line)" stroke-width="1.5">
@@ -73,7 +73,7 @@
   <path d="M406 88 H428" fill="none" stroke="var(--accent)" stroke-width="2"/>
   <rect x="428" y="52" width="104" height="72" rx="7" fill="var(--panel)" stroke="var(--accent)" stroke-width="2"/>
   <text x="480" y="76" text-anchor="middle" fill="var(--fg)" font-weight="bold">5 V rail</text>
-  <text x="480" y="94" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="bold">6.2 W</text>
+  <text x="480" y="94" text-anchor="middle" fill="var(--accent)" font-size="15" font-weight="bold">6.5 W</text>
   <text x="480" y="112" text-anchor="middle" fill="var(--muted)" font-size="10">idle, screen on</text>
 
   <path d="M532 88 H556 M556 34 V196 M556 34 H572 M556 88 H572 M556 142 H572 M556 196 H572" fill="none" stroke="var(--line)" stroke-width="1.5"/>
@@ -86,7 +86,7 @@
   <text x="582" y="40" fill="var(--fg)">Pi 5 &#183; 3.0 W</text>
   <text x="582" y="92" fill="var(--fg)">7&#8243; display &#183; 2.5 W</text>
   <text x="582" y="146" fill="var(--fg)">NVMe &#183; ~0.5 W</text>
-  <text x="582" y="200" fill="var(--fg)">Status electronics &#183; 0.2 W</text>
+  <text x="582" y="200" fill="var(--fg)">Fans + status &#183; 0.5 W</text>
 
   <text x="572" y="228" fill="var(--muted)" font-size="10">+0.4 W when the hotspot is enabled</text>
   <text x="10" y="228" fill="var(--muted)" font-size="10">* assumed, not measured</text>
@@ -112,6 +112,7 @@
     <tr><td>Pi&nbsp;5, soft-off</td><td class="num">1.7 W — the PMIC stays alive</td><td class="num">—</td><td>same</td></tr>
     <tr><td>Waveshare 7inch DSI LCD (C)</td><td class="num">2.5 W (5 V / 0.5 A) with backlight</td><td class="num">2.5 W</td><td>Waveshare specification</td></tr>
     <tr><td>NVMe, WD SN740</td><td class="num">~0.5 W</td><td class="num">4.7 W max</td><td>drive datasheet</td></tr>
+    <tr><td>Cooling fans, Active Cooler + 40&nbsp;mm 4010</td><td class="num">0.3 W low duty</td><td class="num">1.0 W both full</td><td><em>estimate</em>: 0.5 W each at full, 0.5 W browsing; comparable 4010 fans 0.07–0.14&nbsp;A; Active Cooler current unpublished</td></tr>
     <tr><td>Status electronics</td><td class="num">~0.2 W</td><td class="num">~0.2 W</td><td>estimate</td></tr>
     <tr><td>UPS Module 3S, 3S → 5&nbsp;V</td><td class="num">—</td><td class="num">η ≈ 0.88 <em>assumed</em></td><td>not measured</td></tr>
   </tbody>
@@ -127,7 +128,7 @@
 </p>
 
 <figure>
-  <img src="img/site_runtime.png?v=r6" width="1400" height="580" alt="Horizontal bar chart of runtime by state on the shipped 33.3 Wh 3S pack: 1.8 h heavy, 2.5 h browsing and maps, 3.3 h reading, 4.0 h idle with screen on, 6.2 h screen off.">
+  <img src="img/site_runtime.png?v=r7" width="1400" height="580" alt="Horizontal bar chart of runtime by state on the shipped 33.3 Wh 3S pack: 1.7 h heavy, 2.4 h browsing and maps, 3.2 h reading, 3.8 h idle with screen on, 6.2 h screen off.">
   <figcaption>Runtime from a full 33.3&nbsp;Wh pack with nothing plugged in. The 3.5&nbsp;Ah pack
   extends every bar by about 17&nbsp;%.</figcaption>
 </figure>
@@ -139,10 +140,10 @@
   </thead>
   <tbody>
     <tr><td>screen off, Pi up</td><td class="num">4.0 W</td><td class="num">4.5 W</td><td class="num">6.2 h</td><td class="num">7.3 h</td></tr>
-    <tr class="hl"><td>idle, screen on</td><td class="num">6.2 W</td><td class="num">7.0 W</td><td class="num">4.0 h</td><td class="num">4.7 h</td></tr>
-    <tr><td>reading / Kiwix</td><td class="num">7.6 W</td><td class="num">8.6 W</td><td class="num">3.3 h</td><td class="num">3.8 h</td></tr>
-    <tr><td>browsing + maps</td><td class="num">9.8 W</td><td class="num">11.1 W</td><td class="num">2.5 h</td><td class="num">3.0 h</td></tr>
-    <tr><td>heavy (video/CPU)</td><td class="num">13.6 W</td><td class="num">15.5 W</td><td class="num">1.8 h</td><td class="num">2.1 h</td></tr>
+    <tr class="hl"><td>idle, screen on</td><td class="num">6.5 W</td><td class="num">7.4 W</td><td class="num">3.8 h</td><td class="num">4.5 h</td></tr>
+    <tr><td>reading / Kiwix</td><td class="num">7.9 W</td><td class="num">9.0 W</td><td class="num">3.2 h</td><td class="num">3.7 h</td></tr>
+    <tr><td>browsing + maps</td><td class="num">10.3 W</td><td class="num">11.7 W</td><td class="num">2.4 h</td><td class="num">2.8 h</td></tr>
+    <tr><td>heavy (video/CPU)</td><td class="num">14.6 W</td><td class="num">16.6 W</td><td class="num">1.7 h</td><td class="num">2.0 h</td></tr>
   </tbody>
 </table>
 </div>
@@ -172,8 +173,8 @@
   </thead>
   <tbody>
     <tr><td>screen off 24 h</td><td class="num">4.0 W (5 V)</td><td class="num">109</td><td class="num">48 W</td><td class="num">128 Wh</td><td class="num">€12</td></tr>
-    <tr class="hl"><td>4 h reading + 20 h off</td><td class="num">4.6 W (5 V)</td><td class="num">125</td><td class="num">55 W</td><td class="num">148 Wh</td><td class="num">€14</td></tr>
-    <tr><td>kiosk, display on 24 h</td><td class="num">6.2 W (5 V)</td><td class="num">169</td><td class="num">74 W</td><td class="num">199 Wh</td><td class="num">€19</td></tr>
+    <tr class="hl"><td>4 h reading + 20 h off</td><td class="num">4.6 W (5 V)</td><td class="num">127</td><td class="num">56 W</td><td class="num">149 Wh</td><td class="num">€14</td></tr>
+    <tr><td>kiosk, display on 24 h</td><td class="num">6.5 W (5 V)</td><td class="num">177</td><td class="num">78 W</td><td class="num">209 Wh</td><td class="num">€19</td></tr>
     <tr><td>Wi-Fi hotspot (est. +0.4 W)</td><td class="num">4.4 W (5 V)</td><td class="num">120</td><td class="num">53 W</td><td class="num">141 Wh</td><td class="num">€13</td></tr>
   </tbody>
 </table>
@@ -182,7 +183,7 @@
 <p>
   Costs are the grid-price equivalent at €0.30/kWh, not a purchase. The 3S pack is a session buffer,
   not a 24/7 battery: <strong>33.3–38.9&nbsp;Wh in the case</strong> against the
-  <strong>128–199&nbsp;Wh</strong> a full day without sun needs. That is a design statement; the
+  <strong>128–209&nbsp;Wh</strong> a full day without sun needs. That is a design statement; the
   device is carried and recharged.
 </p>
 
@@ -194,13 +195,13 @@
     <tr><th>State</th><th class="num">Idle</th><th class="num">Load</th><th class="num">Load / idle</th></tr>
   </thead>
   <tbody>
-    <tr class="hl"><td>Ktemata R6</td><td class="num">6.2 W (5 V)</td><td class="num">13.6 W (5 V)</td><td class="num">2.2×</td></tr>
+    <tr class="hl"><td>Ktemata R6</td><td class="num">6.5 W (5 V)</td><td class="num">14.6 W (5 V)</td><td class="num">2.2×</td></tr>
   </tbody>
 </table>
 </div>
 
 <p>
-  The Pi's whole range is small: 6.2&nbsp;W idle to 13.6&nbsp;W heavy. The machine is off between
+  The Pi's whole range is small: 6.5&nbsp;W idle to 14.6&nbsp;W heavy. The machine is off between
   sessions because there is nobody to serve, and when it is on, the display and the drive are the
   largest loads after the Pi itself.
 </p>
@@ -234,6 +235,7 @@
 <div class="warn">
   <ul>
     <li><strong>Assumptions, not measurements:</strong> η&nbsp;=&nbsp;0.88 for the UPS Module 3S converter, 0.85 usable depth of discharge, 3.5 peak-sun-hours, 0.65 panel derate, €0.30/kWh. The INA219 reports the pack directly; a discharge run is the measurement still to make.</li>
+    <li><strong>The fan pair is modelled, not measured.</strong> 0.3&nbsp;W at low duty and 1.0&nbsp;W at full for the Active Cooler plus the 40&nbsp;mm 4010; neither current is published. Unplug both fans and read the INA219 to replace the estimate.</li>
     <li><strong>Cell capacity drives the runtime.</strong> 3.0&nbsp;Ah cells give 33.3&nbsp;Wh, 3.5&nbsp;Ah cells 38.9&nbsp;Wh (+17&nbsp;%); both columns are above because the BOM fixes a 3.0–3.5&nbsp;Ah range.</li>
     <li><strong>3S is not 2S.</strong> The UPS Module 3S needs a <strong>12.6&nbsp;V / 2&nbsp;A</strong> charge source and a 3S solar/crank regulator. A 5&nbsp;V USB-C charger cannot charge it.</li>
     <li><strong>Pi 5 soft-off is not off:</strong> ~1.7&nbsp;W until the supply is cut. The UPS keeps the 5&nbsp;V rail alive, so “screen off, Pi up” is a real state; only the UPS output switch reaches zero.</li>
