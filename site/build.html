@@ -128,11 +128,10 @@
   four pins). Route the lead inside the cassette — never across the hinge.
 </p>
 <p>
-  The Pi&nbsp;5 firmware drives both fans from the single 4-pin header. Set the curve in
-  <code>/boot/firmware/config.txt</code> as described in
-  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/COOLING.md">docs/COOLING.md</a>.
-  After boot, check a non-zero <code>fan1_input</code> and a rising <code>pwm1</code>; run a
-  30-minute load soak with <code>vcgencmd get_throttled</code> at <code>0x0</code>.
+  The Pi&nbsp;5 firmware drives both fans from the single 4-pin header. The installer writes the
+  curve to <code>/boot/firmware/config.txt</code> by default (<code>--no-fan-curve</code> keeps a
+  custom one). After boot, check a non-zero <code>fan1_input</code> and a rising <code>pwm1</code>;
+  run a 30-minute load soak with <code>vcgencmd get_throttled</code> at <code>0x0</code>.
 </p>
 <p class="note">
   Plenum: 233.5 × 178.1 × 8.0&nbsp;mm, about 31&nbsp;g;

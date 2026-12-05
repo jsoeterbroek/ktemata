@@ -124,8 +124,8 @@ splitter that passes one tach** (never parallel tach wires) and let the firmware
 The curve runs in the VPU and survives a Linux hang; a userspace daemon does not.
 
 The Pi 5 defaults are 50 / 60 / 67.5 / 75 °C at PWM 75 / 125 / 175 / 250 with 5 K hysteresis. For
-a case fan, start earlier so the cavity is flushed before the cooler saturates. In
-`/boot/firmware/config.txt`:
+a case fan, start earlier so the cavity is flushed before the cooler saturates. The installer writes
+this curve by default (`--no-fan-curve` keeps a custom one):
 
 ```ini
 dtparam=fan_temp0=45000,fan_temp0_hyst=5000,fan_temp0_speed=100
@@ -134,8 +134,9 @@ dtparam=fan_temp2=65000,fan_temp2_hyst=5000,fan_temp2_speed=200
 dtparam=fan_temp3=75000,fan_temp3_hyst=5000,fan_temp3_speed=255
 ```
 
-These are Pi 5 parameters (`/boot/firmware/overlays/README`); PWM is 0–255. Check the splitter's
-total current against the header's 5 V budget before fitting two fans.
+It replaces any existing `dtparam=fan_temp*` lines and takes effect after a reboot. These are Pi 5
+parameters (`/boot/firmware/overlays/README`); PWM is 0–255. Check the splitter's total current
+against the header's 5 V budget before fitting two fans.
 
 CPU temperature is a proxy. It does not see the display's 2.5 W or a 2 A charge input heating the
 cavity while the Pi idles. If charging in a hot room derates the pack, add a DS18B20 on the PCH and
@@ -154,8 +155,9 @@ a `pwm-fan`/`gpio-fan` overlay on a free GPIO; do not do this before measuring.
       running; it must not be blown out or still.
 - [ ] **Thermal soak:** 30 min sustained load, flat open. `vcgencmd get_throttled` reports `0x0`,
       SoC below 80 °C, and the cavity ambient (if sensed) below 45 °C.
-- [ ] **Fan follows the curve:** `/sys/class/hwmon/hwmon*/pwm1` rises through the four levels;
-      the tach reports a non-zero value; the case fan does not stall at level 1.
+- [ ] **Fan follows the curve:** after the reboot, `/sys/class/hwmon/hwmon*/pwm1` rises through the
+      four levels under load; the tach reports a non-zero value; the case fan does not stall at
+      level 1.
 - [ ] **Closed-case protection:** the under-deck fan, its screws and the grille clear the UPS, the
       tray floor and the closed keyboard plate; powered operation remains flat-open only.
 

@@ -88,6 +88,10 @@ WITH_NOCAMERA=false     # opt-in: only edit config.txt when asked
 # The Pi 5 RTC cell is a rechargeable ML-2020 on J5. Enable the PMIC trickle charge so it
 # stays topped up; --no-rtc-charge skips this (and must be used with a non-rechargeable cell).
 WITH_RTC_CHARGE=true
+# The R6 has an Active Cooler and a 40 mm deck fan on the Pi 5's single 4-pin header through a
+# splitter. The firmware curve is written to config.txt; --no-fan-curve keeps a custom curve or
+# covers a build with no fan.
+WITH_FAN_CURVE=true
 # The handheld is also a library hotspot. The Pi 5's radio is on board; serving the ZIM files
 # over a private AP is a configuration choice, not extra hardware. Off by default so a fresh
 # image keeps the old no-networking behaviour until someone asks for it.
@@ -199,6 +203,8 @@ ${C_BOLD}OPTIONS${C_OFF}
                          build). Touches config.txt, so it is opt-in.
       --no-rtc-charge    Do not enable the Pi RTC trickle charge (default: enable it for
                          the rechargeable ML-2020; never use it with a CR2032).
+      --no-fan-curve     Do not set the Pi 5 fan curve (default: 45/55/65/75 C at PWM
+                         100/150/200/255 for the Active Cooler + deck fan).
       --hotspot          Serve the library over its own Wi-Fi access point (wlan0).
                          Uses NetworkManager when present, else hostapd + dnsmasq.
                          Clients are sent to the library by a captive portal: every
@@ -248,6 +254,7 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
       for uploading and deleting ZIM files and controlling kiwix-serve unless --no-admin
   7. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
   8. adds the Waveshare 7inch DSI LCD (C) overlay unless --no-display-overlay
+  8b. sets the Pi 5 fan curve unless --no-fan-curve
   9. optionally enables UPS I2C on Pi 5 GPIO12/13 (--ups-i2c-alt-pins), and installs the
      numbered UPS desktop tray unless --no-gui
  10. installs the Waveshare Brightness app unless --no-brightness / --no-gui
@@ -447,6 +454,21 @@ hw_thermal() {
             hw_pass "SoC ${tmax} C (${tmin}-${tmax} C), $ctx"
         fi
     fi
+
+    # --- fan tach: the Pi 5 firmware exposes fan1_input once it has detected a fan -------------
+    local fanmodel fanfile fanrpm
+    fanmodel=$(tr -d '\0' </proc/device-tree/model 2>/dev/null || true)
+    case "$fanmodel" in
+        *"Raspberry Pi 5"*)
+            fanfile=$(compgen -G "/sys/devices/platform/cooling_fan/hwmon/hwmon*/fan1_input" | head -1 || true)
+            if [ -n "$fanfile" ]; then
+                fanrpm=$(cat "$fanfile" 2>/dev/null || echo 0)
+                hw_pass "Pi 5 fan detected (${fanrpm} rpm)"
+            else
+                hw_warn "no Pi 5 fan tach; check the Active Cooler and splitter"
+            fi
+            ;;
+    esac
 
     # --- throttle flags: the authoritative signal -------------------------------------------
     local thr
@@ -1113,6 +1135,76 @@ autologin_gdm() {
     esac
 }
 
+
+# Apply the Pi 5 firmware fan curve for the R6 cooling pair. The Active Cooler and the 40 mm
+# deck fan share the single 4-pin header through a splitter, so one curve drives both. The
+# firmware reads the SoC temperature; the splitter passes only the Active Cooler's tach.
+# Replaces any live dtparam=fan_temp* lines; --no-fan-curve keeps a custom curve.
+setup_fan_curve() {
+    $WITH_FAN_CURVE || { log_stage "Fan curve"; log_info "skipped (--no-fan-curve)"; return 0; }
+    log_stage "Fan curve"
+
+    local cfg="${CONFIG_TXT:-/boot/firmware/config.txt}"
+    if [ ! -f "$cfg" ]; then
+        log_info "no $cfg: not a Raspberry Pi boot partition, skipping"
+        return 0
+    fi
+
+    local model="" model_file="${MODEL_FILE:-/proc/device-tree/model}"
+    if [ -r "$model_file" ]; then
+        model=$(tr -d '\0' <"$model_file" 2>/dev/null || true)
+    fi
+    case "$model" in
+        *"Raspberry Pi 5"*) ;;
+        *)  log_info "not a Raspberry Pi 5 (${model:-no model}); fan curve not applicable"
+            return 0 ;;
+    esac
+
+    local lines=(
+        'dtparam=fan_temp0=45000,fan_temp0_hyst=5000,fan_temp0_speed=100'
+        'dtparam=fan_temp1=55000,fan_temp1_hyst=5000,fan_temp1_speed=150'
+        'dtparam=fan_temp2=65000,fan_temp2_hyst=5000,fan_temp2_speed=200'
+        'dtparam=fan_temp3=75000,fan_temp3_hyst=5000,fan_temp3_speed=255'
+    )
+
+    local i all=true
+    for i in 0 1 2 3; do
+        grep -qxF "${lines[$i]}" "$cfg" || all=false
+    done
+    if $all && [ "$(grep -cE '^[[:space:]]*dtparam=fan_temp[0-3](_hyst|_speed)?[[:space:]]*=' "$cfg" || true)" = 4 ]; then
+        log_ok "already set (45/55/65/75 C at PWM 100/150/200/255)"
+        return 0
+    fi
+
+    if $DRY_RUN; then
+        printf '%s  [dry-run]%s set the Pi 5 fan curve in %s:\n' "$C_YELLOW" "$C_OFF" "$cfg"
+        printf '    %s\n' "${lines[@]}"
+        return 0
+    fi
+
+    [ -f "$cfg.ktemata.bak" ] || cp -a "$cfg" "$cfg.ktemata.bak"
+
+    # One curve wins: drop every live per-level line, including ones that combined the three
+    # parameters differently, then append the four fixed lines.
+    sed -i -E '/^[[:space:]]*dtparam=fan_temp[0-3](_hyst|_speed)?[[:space:]]*=/d' "$cfg"
+    if [ -s "$cfg" ] && [ -n "$(tail -c1 "$cfg" 2>/dev/null || true)" ]; then
+        printf '\n' >>"$cfg"
+    fi
+    printf '%s\n' "${lines[@]}" >>"$cfg"
+
+    local n
+    all=true
+    for i in 0 1 2 3; do
+        grep -qxF "${lines[$i]}" "$cfg" || all=false
+    done
+    n=$(grep -cE '^[[:space:]]*dtparam=fan_temp[0-3](_hyst|_speed)?[[:space:]]*=' "$cfg" || true)
+    if $all && [ "$n" = 4 ]; then
+        log_ok "set 45/55/65/75 C at PWM 100/150/200/255 (reboot to apply)"
+    else
+        log_error "fan curve edit looks wrong: $n live line(s)"
+        log_warn "restore with: sudo cp $cfg.ktemata.bak $cfg"
+    fi
+}
 
 # Enable the PMIC's trickle charge for the Pi 5's RTC cell. The build uses a rechargeable
 # ML-2020 on J5; a non-rechargeable CR2032 must NOT be trickle-charged, hence the opt-out.
@@ -2725,6 +2817,7 @@ main() {
             --no-autologin)  WITH_AUTOLOGIN=false ;;
             --no-camera-autodetect) WITH_NOCAMERA=true ;;
             --no-rtc-charge) WITH_RTC_CHARGE=false ;;
+            --no-fan-curve) WITH_FAN_CURVE=false ;;
             --hotspot)       WITH_HOTSPOT=true ;;
             --no-hotspot)    WITH_HOTSPOT=false ;;
             --no-radio)      WITH_NO_RADIO=true ;;
@@ -2816,6 +2909,7 @@ main() {
     install_admin
     install_artwork_unit
     setup_display_overlay
+    setup_fan_curve
     setup_ups_i2c
     install_brightness
     setup_rotation

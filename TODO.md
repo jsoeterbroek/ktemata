@@ -14,7 +14,7 @@
 - [ ] Develop kiwix-reader further
 - [ ] Add a physical button to disable display power (to conserve power when in Wi-Fi AP mode).
 - [x] Add a Raspberry Pi Active Cooler.
-- [ ] Add fan control based on CPU temperature.
+- [x] Add fan control based on CPU temperature.
 - [ ] Add a temperature sensor for the case interior.
 - [ ] re-implement esp32 and OLED (maybe CoreS3)
 - [ ] Add two USB connector holes to `ktemata_r6_deck`.
