@@ -2,11 +2,6 @@
 
 ## R6
 
-- [ ] Customise the html for kiwix-serve
-      - ktemata look-and-feel
-      - flag --blockexternal
-      - flag --customIndex
-
 - [ ] Create a proper build guide at https://ktemata.org/build.html.
 - [ ] Add a Raspberry Pi Case Fan.
 - [ ] Create a YouTube video.
@@ -15,6 +10,7 @@
 
 ## R7 (on the horizon)
 
+- [ ] Develop kiwix-reader further
 - [ ] Add a physical button to disable display power (to conserve power when in Wi-Fi AP mode).
 - [ ] Add a Raspberry Pi Active Cooler.
 - [ ] Add fan control based on CPU temperature.
