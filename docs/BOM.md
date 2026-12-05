@@ -37,6 +37,9 @@ Design notes: [`R6.md`](R6.md).
 | 24 | Filament, PETG/PLA + TPU | ≈ 500 g | The R6 cassette; the TPU is only for the charge plug. | € 15 + € 20 |
 | 25 | Peli 1200 hard case (a 1400 is also accepted) | 1 | 236.5 × 181.1 × 30.2 mm base + 74.4 mm lid interior. See [`R6.md`](R6.md). | € 100–145 |
 | 26 | **Prototyping board**, 2.54 mm (breadboard or perfboard) | 1 | R6 system build and test, wired with the Dupont jumpers (20); the custom PCH is the cassette carrier. | € 5 |
+| 27 | **Raspberry Pi Active Cooler** | 1 | CPU cooler, 63.5 × 42.5 × 13.7 mm. Clips to the Pi's component side, which faces down into the cassette; its intake sits **11.2 mm** above the tray floor over the Ø5 grid and plenum. Plugs into the Pi 5 4-pin fan header. | € 6 |
+| 28 | **40 mm 4010 fan for Raspberry Pi 5** (2-pack) | 1 pack | 5 V, 4-pin **JST-SH 1.0** plug, 32 mm hole pattern. One fan is the deck exhaust through the Ø38 opening; the second is a spare. Example: Pi Hut "2x 40mm Cooling Fans for Raspberry Pi 5" (£6.60); includes 8 nuts/screws. Check the screws span the 13.5 mm deck + 10 mm fan; otherwise add 4 × M3 × 30 pan-head + nyloc nuts. | € 8 |
+| 29 | **2-way 4-pin JST-SH 1.0 fan splitter** | 1 | Shares the Pi 5's single fan header between the Active Cooler (27) and the deck fan (28). Pass **one tach** only; never parallel tach wires. If unavailable, make one from a JST-SH 4-pin pigtail. The firmware curve drives both; see [`COOLING.md`](COOLING.md). | € 4 |
 
 Price the R6 total after the parts are selected and bench-verified.
 
@@ -50,7 +53,6 @@ Price the R6 total after the parts are selected and bench-verified.
 | Hand crank generator | 1 | Feeds the R6 charge input through a suitable **12.6 V / 3S regulator**; the regulator, not the bare crank, sets the UPS input. Expect a long full-charge effort; the pack has 50% more energy. Separate [handcrank](https://github.com/jsoeterbroek/handcrank) project, not part of this repo. | € 30–70 |
 | M2.5 heat-set inserts | — | Only with `BRASS_INSERT=true`. | € 13 |
 | M3 heat-set inserts (4.6 mm OD × 5.7 mm) | 6 | Tray wall gussets, `M3_INS_*` in `common.scad`; the display's four outer inserts are separate. | € 8 |
-| Thin thermal pad | 1 | No active cooler; only if it fits the 6 mm UPS gap. | € 5 |
 | **≥5 A latching switch** (16 mm, M16×1) **or** a **MOSFET/relay module** driven by the fitted button | 1 | **Future add.** The fitted ABS16CG11ZCB3V is rated 3 A / 24 V, so it only switches the R6 12.6 V charge input. For a real main switch, use a latching switch rated **≥5 A at 5 V DC** (the Pi 5 rail is rated 5 A; this build peaks ≈2.8 A), or keep the button as a low-current control driving a logic-level MOSFET or automotive relay in the 5 V pair. Either way it is still a hard cut — shut the Pi down in software first. | € 5–15 |
 
 ---
@@ -86,9 +88,11 @@ Price the R6 total after the parts are selected and bench-verified.
    inside the 14.42 mm face part; the 155 × 89 × 16.5 figure on Rii's product page is the **i4**, which is why
    the pocket used to be described as crossing the split plane. Its touchpad removes the need for a separate
    trackball.
-4. **Active Cooler — does not fit.** The Raspberry Pi Active Cooler is 63.5 × 42.5 × 13.7 mm and clips onto the
-   Pi's **component side**, which is exactly where the UPS board and its pogo pins sit (6 mm gap). It cannot
-   be fitted with the UPS board and its pogo pins. Do not buy it.
+4. **Cooling — Active Cooler plus a case fan.** The R6 stack puts the Pi's component side down into the
+   cassette, so the **Raspberry Pi Active Cooler** clips to the SoC with its intake **11.2 mm** above the
+   tray floor; the UPS is on the deck underside, not under the Pi. The deck's Ø38 opening takes a second
+   40 mm fan as the case exhaust. Both fans share the Pi 5's single 4-pin JST-SH header through a
+   splitter, passing one tach; the firmware curve drives both. See [`COOLING.md`](COOLING.md).
 5. **Storage and clocks.** The NVMe Base Duo + drives and the ML-2020 are the storage side. One 512 GB
    drive holds the OS, Wikipedia, the maps and the small references, **not** the whole 833 GiB library —
    the second slot is what closes that gap (note 7). 
