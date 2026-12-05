@@ -285,7 +285,7 @@ def prepper_tables():
         print(f"| {mah // 1000} Ah ({wh:.0f} Wh) | {wh * DOD * ETA / PREPPER['draw']:.1f} h |")
     print()
     # cost: docs/BOM.md's indicative build total (parts + the R6 Peli case) against the vendor price
-    kt, pd, pds = 598.0, PREPPER["price_eur"], PREPPER["price_sw_eur"]
+    kt, pd, pds = 601.0, PREPPER["price_eur"], PREPPER["price_sw_eur"]
     print("| | Ktemata R6 (built) | Prepper Disk Premium | Prepper Disk, software only |")
     print("|---|---|---|---|")
     print(f"| Price | ≈ €{kt:.0f} (docs/BOM.md) | €{pd:.2f} | €{pds:.2f} |")

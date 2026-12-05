@@ -19,7 +19,7 @@ import sys
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parents[2]
+ROOT = Path(__file__).resolve().parents[1]
 ITEM_RE = re.compile(r"^\|\s*([0-9]+[a-z]?)\s*\|")
 
 
