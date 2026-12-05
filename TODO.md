@@ -3,7 +3,8 @@
 ## R6
 
 - [ ] Create a proper build guide at https://ktemata.org/build.html.
-- [ ] Add a Raspberry Pi Case Fan.
+- [x] Add a Raspberry Pi Case Fan.
+- [x] Add the printed plenum spacer for the tray inlet.
 - [ ] Create a YouTube video.
 - [x] simplify the 'Ask the library' search box in admin.
 - [x] When in Wi-Fi AP mode, open browser port 8080 for every client that connects (Captive Portal)
@@ -12,7 +13,7 @@
 
 - [ ] Develop kiwix-reader further
 - [ ] Add a physical button to disable display power (to conserve power when in Wi-Fi AP mode).
-- [ ] Add a Raspberry Pi Active Cooler.
+- [x] Add a Raspberry Pi Active Cooler.
 - [ ] Add fan control based on CPU temperature.
 - [ ] Add a temperature sensor for the case interior.
 - [ ] re-implement esp32 and OLED (maybe CoreS3)
