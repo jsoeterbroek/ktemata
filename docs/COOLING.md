@@ -138,9 +138,10 @@ It replaces any existing `dtparam=fan_temp*` lines and takes effect after a rebo
 parameters (`/boot/firmware/overlays/README`); PWM is 0–255. Check the splitter's total current
 against the header's 5 V budget before fitting two fans.
 
-CPU temperature is a proxy. It does not see the display's 2.5 W or a 2 A charge input heating the
-cavity while the Pi idles. If charging in a hot room derates the pack, add a DS18B20 on the PCH and
-a `pwm-fan`/`gpio-fan` overlay on a free GPIO; do not do this before measuring.
+The DS18B20 case sensor (BOM 30) reads the cavity independently of the SoC; the installer enables
+its 1-Wire bus and the admin Power box shows it. It is not in the fan loop. Use it to verify the
+cavity stays below 45 °C; if a hot charge derates the pack, use that reading before adding a
+case-temperature fan curve.
 
 ## Verification gates
 
@@ -154,7 +155,7 @@ a `pwm-fan`/`gpio-fan` overlay on a free GPIO; do not do this before measuring.
 - [ ] **Inlet works:** tissue or incense at the far perimeter gap is drawn **in** with the deck fan
       running; it must not be blown out or still.
 - [ ] **Thermal soak:** 30 min sustained load, flat open. `vcgencmd get_throttled` reports `0x0`,
-      SoC below 80 °C, and the cavity ambient (if sensed) below 45 °C.
+      SoC below 80 °C, and the cavity ambient below 45 °C (DS18B20, BOM 30).
 - [ ] **Fan follows the curve:** after the reboot, `/sys/class/hwmon/hwmon*/pwm1` rises through the
       four levels under load; the tach reports a non-zero value; the case fan does not stall at
       level 1.

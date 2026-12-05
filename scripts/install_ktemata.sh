@@ -92,6 +92,9 @@ WITH_RTC_CHARGE=true
 # splitter. The firmware curve is written to config.txt; --no-fan-curve keeps a custom curve or
 # covers a build with no fan.
 WITH_FAN_CURVE=true
+# The DS18B20 case sensor is on the Pi's 1-Wire bus, GPIO4. The overlay is enabled by default;
+# --no-case-temp skips it for a build without the sensor.
+WITH_CASE_TEMP=true
 # The handheld is also a library hotspot. The Pi 5's radio is on board; serving the ZIM files
 # over a private AP is a configuration choice, not extra hardware. Off by default so a fresh
 # image keeps the old no-networking behaviour until someone asks for it.
@@ -205,6 +208,8 @@ ${C_BOLD}OPTIONS${C_OFF}
                          the rechargeable ML-2020; never use it with a CR2032).
       --no-fan-curve     Do not set the Pi 5 fan curve (default: 45/55/65/75 C at PWM
                          100/150/200/255 for the Active Cooler + deck fan).
+      --no-case-temp     Do not enable the 1-Wire bus for the DS18B20 case sensor
+                         (GPIO4, BOM 30).
       --hotspot          Serve the library over its own Wi-Fi access point (wlan0).
                          Uses NetworkManager when present, else hostapd + dnsmasq.
                          Clients are sent to the library by a captive portal: every
@@ -255,6 +260,7 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
   7. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
   8. adds the Waveshare 7inch DSI LCD (C) overlay unless --no-display-overlay
   8b. sets the Pi 5 fan curve unless --no-fan-curve
+  8c. enables 1-Wire for the DS18B20 case sensor unless --no-case-temp
   9. optionally enables UPS I2C on Pi 5 GPIO12/13 (--ups-i2c-alt-pins), and installs the
      numbered UPS desktop tray unless --no-gui
  10. installs the Waveshare Brightness app unless --no-brightness / --no-gui
@@ -466,6 +472,20 @@ hw_thermal() {
                 hw_pass "Pi 5 fan detected (${fanrpm} rpm)"
             else
                 hw_warn "no Pi 5 fan tach; check the Active Cooler and splitter"
+            fi
+
+            local casefile caseraw casetemp
+            casefile=$(compgen -G "/sys/bus/w1/devices/28-*/temp" | head -1 || true)
+            if [ -n "$casefile" ]; then
+                caseraw=$(cat "$casefile" 2>/dev/null || true)
+                casetemp=$(awk -v r="$caseraw" 'BEGIN { if (r ~ /^-?[0-9]+$/) printf "%.1f", r/1000 }')
+                if [ -n "$casetemp" ]; then
+                    hw_pass "case temperature ${casetemp} C (DS18B20)"
+                else
+                    hw_warn "case sensor present but unreadable"
+                fi
+            else
+                hw_skip "case sensor (no 1-Wire device; BOM 30)"
             fi
             ;;
     esac
@@ -1202,6 +1222,57 @@ setup_fan_curve() {
         log_ok "set 45/55/65/75 C at PWM 100/150/200/255 (reboot to apply)"
     else
         log_error "fan curve edit looks wrong: $n live line(s)"
+        log_warn "restore with: sudo cp $cfg.ktemata.bak $cfg"
+    fi
+}
+
+# Enable 1-Wire on GPIO4 for the DS18B20 case sensor (BOM 30). The sensor itself is optional:
+# missing hardware leaves the bus idle, and the admin/hardware check report it as unavailable.
+# A w1-gpio line already using another pin is left untouched.
+setup_case_temp() {
+    $WITH_CASE_TEMP || { log_stage "Case sensor"; log_info "skipped (--no-case-temp)"; return 0; }
+    log_stage "Case sensor"
+
+    local cfg="${CONFIG_TXT:-/boot/firmware/config.txt}"
+    if [ ! -f "$cfg" ]; then
+        log_info "no $cfg: not a Raspberry Pi boot partition, skipping"
+        return 0
+    fi
+
+    local model="" model_file="${MODEL_FILE:-/proc/device-tree/model}"
+    if [ -r "$model_file" ]; then
+        model=$(tr -d '\0' <"$model_file" 2>/dev/null || true)
+    fi
+    case "$model" in
+        *"Raspberry Pi 5"*) ;;
+        *)  log_info "not a Raspberry Pi 5 (${model:-no model}); case sensor overlay not applicable"
+            return 0 ;;
+    esac
+
+    if grep -qE '^[[:space:]]*dtoverlay=w1-gpio([[:space:]]|,|$)' "$cfg"; then
+        if grep -qE '^[[:space:]]*dtoverlay=w1-gpio[[:space:]]*$' "$cfg" \
+           || grep -qE '^[[:space:]]*dtoverlay=w1-gpio.*gpiopin=4([^0-9]|$)' "$cfg"; then
+            log_ok "already enabled on GPIO4"
+        else
+            log_warn "w1-gpio is already configured with another pin; leaving it unchanged"
+        fi
+        return 0
+    fi
+
+    if $DRY_RUN; then
+        printf '%s  [dry-run]%s add dtoverlay=w1-gpio,gpiopin=4 to %s\n' "$C_YELLOW" "$C_OFF" "$cfg"
+        return 0
+    fi
+
+    [ -f "$cfg.ktemata.bak" ] || cp -a "$cfg" "$cfg.ktemata.bak"
+    printf 'dtoverlay=w1-gpio,gpiopin=4\n' >>"$cfg"
+
+    local n
+    n=$(grep -cE '^[[:space:]]*dtoverlay=w1-gpio,gpiopin=4[[:space:]]*$' "$cfg" || true)
+    if [ "$n" = 1 ]; then
+        log_ok "enabled on GPIO4 (reboot, then /sys/bus/w1/devices/28-*)"
+    else
+        log_error "case sensor overlay looks wrong: $n live line(s)"
         log_warn "restore with: sudo cp $cfg.ktemata.bak $cfg"
     fi
 }
@@ -2818,6 +2889,7 @@ main() {
             --no-camera-autodetect) WITH_NOCAMERA=true ;;
             --no-rtc-charge) WITH_RTC_CHARGE=false ;;
             --no-fan-curve) WITH_FAN_CURVE=false ;;
+            --no-case-temp) WITH_CASE_TEMP=false ;;
             --hotspot)       WITH_HOTSPOT=true ;;
             --no-hotspot)    WITH_HOTSPOT=false ;;
             --no-radio)      WITH_NO_RADIO=true ;;
@@ -2910,6 +2982,7 @@ main() {
     install_artwork_unit
     setup_display_overlay
     setup_fan_curve
+    setup_case_temp
     setup_ups_i2c
     install_brightness
     setup_rotation

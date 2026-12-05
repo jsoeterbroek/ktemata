@@ -41,6 +41,7 @@ Design notes: [`R6.md`](R6.md).
 | 27 | **Raspberry Pi Active Cooler** | 1 | CPU cooler, 63.5 × 42.5 × 13.7 mm. Clips to the Pi's component side, which faces down into the cassette; its intake sits **11.2 mm** above the tray floor over the Ø5 grid and plenum. Plugs into the Pi 5 4-pin fan header. | € 6 |
 | 28 | **40 mm 4010 fan for Raspberry Pi 5** (2-pack) | 1 pack | 5 V, 4-pin **JST-SH 1.0** plug, 32 mm hole pattern. One fan is the deck exhaust through the Ø38 opening; the second is a spare. Example: Pi Hut "2x 40mm Cooling Fans for Raspberry Pi 5" (£6.60); includes 8 nuts/screws. Check the screws span the 13.5 mm deck + 10 mm fan; otherwise add 4 × M3 × 30 pan-head + nyloc nuts. | € 8 |
 | 29 | **2-way 4-pin JST-SH 1.0 fan splitter** | 1 | Shares the Pi 5's single fan header between the Active Cooler (27) and the deck fan (28). Pass **one tach** only; never parallel tach wires. If unavailable, make one from a JST-SH 4-pin pigtail. The firmware curve drives both; see [`COOLING.md`](COOLING.md). | € 4 |
+| 30 | **DS18B20 case temperature sensor** | 1 | 1-Wire, TO-92 or a wired probe. 3.3 V, GND and DQ to Pi GPIO4 (physical pin 7); **4.7 kΩ** pull-up from DQ to 3.3 V. Mount in free air inside the tray, away from the Pi exhaust. | € 4 |
 
 Price the R6 total after the parts are selected and bench-verified.
 

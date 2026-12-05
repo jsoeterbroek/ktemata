@@ -133,11 +133,16 @@
   custom one). After boot, check a non-zero <code>fan1_input</code> and a rising <code>pwm1</code>;
   run a 30-minute load soak with <code>vcgencmd get_throttled</code> at <code>0x0</code>.
 </p>
+<p>
+  Fit the DS18B20 (BOM&nbsp;30) in free air inside the tray, away from the Pi exhaust: 3.3&nbsp;V
+  and GND from the Pi header, DQ to GPIO4 (pin 7) with a 4.7&nbsp;kΩ pull-up. The installer enables
+  1-Wire; the admin Power box shows the case temperature.
+</p>
 <p class="note">
   Plenum: 233.5 × 178.1 × 8.0&nbsp;mm, about 31&nbsp;g;
   <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r6/ktemata_r6_plenum.stl">ktemata_r6_plenum.stl</a>.
   Deck: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r6/ktemata_r6_deck.stl">ktemata_r6_deck.stl</a>.
-  Parts: BOM&nbsp;27–29.
+  Parts: BOM&nbsp;27–30.
 </p>
 
 <h3>05–09 — To follow</h3>

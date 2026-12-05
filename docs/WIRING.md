@@ -2,8 +2,9 @@
 
 Wiring is defined **in KiCad**, not here. Two self-contained KiCad 10 projects: the R6 system schematic and
 the R6 PCH, a single-sheet board project with its own PCB. Each is opened and checked on its own. **If this
-page and a schematic ever disagree, the schematic is right.** The one exception is the Pi 5 fan pair in
-§2 item 3: it plugs into the dedicated 4-pin header and has no schematic symbol.
+page and a schematic ever disagree, the schematic is right.** The exceptions are the Pi 5 fan pair in
+§2 item 3 and the case sensor in §2 item 4: both plug into the Pi header and have no schematic
+symbol.
 
 | Project | Path | Status |
 |---|---|---|
@@ -97,22 +98,28 @@ Use the **R6** schematic for the prototyping build. The custom PCH is a separate
    Pi; it must not cross the host hinge. After boot, confirm a non-zero `fan1_input` and a rising
    `pwm1` under load. This harness is outside the KiCad project: the fan pair has no schematic symbol
    and is not in the netlist. The drive curve is in [`COOLING.md`](COOLING.md).
-4. **Nothing crosses the hinge.** The keyboard is wireless, the display lead stays inside the cassette, and
+4. **Case temperature sensor.** Fit the DS18B20 (BOM 30) in free air inside the tray, away from the
+   Pi's exhaust. For a TO-92: **pin 1 GND** to Pi pin 9, **pin 2 DQ** to GPIO4 (pin 7), **pin 3 VDD**
+   to 3.3 V (pin 1), with a **4.7 kΩ** resistor from DQ to 3.3 V. Enable
+   `dtoverlay=w1-gpio,gpiopin=4`; the sensor appears as `/sys/bus/w1/devices/28-*/temp` in
+   millidegrees. Verify the pinout first if it is a wired probe. This is the second harness outside
+   the KiCad project: it has no schematic symbol and is not in the netlist.
+5. **Nothing crosses the hinge.** The keyboard is wireless, the display lead stays inside the cassette, and
    the lid plate is solid. Do not route any cable or ribbon across the case hinge.
-5. **One controller.** The Pi 5 is the only computer and the only I²C master. Its bus 2 carries the UPS
+6. **One controller.** The Pi 5 is the only computer and the only I²C master. Its bus 2 carries the UPS
    gauge; the Waveshare display's touch interface is a separate connection to the same Pi. Do not add a
    second bus master or a separate controller board.
-6. **UPS gauge I²C.** Take SDA, SCL and GND from the UPS 2×4 header to Pi GPIO12/13 (physical pins 32/33)
+7. **UPS gauge I²C.** Take SDA, SCL and GND from the UPS 2×4 header to Pi GPIO12/13 (physical pins 32/33)
    plus a ground pin; the header's 3.3 V and 5 V pins stay open. Enable
    `dtoverlay=i2c2-pi5,pins_12_13`, confirm the INA219 answers at `0x41` with `sudo i2cdetect -y 2`, then
    install the tray monitor with `sudo ./scripts/UPS_3S/install.sh --i2c-bus 2`.
-7. **Display software.** The Waveshare panel is not the automatically configured Touch Display 2. Validate
+8. **Display software.** The Waveshare panel is not the automatically configured Touch Display 2. Validate
    the R6 overlay and touch operation on the intended Ubuntu release before final assembly.
-8. **First power-up.** Follow the R6 schematic with the Pi disconnected, verify the pack and regulated
+9. **First power-up.** Follow the R6 schematic with the Pi disconnected, verify the pack and regulated
    outputs, then confirm the UPS gauge at `0x41` once the Pi is connected. Repeat the undervoltage check
    under load.
-9. **Proposal gate.** ERC and netlist validation are complete, but the UPS, display, spacer stack and
-   thermal design still require the bench and fit gates in [`R6.md`](R6.md).
+10. **Proposal gate.** ERC and netlist validation are complete, but the UPS, display, spacer stack and
+    thermal design still require the bench and fit gates in [`R6.md`](R6.md).
 
 ## 3. R6 PCH assembly rules
 
