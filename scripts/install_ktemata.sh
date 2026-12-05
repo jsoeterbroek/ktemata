@@ -111,6 +111,16 @@ WIFI_SWITCH_STATE="not installed"
 # masquerading off while dnsmasq still provides DHCP and DNS for the AP.
 NM_NO_NAT_CONF=/etc/NetworkManager/conf.d/90-ktemata-no-nat.conf
 NM_NO_NAT_READY=false
+# Captive portal. Every client that joins the AP should end up in the library without typing an
+# address, so a tiny HTTP server answers port 80 with a 302 to kiwix-serve on SERVICE_PORT, and
+# NetworkManager's shared dnsmasq resolves every name to the AP. The unit runs all the time; the
+# redirect target is the address the request arrived on, so --hotspot-addr needs no reinstall.
+CAPTIVE_SERVICE=ktemata-captive
+CAPTIVE_PORTAL_BIN=/usr/local/bin/ktemata-captive-portal
+CAPTIVE_PORT=${CAPTIVE_PORT:-80}
+CAPTIVE_READY=false
+NM_DNS_CATCHALL_CONF=/etc/NetworkManager/dnsmasq-shared.d/ktemata-captive.conf
+NM_DNS_CATCHALL_CHANGED=false
 # Browser-based library admin: list, upload and delete ZIM files, drive kiwix-serve and rebuild
 # its index. It writes the library, so it runs as root behind HTTP Basic auth on its own port;
 # --no-admin skips it. The password lives in a root-only file, generated once.
@@ -191,6 +201,8 @@ ${C_BOLD}OPTIONS${C_OFF}
                          the rechargeable ML-2020; never use it with a CR2032).
       --hotspot          Serve the library over its own Wi-Fi access point (wlan0).
                          Uses NetworkManager when present, else hostapd + dnsmasq.
+                         Clients are sent to the library by a captive portal: every
+                         HTTP request on :$CAPTIVE_PORT redirects to :$SERVICE_PORT.
       --no-hotspot       Do not create an access point (default).
       --no-radio         Turn the Wi-Fi and Bluetooth radios OFF in the firmware
                          (dtoverlay=disable-wifi/disable-bt, plus disable-wifi-pi5/
@@ -222,7 +234,7 @@ ${C_BOLD}ENVIRONMENT${C_OFF}
   ZIM_DIR, SERVICE_PORT, SERVICE_USER, LIBRARY, NOMAD_STORAGE_PATH, DISPLAY_MODE, NO_COLOR,
   UPS_I2C_ALT_PINS, POWER_SOURCE,
   HOTSPOT_SSID, HOTSPOT_PASS, HOTSPOT_ADDR, HOTSPOT_CIDR, HOTSPOT_BAND,
-  ADMIN_PORT, ADMIN_BIND, ADMIN_USER, ADMIN_PASS
+  CAPTIVE_PORT, ADMIN_PORT, ADMIN_BIND, ADMIN_USER, ADMIN_PASS
 
 ${C_BOLD}WHAT IT DOES${C_OFF}
   1. checks it is running as root on a Debian derivative
@@ -909,6 +921,11 @@ install_packages() {
     if [ -n "$ROTATE" ] && $WITH_GUI; then
         pkgs+=(wlr-randr)
     fi
+    # The captive portal is a small python3 server on :80; NetworkManager's helper and the
+    # hotspot both use it.
+    if $WITH_HOTSPOT || ($WITH_WIFI_SWITCH && ! $WITH_NO_RADIO); then
+        pkgs+=(python3)
+    fi
     # the Wi-Fi switcher's chooser is zenity; the CLI works without it
     if $WITH_GUI && $WITH_WIFI_SWITCH && ! $WITH_NO_RADIO; then
         if apt-cache show zenity >/dev/null 2>&1; then
@@ -1340,6 +1357,93 @@ write_nm_no_nat() {
     fi
 }
 
+# NetworkManager starts dnsmasq for ipv4.method shared. A snippet in dnsmasq-shared.d makes that
+# instance answer every name with the AP address, so a client's captive-portal probe (and any URL
+# the user types) arrives at the portal instead of failing with NXDOMAIN. The hostapd path writes
+# the same catch-all into /etc/dnsmasq.d/ktemata-hotspot.conf. Sets NM_DNS_CATCHALL_CHANGED when
+# the file had to be written: a running shared instance reads the snippets only when it starts.
+write_nm_dns_catchall() {
+    has_command nmcli || return 0
+    NM_DNS_CATCHALL_CHANGED=false
+    if $DRY_RUN; then
+        printf '%s  [dry-run]%s write %s (address=/#/%s)\n' \
+            "$C_YELLOW" "$C_OFF" "$NM_DNS_CATCHALL_CONF" "$HOTSPOT_ADDR"
+        return 0
+    fi
+
+    if [ -r "$NM_DNS_CATCHALL_CONF" ] && \
+       grep -Fqx "address=/#/$HOTSPOT_ADDR" "$NM_DNS_CATCHALL_CONF"; then
+        log_ok "$NM_DNS_CATCHALL_CONF already resolves every name to $HOTSPOT_ADDR"
+        return 0
+    fi
+
+    install -d -m 0755 "$(dirname "$NM_DNS_CATCHALL_CONF")"
+    {
+        printf '# Ktemata: resolve every name to the AP so clients reach the captive portal.\n'
+        printf 'address=/#/%s\n' "$HOTSPOT_ADDR"
+    } >"$NM_DNS_CATCHALL_CONF"
+    chmod 0644 "$NM_DNS_CATCHALL_CONF"
+    NM_DNS_CATCHALL_CHANGED=true
+    log_ok "$NM_DNS_CATCHALL_CONF (every name -> $HOTSPOT_ADDR)"
+}
+
+# Every client that joins the AP should reach the library without typing an address. The portal
+# is a static 302 to kiwix-serve, not a proxy: it reads no request body and owns no files, so a
+# DynamicUser that may bind :80 is all the privilege it needs. The unit runs in every mode; the
+# redirect host is the address the request arrived on, which makes --hotspot-addr a no-op for it.
+install_captive_portal() {
+    $CAPTIVE_READY && return 0
+    CAPTIVE_READY=true
+    log_stage "Captive portal"
+
+    local dir src unit
+    dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+    src="$dir/ktemata-captive-portal.py"
+    [ -r "$src" ] || die "cannot find ktemata-captive-portal.py next to this script"
+    unit="/etc/systemd/system/$CAPTIVE_SERVICE.service"
+
+    if $DRY_RUN; then
+        printf '%s  [dry-run]%s install %s and write %s (:%s -> :%s)\n' \
+            "$C_YELLOW" "$C_OFF" "$CAPTIVE_PORTAL_BIN" "$unit" "$CAPTIVE_PORT" "$SERVICE_PORT"
+        return 0
+    fi
+    if ! have_systemd; then
+        log_warn "systemd not running: no captive portal, clients must type the address"
+        return 0
+    fi
+
+    run install -m 0755 -o root -g root "$src" "$CAPTIVE_PORTAL_BIN"
+    cat >"$unit" <<EOF
+[Unit]
+Description=Ktemata captive portal (:$CAPTIVE_PORT -> Kiwix on :$SERVICE_PORT)
+After=network.target
+
+[Service]
+Type=simple
+ExecStart=/usr/bin/python3 $CAPTIVE_PORTAL_BIN --listen-port $CAPTIVE_PORT --target-port $SERVICE_PORT
+# static redirect only: no files, no state, just the right to bind :$CAPTIVE_PORT
+DynamicUser=yes
+CapabilityBoundingSet=CAP_NET_BIND_SERVICE
+AmbientCapabilities=CAP_NET_BIND_SERVICE
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    chmod 0644 "$unit"
+    run systemctl daemon-reload
+    if run systemctl enable --now "$CAPTIVE_SERVICE.service"; then
+        log_ok "$CAPTIVE_SERVICE.service: :$CAPTIVE_PORT -> :$SERVICE_PORT"
+    else
+        log_warn "$CAPTIVE_SERVICE.service did not start (is :$CAPTIVE_PORT in use?)"
+    fi
+}
+
 setup_hotspot() {
     $WITH_HOTSPOT || return 0
     log_stage "Library hotspot"
@@ -1353,7 +1457,9 @@ setup_hotspot() {
     # while NAT was still on, and this drop-in is what keeps it off.
     if has_command nmcli; then
         write_nm_no_nat
+        write_nm_dns_catchall
     fi
+    install_captive_portal
 
     # An existing, working AP profile must not be overwritten by re-running the installer.
     # A half-configured one (for example from the old ipv4.ip-forward failure) is repaired below.
@@ -1362,6 +1468,15 @@ setup_hotspot() {
         mode=$(nmcli -g 802-11-wireless.mode connection show "$HOTSPOT_SSID" 2>/dev/null || true)
         if [ "$mode" = ap ]; then
             log_ok "NetworkManager profile '$HOTSPOT_SSID' already exists, leaving it alone"
+            if $NM_DNS_CATCHALL_CHANGED && \
+               nmcli -t -f NAME connection show --active 2>/dev/null | grep -Fxq "$HOTSPOT_SSID"; then
+                # The shared dnsmasq instance is already running; only a fresh activation
+                # makes it read the new catch-all snippet.
+                log_info "restarting '$HOTSPOT_SSID' to apply the DNS catch-all"
+                nmcli connection down "$HOTSPOT_SSID" >/dev/null 2>&1 || true
+                run nmcli connection up "$HOTSPOT_SSID" >/dev/null 2>&1 || \
+                    log_warn "could not restart '$HOTSPOT_SSID'"
+            fi
             verify_hotspot
             return 0
         fi
@@ -1507,6 +1622,14 @@ verify_hotspot() {
         else
             log_warn "library did not answer on http://$HOTSPOT_ADDR:$SERVICE_PORT/ (no ZIM yet?)"
         fi
+        # Captive portal: any request on port 80 must redirect, not 404.
+        local portal_code
+        portal_code=$(curl -s -m 4 -o /dev/null -w '%{http_code}' "http://$HOTSPOT_ADDR/" 2>/dev/null || true)
+        if [ "$portal_code" = 302 ]; then
+            log_ok "captive portal sends http://$HOTSPOT_ADDR/ to :$SERVICE_PORT"
+        else
+            log_warn "captive portal did not answer on http://$HOTSPOT_ADDR/ (got ${portal_code:-no response})"
+        fi
     fi
 }
 
@@ -1536,8 +1659,11 @@ install_wifi_switch() {
         return 0
     fi
 
-    # AP mode uses ipv4.method shared; the drop-in keeps it from NATing clients onto the uplink.
+    # AP mode uses ipv4.method shared; the drop-in keeps it from NATing clients onto the uplink,
+    # the dnsmasq snippet answers every name with the AP, and the portal sends HTTP clients on.
     write_nm_no_nat
+    write_nm_dns_catchall
+    install_captive_portal
 
     local dir src
     dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -2546,6 +2672,10 @@ summary() {
     elif $WITH_WIFI_SWITCH; then
         printf '  wifi      %s (%s)\n' "$WIFI_SWITCH_BIN" "$WIFI_SWITCH_STATE"
     fi
+    if [ -f "/etc/systemd/system/$CAPTIVE_SERVICE.service" ]; then
+        printf '  portal    http://<ap address>/ -> :%s (captive portal, port %s)\n' \
+            "$SERVICE_PORT" "$CAPTIVE_PORT"
+    fi
     if $WITH_HWTEST; then
         printf '  hardware  %d checks, %d failed, %d warning(s)\n' "$HW_CHECKS" "$HW_FAILS" "$HW_WARNS"
     fi
@@ -2635,8 +2765,11 @@ main() {
         log_warn "--zim-dir is ignored with --library nomad; NOMAD uses $LIBRARY_DIR"
     fi
     case $SERVICE_PORT in ''|*[!0-9]*) die "--port must be a number" ;; esac
+    case $CAPTIVE_PORT in ''|*[!0-9]*) die "CAPTIVE_PORT must be a number" ;; esac
+    [ "$CAPTIVE_PORT" != "$SERVICE_PORT" ] || die "CAPTIVE_PORT must differ from --port ($SERVICE_PORT)"
     case $ADMIN_PORT in ''|*[!0-9]*) die "--admin-port must be a number" ;; esac
     [ "$ADMIN_PORT" != "$SERVICE_PORT" ] || die "--admin-port must differ from --port ($SERVICE_PORT)"
+    [ "$CAPTIVE_PORT" != "$ADMIN_PORT" ] || die "CAPTIVE_PORT must differ from --admin-port ($ADMIN_PORT)"
     case $ADMIN_BIND in ''|*[!0-9A-Za-z.:_-]*) die "--admin-bind must be an IP address or hostname" ;; esac
     case $ADMIN_USER in ''|*[!A-Za-z0-9._-]*) die "--admin-user takes letters, digits, dot, dash or underscore" ;; esac
     if [ -n "$ADMIN_PASS" ]; then

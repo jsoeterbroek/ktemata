@@ -14,8 +14,10 @@
 # NetworkManager is the only backend: the AP is an ordinary nmcli profile (mode ap, ipv4.method
 # shared), so DHCP/DNS come from NM's own dnsmasq and nothing else is installed. A drop-in sets
 # NM's firewall backend to none, because ipv4.method shared would otherwise NAT clients onto
-# whatever uplink is present. hostapd is not touched; images without NetworkManager are out of
-# scope.
+# whatever uplink is present. A second snippet resolves every name to the AP, and the installed
+# ktemata-captive unit answers every HTTP request on port 80 with a redirect to kiwix-serve on
+# :8080, so a phone that joins gets its "sign in to network" sheet with the library. hostapd is
+# not touched; images without NetworkManager are out of scope.
 #
 # The AP profile is created on first use from /etc/ktemata/wifi.conf, which install_ktemata.sh
 # writes from --hotspot-ssid/-pass/-addr/-band. Running the installer with --hotspot still
@@ -37,6 +39,11 @@ set -euo pipefail
 CONFIG=/etc/ktemata/wifi.conf
 LEGACY_CONFIG=/etc/ktemata/wifi-mode.conf
 NO_NAT_CONF=/etc/NetworkManager/conf.d/90-ktemata-no-nat.conf
+# Shared dnsmasq snippet: every name resolves to the AP, so the client's captive-portal probe
+# (and any URL typed into a browser) reaches the portal on port 80. The AP is brought down and up
+# after this is written, which is what makes the running dnsmasq instance read the new snippet.
+CAPTIVE_DNS_CONF=/etc/NetworkManager/dnsmasq-shared.d/ktemata-captive.conf
+CAPTIVE_SERVICE_UNIT=/etc/systemd/system/ktemata-captive.service
 WIFI_IF=${WIFI_IF:-wlan0}
 AP_ADDR=${AP_ADDR:-10.10.10.1}
 AP_CIDR=${AP_CIDR:-24}
@@ -228,6 +235,22 @@ ensure_no_nat() {
         info "reload NetworkManager to apply the no-NAT setting"
 }
 
+# The shared dnsmasq answers every name with the AP address. Without this a client that probes
+# connectivitycheck.gstatic.com or captive.apple.com gets NXDOMAIN and never sees a sign-in sheet.
+ensure_dns_catchall() {
+    local want="address=/#/$AP_ADDR"
+    if [ -r "$CAPTIVE_DNS_CONF" ] && grep -Fqx "$want" "$CAPTIVE_DNS_CONF"; then
+        return 0
+    fi
+    info "resolving every name to $AP_ADDR for the access point"
+    install -d -m 0755 "$(dirname "$CAPTIVE_DNS_CONF")"
+    {
+        printf '# Ktemata: resolve every name to the AP so clients reach the captive portal.\n'
+        printf '%s\n' "$want"
+    } >"$CAPTIVE_DNS_CONF"
+    chmod 0644 "$CAPTIVE_DNS_CONF"
+}
+
 configure_ap_profile() {
     local args=(
         802-11-wireless.mode ap
@@ -336,6 +359,7 @@ mode_ap() {
     nmcli radio wifi on >/dev/null
     ensure_ap_profile
     ensure_no_nat
+    ensure_dns_catchall
     # AP mode is an explicit choice: let it reconnect at boot, and prefer it over client
     # profiles that were also saved with autoconnect.
     nmcli connection modify "$AP_PROFILE" \
@@ -353,6 +377,12 @@ mode_ap() {
     local out
     if ! out=$(nmcli --wait 30 connection up "$AP_PROFILE" 2>&1); then
         die "could not bring up '$AP_PROFILE': $out"
+    fi
+    # AP mode without the portal leaves clients on a network with no obvious entry point. Start
+    # it if it is installed but not running.
+    if [ -f "$CAPTIVE_SERVICE_UNIT" ]; then
+        systemctl start ktemata-captive >/dev/null 2>&1 || \
+            info "could not start ktemata-captive (is port 80 in use?)"
     fi
     printf '%s✓%s access point: %s at %s/%s\n' \
         "$C_GREEN" "$C_OFF" "$AP_SSID" "$AP_ADDR" "$AP_CIDR"
