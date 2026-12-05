@@ -110,9 +110,10 @@ R6D_RECESS    = 25;                       // nut recess
 R6D_RECESS_D  = 8;
 
 // ---------------------------------------------------------------- guarded fan opening
-// One 40 mm fan opening between the existing jack and switch. The guard bars occupy the full
-// plate thickness, so they grow from the bed instead of bridging the opening at the top face.
-R6D_FAN_C        = [80, 28.5];
+// One 40 mm fan opening right of the switch, clear of the under-deck UPS (x <= 88) and the wall
+// gusset at x 197.2. The guard bars occupy the full plate thickness, so they grow from the bed
+// instead of bridging the opening at the top face.
+R6D_FAN_C        = [163, 28.5];
 R6D_FAN_D        = 38;                     // 38 mm clear opening for a 40 mm fan
 R6D_FAN_HOLE_SP  = 32;                     // 40 mm fan mounting pattern
 R6D_FAN_SCREW_D  = 3.4;
@@ -212,6 +213,13 @@ for (c = [R6D_JACK, R6D_SW])
     assert(sqrt(pow(R6D_FAN_C[0] - c[0], 2) + pow(R6D_FAN_C[1] - c[1], 2))
                > R6D_FAN_D/2 + R6D_RECESS/2 + 2,
            "the fan opening runs into a connector recess");
+// The opening must not sit over the under-deck UPS: the PCB would block most of the hole and the
+// fan would draw through the 4 mm gap, pulling the charger's heat instead of cavity air.
+assert(r6d_edge_dist(R6D_FAN_C[0], R6D_FAN_C[1],
+                     R6D_UPS_X0, R6D_UPS_Y0,
+                     R6D_UPS_X0 + R6D_UPS_W, R6D_UPS_Y0 + R6D_UPS_L)
+           > R6D_FAN_D/2 + 2,
+       "the fan opening sits over the under-deck UPS envelope");
 
 // ---------------------------------------------------------------- geometry
 module r6d_box(x0, y0, x1, y1, z, h) translate([x0, y0, z]) cube([x1 - x0, y1 - y0, h]);

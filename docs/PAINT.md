@@ -41,7 +41,7 @@ The geometry comes from `cad/tools/paint_probe_r6.scad`, not from copies of R5's
   panel at `y 30.0`, and the controls at `x 225`. The deck's current values — six deck-screw centres at
   (20,9.5) (200,9.5) (14,168.6) (200,168.6) (9.5,89.05) (224,89.05), the panel pocket at
   `y 56.99–168.45`, the jack at (40,25), the switch at (120,25) and the guarded fan opening at
-  (80,28.5) — must replace them before any paint is cut.
+  (163,28.5) — must replace them before any paint is cut.
 
 - The lid and frame retain the R5 host-derived outlines: **233.5 × 178.1 mm** for the lid and
   **243.282 × 186.841 mm** for the cavity-height frame plate.

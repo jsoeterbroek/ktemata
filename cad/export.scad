@@ -1,8 +1,8 @@
 // Print-oriented export wrapper (placed on the bed by tools/export.py)
 //   openscad -D 'PART="r5_deck"' -o deck.stl export.scad
 //
-// R5: tray, deck, lid plate, lid cover and alternatives. R6: keyboard lid, tray and full-face
-// deck, named individually.
+// R5: tray, deck, lid plate, lid cover and alternatives. R6: keyboard lid, tray, plenum spacer and
+// full-face deck, named individually.
 // R5 parts print as modelled except the deck, which flips; the R6 lid flips for the same reason.
 ASSEMBLY = true;
 include <common.scad>
@@ -13,6 +13,7 @@ use <r5_lid_cover.scad>
 use <r5_lid_cover_waveshare_7in.scad>
 use <r6_lid_plate.scad>
 use <r6_tray.scad>
+use <r6_plenum.scad>
 use <r6_deck.scad>
 PART = "r5_deck";
 if (PART=="r5_tray")          r5_tray();                                 // floor down
@@ -28,5 +29,7 @@ if (PART=="r5_lid_cover_test_dimensions") r5_lid_cover_test_dimensions(); // 1 m
 if (PART=="r6_lid_plate")         rotate([180,0,0]) r6_lid_plate();
 // The R6 tray prints exactly as modelled: floor on the bed, walls and bosses upward.
 if (PART=="r6_tray")              r6_tray();
+// The R6 plenum prints exactly as modelled: bottom on the bed, walls, posts and open-top notches up.
+if (PART=="r6_plenum")            r6_plenum();
 // The R6 deck prints as modelled: underside on the bed, panel pocket, connector recesses and vents up.
 if (PART=="r6_deck")              r6_deck();

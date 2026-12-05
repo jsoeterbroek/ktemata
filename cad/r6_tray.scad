@@ -17,7 +17,7 @@ include <common.scad>
 // ---------------------------------------------------------------- host and tray
 R6T_W        = HOST_L - 2*HOST_CLR;        // 233.5, Peli 1200 interior less 1.5 mm a side
 R6T_L        = HOST_W - 2*HOST_CLR;        // 178.1
-R6T_PAD      = 8;                          // tray underside -> host floor (r5's pad height)
+R6T_PAD      = 8;                          // tray underside -> host floor = the plenum height
 R6T_H        = 65;                         // underside -> rim
 R6T_FLOOR    = 3;
 R6T_WALL     = 2.5;
@@ -76,14 +76,15 @@ R6T_PCH_W     = 63.05;
 R6T_PCH_X0    = R6T_W - R6T_WALL - R6T_PCH_W;             // 167.95
 
 // Vent grid under the Pi/Duo so the Active Cooler is not breathing against a sealed floor.
-R6T_VENT_D   = 4;
-R6T_VENT_P   = 11;
+// 54 x Ø5 on a 10 mm pitch: about 1060 mm² open (was 48 x Ø4 at 11 mm, 603 mm²).
+R6T_VENT_D   = 5;
+R6T_VENT_P   = 10;
 R6T_VENT_W   = 85;                        // Pi footprint
 R6T_VENT_L   = 56;
 
 // ---------------------------------------------------------------- envelope guards
 assert(R6T_PAD + R6T_H <= HOST_BOT - 1,
-       str("host ", HOST, ": pad + tray = ", R6T_PAD + R6T_H, " mm, the base is ", HOST_BOT));
+       str("host ", HOST, ": plenum + tray = ", R6T_PAD + R6T_H, " mm, the base is ", HOST_BOT));
 assert(R6T_STACK + R6T_FLOOR + 4 <= R6T_H,
        str("display + Pi + Duo stack is ", R6T_STACK, " mm; the tray is ", R6T_H,
            " mm with a ", R6T_FLOOR, " mm floor - raise R6T_H or shorten the extensions"));
