@@ -1,19 +1,21 @@
 # Ktemata wiring — R6
 
-Wiring is defined **in KiCad**, not here. Two self-contained KiCad 10 projects: the R6 system schematic and
-the R6 PCH, a single-sheet board project with its own PCB. Each is opened and checked on its own. **If this
-page and a schematic ever disagree, the schematic is right.** The exceptions are the Pi 5 fan pair in
-§2 item 3 and the case sensor in §2 item 4: both plug into the Pi header and have no schematic
-symbol.
+Wiring is defined **in KiCad**, not here. Three self-contained KiCad 10 projects: the R6 system
+schematic, the R6 PCH (a single-sheet board project with its own PCB), and the fan/case-temperature
+breakout (a single-sheet schematic and 50 × 35 mm PCB). Each is opened and checked on its own. **If this
+page and a schematic ever disagree, the schematic is right.** The fan pair and case sensor are
+documented in the standalone breakout rather than in the R6 system project.
 
 | Project | Path | Status |
 |---|---|---|
 | R6 | `cad/kicad/r6/ktemata.kicad_pro` | Build and test on a prototyping board; final cassette assembly pending |
 | R6 PCH | `cad/kicad/r6/PCH/PCH.kicad_pro` | Custom board; build and test |
+| R6 fan/temp | `cad/kicad/r6/fan_temp/fan_temp.kicad_pro` | 50 × 35 mm two-layer PCB; ERC/DRC 0/0 |
 
 ```bash
 open cad/kicad/r6/ktemata.kicad_pro       # macOS; or pick each project in KiCad
 open cad/kicad/r6/PCH/PCH.kicad_pro
+open cad/kicad/r6/fan_temp/fan_temp.kicad_pro
 ```
 
 ## 1. The projects
@@ -30,8 +32,15 @@ The **R6 PCH** is a separate single-sheet project and a 63 × 66 mm two-layer bo
 UPS header and the 12.6 V charge branch. The supplied DC5521 charge lead and
 self-lock button plug directly into the UPS, not into the PCH. Its schematic, exported
 netlist and board are `PCH.kicad_sch`, `PCH.net` and `PCH.kicad_pcb`; parts are in
-[`BOM.md`](BOM.md) section C. The R6 `/Power` sheet includes it as block **J16**; the Pi sheet uses
+[`PCH/PCH.csv`](../cad/kicad/r6/PCH/PCH.csv). The R6 `/Power` sheet includes it as block **J16**; the Pi sheet uses
 the same global nets, so it does not repeat the block. Connector pinouts stay in the project, not in this page.
+
+The **fan/temperature breakout** is a standalone project with a 50 × 35 mm two-layer PCB in
+[`cad/kicad/r6/fan_temp/`](../cad/kicad/r6/fan_temp/fan_temp.kicad_pro). It carries the two fan
+connectors, the Pi FAN and Pi 40-pin connectors, the DS18B20 connector, R1 and optional C1. Its
+exported netlist is `fan_temp.net`; ERC is **0 errors, 0 warnings** and DRC is **0 violations,
+0 unconnected pads**. Fabrication data is in `fan_temp/gerbers/`. Assembly is in §2,
+"Fan and temperature breakout".
 
 In the system project, one connector-shaped block per module (`Ktemata:` symbols — also a real library, `ktemata.kicad_sym`,
 registered by the project's `sym-lib-table`). Within a sheet the nets are **routed**: each multi-pin net
@@ -90,20 +99,21 @@ Use the **R6** schematic for the prototyping build. The custom PCH is a separate
 3. **Case fan and splitter.** The Pi 5's dedicated 4-pin **JST-SH 1.0** fan header drives the Active
    Cooler (BOM 27) and the deck fan (BOM 28) through the 2-way splitter (BOM 29). Pinout: **1 +5 V
    (red), 2 PWM (blue), 3 GND (black), 4 tach (yellow)**. The plugs are keyed but small; verify pin 1
-   and continuity before power. Wire the splitter's male plug to the Pi; one socket carries all four
-   wires to the Active Cooler, the other **5 V, PWM and GND only** to the deck fan. Leave the deck
-   fan's tach open — cut it at the plug if the splitter commons all four pins — and never parallel the
-   two tach wires: the firmware's boot check must see the Active Cooler. Both fans are 5 V; keep the
-   pair under 0.5 A. Route the deck fan's lead inside the cassette from the deck's hinge strip to the
-   Pi; it must not cross the host hinge. After boot, confirm a non-zero `fan1_input` and a rising
-   `pwm1` under load. This harness is outside the KiCad project: the fan pair has no schematic symbol
-   and is not in the netlist. The drive curve is in [`COOLING.md`](COOLING.md).
+   and continuity before power. Plug the splitter's male plug into J2 and link the Pi FAN socket to
+   J1 with a male-to-male JST-SH pigtail; one splitter socket carries all four wires to the Active
+   Cooler, the other **5 V, PWM and GND only** to the deck fan. Leave the deck fan's tach open — cut
+   it at the plug if the splitter commons all four pins — and never parallel the two tach wires: the
+   firmware's boot check must see the Active Cooler. Both fans are 5 V; keep the pair under 0.5 A.
+   Route the deck fan's lead inside the cassette from the deck's hinge strip to the Pi; it must not
+   cross the host hinge. After boot, confirm a non-zero `fan1_input` and a rising `pwm1` under load.
+   This harness is on the standalone fan/temp breakout, not in the R6 system project. The drive
+   curve is in [`COOLING.md`](COOLING.md).
 4. **Case temperature sensor.** Fit the DS18B20 (BOM 30) in free air inside the tray, away from the
    Pi's exhaust. For a TO-92: **pin 1 GND** to Pi pin 9, **pin 2 DQ** to GPIO4 (pin 7), **pin 3 VDD**
    to 3.3 V (pin 1), with a **4.7 kΩ** resistor from DQ to 3.3 V. Enable
    `dtoverlay=w1-gpio,gpiopin=4`; the sensor appears as `/sys/bus/w1/devices/28-*/temp` in
-   millidegrees. Verify the pinout first if it is a wired probe. This is the second harness outside
-   the KiCad project: it has no schematic symbol and is not in the netlist.
+   millidegrees. Verify the pinout first if it is a wired probe. This sensor is on the same
+   fan/temp breakout board: J3 is the DS18B20 header and J4 the Pi 40-pin branch.
 5. **Nothing crosses the hinge.** The keyboard is wireless, the display lead stays inside the cassette, and
    the lid plate is solid. Do not route any cable or ribbon across the case hinge.
 6. **One controller.** The Pi 5 is the only computer and the only I²C master. Its bus 2 carries the UPS
@@ -120,6 +130,49 @@ Use the **R6** schematic for the prototyping build. The custom PCH is a separate
    under load.
 10. **Proposal gate.** ERC and netlist validation are complete, but the UPS, display, spacer stack and
     thermal design still require the bench and fit gates in [`R6.md`](R6.md).
+
+### Fan and temperature breakout
+
+The fan pair and the case sensor are outside the KiCad system project. A small board near the
+Pi's fan header joins them without a harness crossing the hinge. The editable schematic and PCB are
+[`cad/kicad/r6/fan_temp/fan_temp.kicad_pro`](../cad/kicad/r6/fan_temp/fan_temp.kicad_pro)
+(ERC/DRC 0/0; connectors J1–J4, R1 4.7 kΩ, optional C1 100 nF).
+
+```text
+Pi FAN socket -> male JST-SH pigtail -> board -> splitter -> Active Cooler (tach)
+                                                           -> deck fan (tach open)
+Pi 40-pin 1/7/9 -> 3-wire -> board -> DS18B20 + 4.7k pull-up
+```
+
+| Net | Pi FAN | Splitter fan side | DS18B20 | Pi 40-pin |
+|---|---|---|---|---|
+| +5 V | 1 | 1 | — | — |
+| PWM | 2 | 2 | — | — |
+| GND | 3 | 3 | 3 | 9 |
+| Tach | 4 | 4 | — | — |
+| +3.3 V | — | — | 1 | 1 |
+| DQ | — | — | 2 | 7 |
+
+- Fit **4.7 kΩ** from DQ to 3.3 V; a 100 nF capacitor across the DS18B20 VDD/GND is optional but
+  useful.
+- Keep the fan +5 V and the sensor +3.3 V separate. Only GND is common, joined at one star point
+  with FAN pin 3, splitter pin 3, sensor GND and Pi pin 9.
+- J1 and J2 are board sockets. Use a male-to-male JST-SH pigtail from the Pi FAN socket to J1;
+  plug the splitter's male plug into J2. Alternatively cut the splitter's male plug and solder
+  its four wires to J2, keeping one male pigtail to the Pi.
+- Put the Active Cooler on the splitter socket whose pin 4 is the tach the Pi sees; leave the
+  deck fan's tach open. If the splitter commons all four pins, cut the deck fan's yellow tach at
+  its plug. Both fans share PWM; use 4-pin 5 V fans.
+- DS18B20 TO-92 pinout, flat face towards you, legs down: **1 GND, 2 DQ, 3 VDD**. Verify a wired
+  probe. Use 3-wire power, not parasite power, and mount it in free air away from the Pi exhaust.
+- 50 × 35 mm PCB on four M2.5 nylon standoffs, 26 AWG for fan 5 V/GND, 28–30 AWG for PWM/tach/DQ;
+  keep the sensor lead away from the fan PWM wire, and keep the board off the plenum and the
+  Active Cooler intake.
+- Before power, check continuity net by net, no 5 V–3.3 V short, and no 5 V on DQ.
+- The installer already writes `dtoverlay=w1-gpio,gpiopin=4` and the fan curve. After reboot:
+  `cat /sys/bus/w1/devices/28-*/temp`,
+  `cat /sys/devices/platform/cooling_fan/hwmon/*/fan1_input` and
+  `cat /sys/devices/platform/cooling_fan/hwmon/*/pwm1`.
 
 ## 3. R6 PCH assembly rules
 

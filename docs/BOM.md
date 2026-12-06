@@ -37,11 +37,11 @@ Design notes: [`R6.md`](R6.md).
 | 24 | Filament, PETG/PLA + TPU | ≈ 500 g | The R6 cassette; the TPU is only for the charge plug. | € 15 + € 20 |
 | 24a | **5 A pack fuse + inline holder** | 1 | 3S pack positive lead, upstream of the UPS Module 3S. 5 A ATO/ATC blade fuse in an insulated inline holder; verify placement with the factory cell holders. See [`WIRING.md`](WIRING.md) §2. | € 3 |
 | 25 | Peli 1200 hard case (a 1400 is also accepted) | 1 | 236.5 × 181.1 × 30.2 mm base + 74.4 mm lid interior. See [`R6.md`](R6.md). | € 100–145 |
-| 26 | **Prototyping board**, 2.54 mm (breadboard or perfboard) | 1 | R6 system build and test, wired with the Dupont jumpers (20); the custom PCH is the cassette carrier. | € 5 |
+| 26 | **Prototyping board**, 2.54 mm (breadboard or perfboard) | 1 | R6 system build and test, wired with the Dupont jumpers (20). | € 5 |
 | 27 | **Raspberry Pi Active Cooler** | 1 | CPU cooler, 63.5 × 42.5 × 13.7 mm. Clips to the Pi's component side, which faces down into the cassette; its intake sits **11.2 mm** above the tray floor over the Ø5 grid and plenum. Plugs into the Pi 5 4-pin fan header. | € 6 |
 | 28 | **40 mm 4010 fan for Raspberry Pi 5** (2-pack) | 1 pack | 5 V, 4-pin **JST-SH 1.0** plug, 32 mm hole pattern. One fan is the deck exhaust through the Ø38 opening; the second is a spare. Example: Pi Hut "2x 40mm Cooling Fans for Raspberry Pi 5" (£6.60); includes 8 nuts/screws. Check the screws span the 13.5 mm deck + 10 mm fan; otherwise add 4 × M3 × 30 pan-head + nyloc nuts. | € 8 |
 | 29 | **2-way 4-pin JST-SH 1.0 fan splitter** | 1 | Shares the Pi 5's single fan header between the Active Cooler (27) and the deck fan (28). Pass **one tach** only; never parallel tach wires. If unavailable, make one from a JST-SH 4-pin pigtail. The firmware curve drives both; see [`COOLING.md`](COOLING.md). | € 4 |
-| 30 | **DS18B20 case temperature sensor** | 1 | 1-Wire, TO-92 or a wired probe. 3.3 V, GND and DQ to Pi GPIO4 (physical pin 7); **4.7 kΩ** pull-up from DQ to 3.3 V. Mount in free air inside the tray, away from the Pi exhaust. | € 4 |
+| 30 | **DS18B20 case temperature sensor** | 1 | 1-Wire, TO-92 or a wired probe. 3.3 V, GND and DQ to Pi GPIO4 (physical pin 7); **4.7 kΩ** pull-up from DQ to 3.3 V, plus a **100 nF** decoupling capacitor (optional). Mount in free air inside the tray, away from the Pi exhaust. | € 4 |
 
 Price the R6 total after the parts are selected and bench-verified.
 
@@ -117,14 +117,27 @@ Price the R6 total after the parts are selected and bench-verified.
 > panels fitted, and never assemble or rewire the pack powered. Press BOOT only as the manufacturer directs for
 > initial protection-chip activation.
 
-## C. PCH board
+## C. Fan and case-temperature breakout
 
-Carrier board for the R6 power/charge hub — project [`cad/kicad/r6/PCH/PCH.kicad_pro`](../cad/kicad/r6/PCH/PCH.kicad_pro).
-Parts from `PCH.csv`; the board is fabricated from `PCH/gerbers/`. Connectors and passives are not yet priced.
+Schematic and **50 × 35 mm, two-layer PCB** for the Pi 5 fan pair and the DS18B20 case sensor —
+project [`cad/kicad/r6/fan_temp/fan_temp.kicad_pro`](../cad/kicad/r6/fan_temp/fan_temp.kicad_pro).
+Fabrication data is in [`fan_temp/gerbers/`](../cad/kicad/r6/fan_temp/gerbers/); the board is
+50 × 35 mm, 1.6 mm FR4, with four M2.5 mounting holes. Items 27–30 carry the fans, splitter and
+sensor; the board-level parts are:
 
 | Ref | Value | Qty | Part |
 |---|---|---|---|
-| J5 | UPS3S_HDR_2X4 | 1 | 2.54 mm 2×4 pin header |
-| J7 | UPS_12V6_IN | 1 | JST XH **B2B-XH-A** 2-pin header |
-| J8 | AUX_12V6_OUT | 1 | JST XH **B2B-XH-A** 2-pin header |
-| — | **PCH PCB** | 5 | 63 × 66 mm, 2-layer, 1.6 mm; fabricate from `PCH/gerbers/` |
+| J1, J2 | PI_FAN / SPLITTER | 2 | JST-SH 1.0 4-pin **SMD socket**, SM04B-SRSS-TB |
+| — | Pi FAN lead | 1 | JST-SH 1.0 4-pin **male-to-male pigtail**, ~100 mm, from the Pi FAN socket to J1 |
+| J3 | DS18B20 | 1 | 3-pin 2.54 mm header: VDD, DQ, GND |
+| J4 | PI_40PIN | 1 | 3-pin 2.54 mm header: 3V3, GND, GPIO4 |
+| R1 | 4.7k | 1 | 0805 resistor: DQ pull-up |
+| C1 | 100nF | 1 | 0805, optional decoupling |
+| — | **Fan/temp PCB** | 5 | 50 × 35 mm, 2-layer, 1.6 mm; fabricate from `fan_temp/gerbers/` |
+
+J1 and J2 are sockets. The Pi FAN header is also a socket, so J1 needs the male-to-male pigtail;
+the 2-way splitter's male plug goes into J2. J3/J4 take the sensor lead and three Dupont leads
+from item 20.
+
+The PCH carrier is documented separately in [`PCH/PCH.csv`](../cad/kicad/r6/PCH/PCH.csv) and
+[`PCH/README.md`](../cad/kicad/r6/PCH/README.md); it is no longer part of this BOM.

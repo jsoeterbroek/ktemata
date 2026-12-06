@@ -47,3 +47,35 @@ The board checks clean: ERC 0 errors (embedded-symbol warnings only) and DRC 0 v
 [`PCH/EMC.md`](PCH/EMC.md); the system-level EMC assessment is [`EMC.md`](EMC.md).
 
 `PCH.net` is the exported netlist and `PCH.kicad_pcb` the board.
+
+# Fan and case-temperature breakout
+
+[`fan_temp/`](fan_temp/) is a standalone single-sheet project for the board that joins the Pi
+5 fan header, the 2-way JST-SH splitter and the DS18B20 case sensor. It includes a **50 × 35 mm,
+two-layer PCB**; fabrication data is in [`fan_temp/gerbers/`](fan_temp/gerbers/).
+
+| Ref | Connector / part | Nets |
+|---|---|---|
+| J1 | Pi 5 FAN, JST-SH 1.0 4-pin SMD socket | 1 `+5V`, 2 `FAN_PWM`, 3 `GND`, 4 `FAN_TACH` |
+| J2 | 2-way splitter, JST-SH 1.0 4-pin SMD socket | same pinout; Active Cooler tach only |
+| J4 | Pi 40-pin, 3-wire | 1 `+3V3` (pin 1), 2 `GND` (pin 9), 3 `W1_DQ` (pin 7) |
+| J3 | DS18B20, 3-pin | 1 VDD, 2 DQ, 3 GND |
+| R1 | 4.7 kΩ | `W1_DQ` to `+3V3` |
+| C1 | 100 nF | `+3V3` to `GND`, optional |
+
+The 5 V fan net and the 3.3 V sensor net are separate; only GND is common. J1/J2 are sockets: a
+male-to-male JST-SH pigtail links the Pi FAN socket to J1, and the splitter's male plug goes into
+J2. The deck fan's tach is left open. Assembly is in
+[`docs/WIRING.md`](../../../docs/WIRING.md) §2.
+
+The board is 50 × 35 mm, 1.6 mm, with four M2.5 mounting holes. DRC is 0 violations and
+0 unconnected pads; Gerbers and drill data are in [`fan_temp/gerbers/`](fan_temp/gerbers/).
+
+```bash
+kicad-cli sch erc --severity-all -o /tmp/fan_temp_erc.rpt fan_temp.kicad_sch   # 0/0
+kicad-cli sch export netlist --format kicadxml -o /tmp/fan_temp.xml fan_temp.kicad_sch
+kicad-cli pcb drc --severity-all -o /tmp/fan_temp_drc.rpt fan_temp.kicad_pcb    # 0/0
+```
+
+[`fan_temp.net`](fan_temp/fan_temp.net) is the exported netlist; the project opens as
+[`fan_temp.kicad_pro`](fan_temp/fan_temp.kicad_pro).
