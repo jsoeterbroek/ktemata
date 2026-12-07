@@ -28,6 +28,28 @@ the splitter.
 | Passives | R1 4.7 kΩ 0805; C1 100 nF 0805 |
 | Copper | F.Cu signal and fan tracks; B.Cu GND ring; GND vias |
 
+![Fan and case-temperature breakout PCB, top side](../../../../docs/media/fan_temp_pcb.png)
+
+*Top side, annotated for placement. J1 is the Pi FAN input, J2 the splitter output, J4 the Pi
+40-pin branch and J3 the DS18B20 header; the four corner holes are M2.5.*
+
+### Placement
+
+| Ref | Board location | Fitted |
+|---|---|---|
+| J1 | Left edge, mid-height | Pi 5 FAN, via a male-to-male JST-SH pigtail |
+| J2 | Right edge, mid-height | 2-way splitter, male plug |
+| J4 | Top edge, centre | Pi 40-pin pins 1, 9 and 7: 3V3, GND, GPIO4 |
+| J3 | Bottom edge, centre | DS18B20: VDD, DQ, GND |
+| R1 | Centre | 4.7 kΩ from DQ to 3V3 |
+| C1 | Upper left | 100 nF from 3V3 to GND, optional |
+| H1–H4 | Corners | M2.5 nylon standoffs |
+
+The R6 tray has no dedicated bosses for this board. Mount it on the four M2.5 standoffs on a
+free floor patch or on a small printed bracket; keep the board and its solder side clear of the
+tray's Ø5 vent grid, the plenum and the Active Cooler intake. Face J1 toward the Pi FAN header so
+the pigtail does not cross the deck fan. The board is single-sided: no parts on the underside.
+
 The board checks **DRC 0 violations, 0 unconnected pads**. The fabrication set is
 [`gerbers/`](gerbers/) (Gerbers plus Excellon drill), and the editable board is
 [`fan_temp.kicad_pcb`](fan_temp.kicad_pcb).

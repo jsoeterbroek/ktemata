@@ -125,19 +125,28 @@ Fabrication data is in [`fan_temp/gerbers/`](../cad/kicad/r6/fan_temp/gerbers/);
 50 × 35 mm, 1.6 mm FR4, with four M2.5 mounting holes. Items 27–30 carry the fans, splitter and
 sensor; the board-level parts are:
 
-| Ref | Value | Qty | Part |
-|---|---|---|---|
-| J1, J2 | PI_FAN / SPLITTER | 2 | JST-SH 1.0 4-pin **SMD socket**, SM04B-SRSS-TB |
-| — | Pi FAN lead | 1 | JST-SH 1.0 4-pin **male-to-male pigtail**, ~100 mm, from the Pi FAN socket to J1 |
-| J3 | DS18B20 | 1 | 3-pin 2.54 mm header: VDD, DQ, GND |
-| J4 | PI_40PIN | 1 | 3-pin 2.54 mm header: 3V3, GND, GPIO4 |
-| R1 | 4.7k | 1 | 0805 resistor: DQ pull-up |
-| C1 | 100nF | 1 | 0805, optional decoupling |
-| — | **Fan/temp PCB** | 5 | 50 × 35 mm, 2-layer, 1.6 mm; fabricate from `fan_temp/gerbers/` |
+![Fan and case-temperature breakout PCB](media/fan_temp_pcb.png)
+
+*Top side, annotated for placement. J1 is the Pi FAN input, J2 the splitter output, J4 the Pi
+40-pin branch, J3 the DS18B20 header; R1 and C1 sit between them. The four corner holes are M2.5.*
+
+| Ref | Value | Qty | Part | Placement |
+|---|---|---|---|---|
+| J1, J2 | PI_FAN / SPLITTER | 2 | JST-SH 1.0 4-pin **SMD socket**, SM04B-SRSS-TB | Left and right edges; J1 faces the Pi FAN header, J2 the splitter |
+| — | Pi FAN lead | 1 | JST-SH 1.0 4-pin **male-to-male pigtail**, ~100 mm, from the Pi FAN socket to J1 | J1 to Pi FAN |
+| J3 | DS18B20 | 1 | 3-pin 2.54 mm header: VDD, DQ, GND | Bottom edge, centre |
+| J4 | PI_40PIN | 1 | 3-pin 2.54 mm header: 3V3, GND, GPIO4 | Top edge, centre |
+| R1 | 4.7k | 1 | 0805 resistor: DQ pull-up | Centre |
+| C1 | 100nF | 1 | 0805, optional decoupling | Upper left |
+| — | **Fan/temp PCB** | 5 | 50 × 35 mm, 2-layer, 1.6 mm; fabricate from `fan_temp/gerbers/` | Inside the cassette, near the Pi fan header |
 
 J1 and J2 are sockets. The Pi FAN header is also a socket, so J1 needs the male-to-male pigtail;
 the 2-way splitter's male plug goes into J2. J3/J4 take the sensor lead and three Dupont leads
 from item 20.
+
+The R6 tray has no dedicated bosses for this board. Mount it on four M2.5 nylon standoffs or a
+small printed bracket, with J1 facing the Pi FAN header; keep the board and its solder side clear
+of the tray's Ø5 vent grid, the plenum and the Active Cooler intake.
 
 The PCH carrier is documented separately in [`PCH/PCH.csv`](../cad/kicad/r6/PCH/PCH.csv) and
 [`PCH/README.md`](../cad/kicad/r6/PCH/README.md); it is no longer part of this BOM.
