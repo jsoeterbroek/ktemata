@@ -41,7 +41,7 @@ Design notes: [`R6.md`](R6.md).
 | 27 | **Raspberry Pi Active Cooler** | 1 | CPU cooler, 63.5 × 42.5 × 13.7 mm. Clips to the Pi's component side, which faces down into the cassette; its intake sits **11.2 mm** above the tray floor over the Ø5 grid and plenum. Plugs into the Pi 5 4-pin fan header. | € 6 |
 | 28 | **40 mm 4010 fan for Raspberry Pi 5** (2-pack) | 1 pack | 5 V, 4-pin **JST-SH 1.0** plug, 32 mm hole pattern. One fan is the deck exhaust through the Ø38 opening; the second is a spare. Example: Pi Hut "2x 40mm Cooling Fans for Raspberry Pi 5" (£6.60); includes 8 nuts/screws. Check the screws span the 13.5 mm deck + 10 mm fan; otherwise add 4 × M3 × 30 pan-head + nyloc nuts. | € 8 |
 | 29 | **2-way 4-pin JST-SH 1.0 fan splitter** | 1 | Shares the Pi 5's single fan header between the Active Cooler (27) and the deck fan (28). Pass **one tach** only; never parallel tach wires. If unavailable, make one from a JST-SH 4-pin pigtail. The firmware curve drives both; see [`COOLING.md`](COOLING.md). | € 4 |
-| 30 | **DS18B20 case temperature sensor** | 1 | 1-Wire, TO-92 or a wired probe. 3.3 V, GND and DQ to Pi GPIO4 (physical pin 7); **4.7 kΩ** pull-up from DQ to 3.3 V, plus a **100 nF** decoupling capacitor (optional). Mount in free air inside the tray, away from the Pi exhaust. | € 4 |
+| 30 | **DS18B20 case temperature sensor** | 1 | [Kiwi Electronics DS18B20 + resistor](https://www.kiwi-electronics.com/nl/ds18b20-digitale-temperatuur-sensor-plus-weerstand-414), genuine, bare **TO-92**, 3.0–5.5 V, ±0.5 °C. **Not a wired probe.** The supplied pull-up is a spare; the board already fits R1 4.7 kΩ and optional C1. Connect it to J3 with the 3-pin Dupont lead below; TO-92 pin order **1 GND, 2 DQ, 3 VDD** crosses J3's **1 VDD, 2 DQ, 3 GND**. Mount in free air inside the tray, away from the Pi exhaust. | € 2.89 |
 
 Price the R6 total after the parts are selected and bench-verified.
 
@@ -135,6 +135,7 @@ sensor; the board-level parts are:
 | J1, J2 | PI_FAN / SPLITTER | 2 | JST-SH 1.0 4-pin **SMD socket**, SM04B-SRSS-TB | Left and right edges; J1 faces the Pi FAN header, J2 the splitter |
 | — | Pi FAN lead | 1 | JST-SH 1.0 4-pin **male-to-male pigtail**, ~100 mm, from the Pi FAN socket to J1 | J1 to Pi FAN |
 | J3 | DS18B20 | 1 | 3-pin 2.54 mm header: VDD, DQ, GND | Bottom edge, centre |
+| — | DS18B20 lead | 1 | 3-pin 2.54 mm Dupont **female–female** lead, 200 mm; cut one end and solder it to the TO-92 | J3 to the sensor |
 | J4 | PI_40PIN | 1 | 3-pin 2.54 mm header: 3V3, GND, GPIO4 | Top edge, centre |
 | R1 | 4.7k | 1 | 0805 resistor: DQ pull-up | Centre |
 | C1 | 100nF | 1 | 0805, optional decoupling | Upper left |
@@ -142,8 +143,8 @@ sensor; the board-level parts are:
 | — | M2.5 × 6 pan-head **self-tapping screws** | 4 | Board to the tray's printed M2.5 bosses | Four tray bosses |
 
 J1 and J2 are sockets. The Pi FAN header is also a socket, so J1 needs the male-to-male pigtail;
-the 2-way splitter's male plug goes into J2. J3/J4 take the sensor lead and three Dupont leads
-from item 20.
+the 2-way splitter's male plug goes into J2. J3 takes the DS18B20 lead; J4 takes three Dupont
+leads from item 20.
 
 The R6 tray prints four M2.5 bosses on a 29 × 44 mm pattern. The board mounts rotated 90°
 clockwise, J1 toward the far/Pi end and J2 toward the hinge; fix it with four M2.5 × 6

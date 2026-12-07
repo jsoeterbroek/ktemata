@@ -163,8 +163,11 @@ Pi 40-pin 1/7/9 -> 3-wire -> board -> DS18B20 + 4.7k pull-up
 - Put the Active Cooler on the splitter socket whose pin 4 is the tach the Pi sees; leave the
   deck fan's tach open. If the splitter commons all four pins, cut the deck fan's yellow tach at
   its plug. Both fans share PWM; use 4-pin 5 V fans.
-- DS18B20 TO-92 pinout, flat face towards you, legs down: **1 GND, 2 DQ, 3 VDD**. Verify a wired
-  probe. Use 3-wire power, not parasite power, and mount it in free air away from the Pi exhaust.
+- DS18B20 TO-92 pinout, flat face towards you, legs down: **1 GND, 2 DQ, 3 VDD**. J3 is
+  **1 VDD, 2 DQ, 3 GND**, so the outer wires cross. Use a 3-pin Dupont lead from J3 and solder its
+  cut end to the sensor. Fit one 4.7 kΩ pull-up only (R1); the resistor supplied with the sensor is
+  a spare. Use 3-wire power, not parasite power, and mount the sensor in free air away from the Pi
+  exhaust.
 - The R6 tray prints four M2.5 bosses for the 50 × 35 mm PCB on a 29 × 44 mm pattern. Fit the
   board rotated 90° clockwise — J1 toward the far/Pi end, J2 toward the hinge — with four
   M2.5 × 6 self-tapping screws. The underside sits 5 mm above the floor, clear of the UPS, deck

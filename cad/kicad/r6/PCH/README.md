@@ -14,6 +14,10 @@ Nets and pins are in [`PCH.kicad_sch`](PCH.kicad_sch); assembly practice is in
 | J7 `UPS_12V6_IN` | 2 | 1 `BAT_12V6_OUT`, 2 `GND` | UPS 12.6 V branch in |
 | J8 `AUX_12V6_OUT` | 2 | 1 `BAT_12V6_OUT`, 2 `GND` | same net as J7 — feed-through 12.6 V aux outlet (unused in the current build) |
 
+J7 and J8 are **JST XH, 2.50 mm pitch, 2-pin vertical headers**, MPN **`B2B-XH-A (LF)(SN)`**.
+The KiCad footprint is `Connector_JST:JST_XH_B2B-XH-A_1x02_P2.50mm_Vertical`. A JST PH 2.0 mm
+header (for example `B2B-PH-K-S`) is a different series and does not fit.
+
 The only components on the board are those three connectors and four M2.5 mounting holes. There is
 no active part, no clock and no I/O beyond the two power connectors and the UPS header.
 
