@@ -33,6 +33,11 @@ SERVICE_NAME=kiwix
 SERVICE_USER=${SERVICE_USER:-kiwix}
 STATE_DIR=/var/lib/$SERVICE_NAME
 LIBRARY_XML=$STATE_DIR/library.xml
+# Optional HTML welcome page passed to kiwix-serve's --customIndex. Empty keeps the stock
+# Kiwix library page. The installer copies the file out of the checkout before the service
+# starts, so the unit does not depend on where the repository lives.
+CUSTOM_INDEX=${CUSTOM_INDEX:-}
+CUSTOM_INDEX_DST=/usr/local/share/ktemata/kiwix-index.html
 # Which library front end: "host" installs kiwix-serve here; "nomad" leaves the library to
 # the Project NOMAD stack (admin on :8080, its Kiwix container on :8090, ZIMs under
 # $NOMAD_STORAGE_PATH/zim). The two cannot share :8080, so choose one.
@@ -176,6 +181,11 @@ ${C_BOLD}OPTIONS${C_OFF}
                          (host library only).
       --zim-dir DIR      Library directory (default: $ZIM_DIR).
       --port PORT        kiwix-serve port (default: $SERVICE_PORT).
+      --custom-index FILE
+                         Install FILE as the kiwix-serve welcome page and start it with
+                         --customIndex. The file is copied to
+                         /usr/local/share/ktemata/kiwix-index.html.
+      --no-custom-index  Use the stock Kiwix welcome page (default).
       --library WHAT     host (default) installs kiwix-serve here; nomad leaves the
                          library to Project NOMAD (admin :8080, Kiwix :8090, ZIMs in
                          $NOMAD_STORAGE_PATH/zim) and installs no host Kiwix.
@@ -243,7 +253,7 @@ ${C_BOLD}OPTIONS${C_OFF}
 
 ${C_BOLD}ENVIRONMENT${C_OFF}
   ZIM_DIR, SERVICE_PORT, SERVICE_USER, LIBRARY, NOMAD_STORAGE_PATH, DISPLAY_MODE, NO_COLOR,
-  UPS_I2C_ALT_PINS, POWER_SOURCE,
+  UPS_I2C_ALT_PINS, POWER_SOURCE, CUSTOM_INDEX,
   HOTSPOT_SSID, HOTSPOT_PASS, HOTSPOT_ADDR, HOTSPOT_CIDR, HOTSPOT_BAND,
   CAPTIVE_PORT, ADMIN_PORT, ADMIN_BIND, ADMIN_USER, ADMIN_PASS
 
@@ -254,7 +264,8 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
   4. installs kiwix-tools                                               [--library host]
   5. creates the ZIM library directory                            [--library host]
   6. writes and enables $SERVICE_NAME.service (kiwix-serve on :$SERVICE_PORT)  [--library host]
-     and installs ktemata-reader with a desktop launcher unless --no-gui
+     and installs ktemata-reader with a desktop launcher unless --no-gui;
+     --custom-index FILE replaces the Kiwix welcome page
   6a. writes and enables $ADMIN_SERVICE.service: the library admin on :$ADMIN_PORT,
       for uploading and deleting ZIM files and controlling kiwix-serve unless --no-admin
   7. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
@@ -2332,11 +2343,23 @@ install_service() {
     $WITH_SERVICE || { log_stage "Service"; log_info "skipped (--no-service)"; return 0; }
     log_stage "Service"
 
-    local dir helper_src
+    local dir helper_src custom_arg
     dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
     helper_src="$dir/kiwix-library.sh"
     [ -r "$helper_src" ] || die "cannot find kiwix-library.sh next to this script"
     local unit="/etc/systemd/system/$SERVICE_NAME.service"
+    custom_arg=""
+    if [ -n "$CUSTOM_INDEX" ]; then
+        custom_arg="--customIndex=$CUSTOM_INDEX_DST"
+        if $DRY_RUN; then
+            printf '%s  [dry-run]%s install %s -> %s\n' \
+                "$C_YELLOW" "$C_OFF" "$CUSTOM_INDEX" "$CUSTOM_INDEX_DST"
+        else
+            install -d -m 0755 -o root -g root "$(dirname "$CUSTOM_INDEX_DST")"
+            install -m 0644 -o root -g root "$CUSTOM_INDEX" "$CUSTOM_INDEX_DST"
+            log_ok "$CUSTOM_INDEX_DST"
+        fi
+    fi
     log_info "writing $unit"
 
     if $DRY_RUN; then
@@ -2368,7 +2391,7 @@ ExecStartPre=/usr/local/bin/kiwix-library "$ZIM_DIR" "$LIBRARY_XML"
 # No --address: kiwix-serve then listens on every available address. Do not pass 0.0.0.0 —
 # it treats that as a literal interface address and exits with "IP address is not available".
 # Local launchers use 127.0.0.1 explicitly, so they do not depend on the IPv6/IPv4 choice.
-ExecStart=/bin/sh -c 'if [ -f "$LIBRARY_XML" ]; then exec /usr/bin/kiwix-serve --port=$SERVICE_PORT --library "$LIBRARY_XML"; fi; echo "no ZIM files yet in $ZIM_DIR"; exit 0'
+ExecStart=/bin/sh -c 'if [ -f "$LIBRARY_XML" ]; then exec /usr/bin/kiwix-serve --port=$SERVICE_PORT $custom_arg --library "$LIBRARY_XML"; fi; echo "no ZIM files yet in $ZIM_DIR"; exit 0'
 Restart=on-failure
 RestartSec=3
 # the library is read-only; keep the service boxed in
@@ -2398,6 +2421,10 @@ EOF
     if have_systemd; then
         run systemctl daemon-reload
         run systemctl enable --now "$SERVICE_NAME.service"
+        # Re-running the installer rewrites the unit (for example to add or remove
+        # --customIndex). enable --now does not restart an already-active service, so restart
+        # here to make the new ExecStart take effect.
+        run systemctl restart "$SERVICE_NAME.service"
         log_ok "enabled; serving locally on http://127.0.0.1:$SERVICE_PORT"
     else
         log_warn "systemd not running here: start it later with"
@@ -2872,6 +2899,8 @@ main() {
             -n|--dry-run)    DRY_RUN=true ;;
             --sample)        WITH_SAMPLE=true ;;
             --no-service)    WITH_SERVICE=false ;;
+            --custom-index)  CUSTOM_INDEX=${2:?--custom-index needs an HTML file}; shift ;;
+            --no-custom-index) CUSTOM_INDEX="" ;;
             --library)       LIBRARY=${2:?--library takes host or nomad}; shift ;;
             --no-artwork)    WITH_ARTWORK=false ;;
             --no-display-overlay) WITH_DISPLAY_OVERLAY=false ;;
@@ -2929,6 +2958,10 @@ main() {
     if ! $HOST_LIBRARY && [ "$ZIM_DIR" != /srv/kiwix/zim ]; then
         log_warn "--zim-dir is ignored with --library nomad; NOMAD uses $LIBRARY_DIR"
     fi
+    if ! $HOST_LIBRARY && [ -n "$CUSTOM_INDEX" ]; then
+        log_warn "--custom-index is ignored with --library nomad"
+        CUSTOM_INDEX=""
+    fi
     case $SERVICE_PORT in ''|*[!0-9]*) die "--port must be a number" ;; esac
     case $CAPTIVE_PORT in ''|*[!0-9]*) die "CAPTIVE_PORT must be a number" ;; esac
     [ "$CAPTIVE_PORT" != "$SERVICE_PORT" ] || die "CAPTIVE_PORT must differ from --port ($SERVICE_PORT)"
@@ -2937,6 +2970,12 @@ main() {
     [ "$CAPTIVE_PORT" != "$ADMIN_PORT" ] || die "CAPTIVE_PORT must differ from --admin-port ($ADMIN_PORT)"
     case $ADMIN_BIND in ''|*[!0-9A-Za-z.:_-]*) die "--admin-bind must be an IP address or hostname" ;; esac
     case $ADMIN_USER in ''|*[!A-Za-z0-9._-]*) die "--admin-user takes letters, digits, dot, dash or underscore" ;; esac
+    if [ -n "$CUSTOM_INDEX" ]; then
+        case $CUSTOM_INDEX in *" "*) die "--custom-index path must not contain spaces" ;; esac
+        [ -r "$CUSTOM_INDEX" ] || die "--custom-index file is not readable: $CUSTOM_INDEX"
+        CUSTOM_INDEX=$(cd "$(dirname "$CUSTOM_INDEX")" && pwd)/$(basename "$CUSTOM_INDEX")
+        case $CUSTOM_INDEX in *[!A-Za-z0-9._/-]*) die "--custom-index path has unsupported characters" ;; esac
+    fi
     if [ -n "$ADMIN_PASS" ]; then
         [ ${#ADMIN_PASS} -ge 8 ] || die "--admin-pass needs at least 8 characters"
         case $ADMIN_PASS in *$'\n'*|*$'\r'*) die "--admin-pass must be a single line" ;; esac
