@@ -23,7 +23,8 @@ the splitter.
 | Item | Value |
 |---|---|
 | Size | 50 × 35 mm, 2 layers, 1.6 mm FR4 |
-| Mounting | four M2.5 NPTH holes, 3 mm from each edge |
+| Mounting | four M2.5 NPTH holes, 3 mm from each edge, on a 29 × 44 mm pattern |
+| Tray mounting | four printed M2.5 bosses; underside 5 mm above the tray floor; four M2.5 × 6 self-tapping screws |
 | Connectors | J1/J2 JST-SH 1.0 4-pin SMD sockets; J3/J4 2.54 mm 3-pin headers |
 | Passives | R1 4.7 kΩ 0805; C1 100 nF 0805 |
 | Copper | F.Cu signal and fan tracks; B.Cu GND ring; GND vias |
@@ -31,7 +32,8 @@ the splitter.
 ![Fan and case-temperature breakout PCB, top side](../../../../docs/media/fan_temp_pcb.png)
 
 *Top side, annotated for placement. J1 is the Pi FAN input, J2 the splitter output, J4 the Pi
-40-pin branch and J3 the DS18B20 header; the four corner holes are M2.5.*
+40-pin branch and J3 the DS18B20 header; the four corner holes are M2.5. The board is rotated 90°
+clockwise in the tray, so J1 faces the far/Pi end and J2 the hinge.*
 
 ### Placement
 
@@ -43,12 +45,13 @@ the splitter.
 | J3 | Bottom edge, centre | DS18B20: VDD, DQ, GND |
 | R1 | Centre | 4.7 kΩ from DQ to 3V3 |
 | C1 | Upper left | 100 nF from 3V3 to GND, optional |
-| H1–H4 | Corners | M2.5 nylon standoffs |
+| H1–H4 | Corners | M2.5 holes, 3 mm from each edge |
 
-The R6 tray has no dedicated bosses for this board. Mount it on the four M2.5 standoffs on a
-free floor patch or on a small printed bracket; keep the board and its solder side clear of the
-tray's Ø5 vent grid, the plenum and the Active Cooler intake. Face J1 toward the Pi FAN header so
-the pigtail does not cross the deck fan. The board is single-sided: no parts on the underside.
+The R6 tray prints the four M2.5 bosses on a 29 × 44 mm pattern at tray coordinates
+**x 92–127, y 20–70**; the board underside lands **5 mm above the floor**. Fit the board rotated
+90° clockwise with four **M2.5 × 6 self-tapping screws**: J1 faces the far/Pi end, J2 the hinge.
+The position is clear of the under-deck UPS, the deck fan opening, the Ø5 vent grid and the PCH
+footprint. The board is single-sided: no parts on the underside.
 
 The board checks **DRC 0 violations, 0 unconnected pads**. The fabrication set is
 [`gerbers/`](gerbers/) (Gerbers plus Excellon drill), and the editable board is

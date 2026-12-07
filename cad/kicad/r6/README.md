@@ -68,8 +68,10 @@ male-to-male JST-SH pigtail links the Pi FAN socket to J1, and the splitter's ma
 J2. The deck fan's tach is left open. Assembly is in
 [`docs/WIRING.md`](../../../docs/WIRING.md) §2.
 
-The board is 50 × 35 mm, 1.6 mm, with four M2.5 mounting holes. DRC is 0 violations and
-0 unconnected pads; Gerbers and drill data are in [`fan_temp/gerbers/`](fan_temp/gerbers/).
+The board is 50 × 35 mm, 1.6 mm, with four M2.5 holes on a 29 × 44 mm pattern. The R6 tray prints
+four matching bosses; the board mounts rotated 90° with J1 toward the far/Pi end. DRC is 0
+violations and 0 unconnected pads; Gerbers and drill data are in
+[`fan_temp/gerbers/`](fan_temp/gerbers/).
 The [board render and placement table](fan_temp/README.md) show the connector roles and mounting
 rule.
 

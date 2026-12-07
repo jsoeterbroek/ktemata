@@ -122,7 +122,7 @@ Price the R6 total after the parts are selected and bench-verified.
 Schematic and **50 × 35 mm, two-layer PCB** for the Pi 5 fan pair and the DS18B20 case sensor —
 project [`cad/kicad/r6/fan_temp/fan_temp.kicad_pro`](../cad/kicad/r6/fan_temp/fan_temp.kicad_pro).
 Fabrication data is in [`fan_temp/gerbers/`](../cad/kicad/r6/fan_temp/gerbers/); the board is
-50 × 35 mm, 1.6 mm FR4, with four M2.5 mounting holes. Items 27–30 carry the fans, splitter and
+50 × 35 mm, 1.6 mm FR4, with four M2.5 mounting holes on a 29 × 44 mm pattern. Items 27–30 carry the fans, splitter and
 sensor; the board-level parts are:
 
 ![Fan and case-temperature breakout PCB](media/fan_temp_pcb.png)
@@ -138,15 +138,17 @@ sensor; the board-level parts are:
 | J4 | PI_40PIN | 1 | 3-pin 2.54 mm header: 3V3, GND, GPIO4 | Top edge, centre |
 | R1 | 4.7k | 1 | 0805 resistor: DQ pull-up | Centre |
 | C1 | 100nF | 1 | 0805, optional decoupling | Upper left |
-| — | **Fan/temp PCB** | 5 | 50 × 35 mm, 2-layer, 1.6 mm; fabricate from `fan_temp/gerbers/` | Inside the cassette, near the Pi fan header |
+| — | **Fan/temp PCB** | 5 | 50 × 35 mm, 2-layer, 1.6 mm; fabricate from `fan_temp/gerbers/` | Tray floor, right of the UPS and left of the deck fan; rotated 90° so J1 faces the far/Pi end |
+| — | M2.5 × 6 pan-head **self-tapping screws** | 4 | Board to the tray's printed M2.5 bosses | Four tray bosses |
 
 J1 and J2 are sockets. The Pi FAN header is also a socket, so J1 needs the male-to-male pigtail;
 the 2-way splitter's male plug goes into J2. J3/J4 take the sensor lead and three Dupont leads
 from item 20.
 
-The R6 tray has no dedicated bosses for this board. Mount it on four M2.5 nylon standoffs or a
-small printed bracket, with J1 facing the Pi FAN header; keep the board and its solder side clear
-of the tray's Ø5 vent grid, the plenum and the Active Cooler intake.
+The R6 tray prints four M2.5 bosses on a 29 × 44 mm pattern. The board mounts rotated 90°
+clockwise, J1 toward the far/Pi end and J2 toward the hinge; fix it with four M2.5 × 6
+self-tapping screws. The board underside sits 5 mm above the floor, and the position is clear of
+the UPS envelope, the deck fan opening, the Ø5 vent grid and the PCH footprint.
 
 The PCH carrier is documented separately in [`PCH/PCH.csv`](../cad/kicad/r6/PCH/PCH.csv) and
 [`PCH/README.md`](../cad/kicad/r6/PCH/README.md); it is no longer part of this BOM.

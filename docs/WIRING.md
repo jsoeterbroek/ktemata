@@ -165,10 +165,11 @@ Pi 40-pin 1/7/9 -> 3-wire -> board -> DS18B20 + 4.7k pull-up
   its plug. Both fans share PWM; use 4-pin 5 V fans.
 - DS18B20 TO-92 pinout, flat face towards you, legs down: **1 GND, 2 DQ, 3 VDD**. Verify a wired
   probe. Use 3-wire power, not parasite power, and mount it in free air away from the Pi exhaust.
-- The 50 × 35 mm PCB mounts on four M2.5 nylon standoffs or a small printed bracket; the R6 tray
-  has no dedicated bosses. Face J1 toward the Pi FAN header, and keep the board off the Ø5 vent
-  grid, the plenum and the Active Cooler intake. Use 26 AWG for fan 5 V/GND, 28–30 AWG for
-  PWM/tach/DQ; keep the sensor lead away from the fan PWM wire.
+- The R6 tray prints four M2.5 bosses for the 50 × 35 mm PCB on a 29 × 44 mm pattern. Fit the
+  board rotated 90° clockwise — J1 toward the far/Pi end, J2 toward the hinge — with four
+  M2.5 × 6 self-tapping screws. The underside sits 5 mm above the floor, clear of the UPS, deck
+  fan opening, Ø5 vent grid and PCH. Use 26 AWG for fan 5 V/GND, 28–30 AWG for PWM/tach/DQ; keep
+  the sensor lead away from the fan PWM wire.
 - Before power, check continuity net by net, no 5 V–3.3 V short, and no 5 V on DQ.
 - The installer already writes `dtoverlay=w1-gpio,gpiopin=4` and the fan curve. After reboot:
   `cat /sys/bus/w1/devices/28-*/temp`,
