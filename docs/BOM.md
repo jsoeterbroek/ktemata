@@ -47,10 +47,10 @@ Price the R6 total after the parts are selected and bench-verified.
 
 ## B. Nice to have
 
+Solar charging parts are itemised in §C; the 5 W case-back panel and the hand crank remain here.
+
 | Item | Qty | Note | ≈ Price |
 |---|---|---|---|
-| **3S solar/charger module with 12.6 V output** (MPPT or CC/CV) | 1 | R6 solar/crank path. **Must be 12.6 V out**, regulated for the UPS Module 3S; an 8.4 V module is incompatible. Verify input ripple and simultaneous charge/load operation. | € 20–35 |
-| Foldable 20–30 W solar panel | 1 | Must suit the 3S regulator's input range and provide useful current after conversion to 12.6 V; a PD-only panel is unsuitable. The UPS accepts up to 2 A at 12.6 V (25.2 W input rating). | € 50–80 |
 | 5 W ETFE panel for the case back | 1 | Fits the case back. | € 42.34 |
 | Hand crank generator | 1 | Feeds the R6 charge input through a suitable **12.6 V / 3S regulator**; the regulator, not the bare crank, sets the UPS input. Expect a long full-charge effort; the pack has 50% more energy. Separate [handcrank](https://github.com/jsoeterbroek/handcrank) project, not part of this repo. | € 30–70 |
 | M2.5 heat-set inserts | — | Only with `BRASS_INSERT=true`. | € 13 |
@@ -117,7 +117,34 @@ Price the R6 total after the parts are selected and bench-verified.
 > panels fitted, and never assemble or rewire the pack powered. Press BOOT only as the manufacturer directs for
 > initial protection-chip activation.
 
-## C. Fan and case-temperature breakout
+## C. Solar charging (recommended)
+
+The charge path is external: panel → 3S MPPT/CC-CV controller → DC5521 → deck jack → UPS. Full
+rationale, wiring, caveats and alternatives: [`SOLAR.md`](SOLAR.md). J1 in `power.kicad_sch` is a
+`--` source, so these parts carry no schematic `Part` field and `check_bom.py` does not claim them.
+
+| # | Part | Qty | Spec / role | ≈ Price |
+|---|---|---|---|---|
+| 31 | **Genasun GV-5-Li-12.5V** | 1 | 3S Li-ion MPPT, **12.5 V CC/CV**, 5 A max, **27 V max input**, 55 W panel rating, 80 g, IP40. Replaces the 12.6 V adapter for solar; top off with the stock adapter for balancing. | € 115 |
+| 32 | **Renogy E.FLEX-SE 30W PRO** | 1 | 30 W, **Vmp 15.96 V, Imp 1.88 A, Voc 19.04 V, Isc 1.97 A**, DC + USB, 0.56 kg, folded 268 × 225 × 18 mm. | € 62.99 |
+| 33 | **2.5 A blade fuse + holder** | 1 | Controller output positive lead; the UPS input fuse is 3 A. | € 5 |
+| 34 | **DC5521 male plug** | 1 | R6 deck DC-099 jack, 5.5 × 2.1 mm, centre-positive. | € 3 |
+
+The panel's Voc is inside the controller's 27 V limit; 30 W gives ≈2.3 A at 12.5 V. Do not connect
+the mains adapter and the solar controller at the same time. The deck jack is reachable with the lid
+open; the controller sits outside the case, on the panel lead.
+
+Alternatives, not the default:
+
+| Part | Qty | Note | ≈ Price |
+|---|---|---|---|
+| **CN3722 3S MPPT** (18–25 V in, 12.6 V/3 A) + **Renogy 30 W rigid** (Vmp 18.0 V, Voc 21.6 V) | 1 + 1 | Exact 12.6 V; bare board needs a box and heatsink; 2.8 kg panel. | € 61 |
+| **Victron SmartSolar MPPT 75/10** + **Jackery SolarSaga 100W** | 1 + 1 | Set 12.6 V / 2 A; the only path that clamps the 100 W panel. | € 95 + panel |
+
+The Genasun and CN3722 must not be used with the 100 W SolarSaga: they would deliver up to 5 A and
+3 A into the charge input.
+
+## D. Fan and case-temperature breakout
 
 Schematic and **50 × 35 mm, two-layer PCB** for the Pi 5 fan pair and the DS18B20 case sensor —
 project [`cad/kicad/r6/fan_temp/fan_temp.kicad_pro`](../cad/kicad/r6/fan_temp/fan_temp.kicad_pro).
