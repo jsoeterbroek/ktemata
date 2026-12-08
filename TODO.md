@@ -11,7 +11,7 @@
 
 ## R7 (on the horizon)
 
-- [ ] Develop kiwix-reader further and/or kiwix-serve html interface
+- [x] Develop kiwix-reader further and/or kiwix-serve html interface
 - [ ] Add a physical button to disable display power (to conserve power when in Wi-Fi AP mode).
 - [x] Add a Raspberry Pi Active Cooler.
 - [x] Add fan control based on CPU temperature.
