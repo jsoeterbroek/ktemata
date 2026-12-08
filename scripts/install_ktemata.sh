@@ -59,6 +59,9 @@ ASSUME_YES=false
 WITH_SAMPLE=false
 WITH_SERVICE=true
 WITH_GUI=true
+# The bundled Kiwix landing page is the default for a host library; --no-custom-index keeps the
+# stock Kiwix page, --custom-index FILE overrides it.
+WITH_CUSTOM_INDEX=true
 # The wallpaper and early boot splash run once at graphical.target (runlevel 5), after the
 # desktop user's session bus exists. --no-artwork skips the unit; the script still works
 # when run by hand from the desktop.
@@ -185,7 +188,8 @@ ${C_BOLD}OPTIONS${C_OFF}
                          Install FILE as the kiwix-serve welcome page and start it with
                          --customIndex. The file is copied to
                          /usr/local/share/ktemata/kiwix-index.html.
-      --no-custom-index  Use the stock Kiwix welcome page (default).
+                         Default: scripts/kiwix-index.html.
+      --no-custom-index  Use the stock Kiwix welcome page instead of the Ktemata page.
       --library WHAT     host (default) installs kiwix-serve here; nomad leaves the
                          library to Project NOMAD (admin :8080, Kiwix :8090, ZIMs in
                          $NOMAD_STORAGE_PATH/zim) and installs no host Kiwix.
@@ -264,8 +268,8 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
   4. installs kiwix-tools                                               [--library host]
   5. creates the ZIM library directory                            [--library host]
   6. writes and enables $SERVICE_NAME.service (kiwix-serve on :$SERVICE_PORT)  [--library host]
-     and installs ktemata-reader with a desktop launcher unless --no-gui;
-     --custom-index FILE replaces the Kiwix welcome page
+     and installs ktemata-reader with a desktop launcher unless --no-gui.
+     The Ktemata welcome page is installed unless --no-custom-index.
   6a. writes and enables $ADMIN_SERVICE.service: the library admin on :$ADMIN_PORT,
       for uploading and deleting ZIM files and controlling kiwix-serve unless --no-admin
   7. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
@@ -2349,7 +2353,9 @@ install_service() {
     [ -r "$helper_src" ] || die "cannot find kiwix-library.sh next to this script"
     local unit="/etc/systemd/system/$SERVICE_NAME.service"
     custom_arg=""
-    if [ -n "$CUSTOM_INDEX" ]; then
+    if $WITH_CUSTOM_INDEX; then
+        [ -n "$CUSTOM_INDEX" ] || CUSTOM_INDEX="$dir/kiwix-index.html"
+        [ -r "$CUSTOM_INDEX" ] || die "cannot find the custom Kiwix page: $CUSTOM_INDEX"
         custom_arg="--customIndex=$CUSTOM_INDEX_DST"
         if $DRY_RUN; then
             printf '%s  [dry-run]%s install %s -> %s\n' \
@@ -2899,8 +2905,8 @@ main() {
             -n|--dry-run)    DRY_RUN=true ;;
             --sample)        WITH_SAMPLE=true ;;
             --no-service)    WITH_SERVICE=false ;;
-            --custom-index)  CUSTOM_INDEX=${2:?--custom-index needs an HTML file}; shift ;;
-            --no-custom-index) CUSTOM_INDEX="" ;;
+            --custom-index)  CUSTOM_INDEX=${2:?--custom-index needs an HTML file}; WITH_CUSTOM_INDEX=true; shift ;;
+            --no-custom-index) CUSTOM_INDEX=""; WITH_CUSTOM_INDEX=false ;;
             --library)       LIBRARY=${2:?--library takes host or nomad}; shift ;;
             --no-artwork)    WITH_ARTWORK=false ;;
             --no-display-overlay) WITH_DISPLAY_OVERLAY=false ;;
