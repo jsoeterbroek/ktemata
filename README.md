@@ -21,6 +21,7 @@ The base R6 variant uses a flat perfboard for cost-effectiveness and rapid itera
 
 - Built-in Ktemata Admin at `:8081` for storage, library, power and AI
 - Fullscreen arrow-only Ktemata Reader for local ZIM archives
+- Ktemata Library desktop icon opening the local kiwix-serve on `:8080` in Firefox kiosk mode
 - UPS INA219 telemetry read by the Pi
 - Wikipedia, maps, and Gutenberg content preservation
 - Offline library access without networking

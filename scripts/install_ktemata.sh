@@ -268,7 +268,8 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
   4. installs kiwix-tools                                               [--library host]
   5. creates the ZIM library directory                            [--library host]
   6. writes and enables $SERVICE_NAME.service (kiwix-serve on :$SERVICE_PORT)  [--library host]
-     and installs ktemata-reader with a desktop launcher unless --no-gui.
+     and installs ktemata-reader with a desktop launcher unless --no-gui, plus a
+     Ktemata Library Firefox icon on :$SERVICE_PORT.
      The Ktemata welcome page is installed unless --no-custom-index.
   6a. writes and enables $ADMIN_SERVICE.service: the library admin on :$ADMIN_PORT,
       for uploading and deleting ZIM files and controlling kiwix-serve unless --no-admin
@@ -952,6 +953,14 @@ install_packages() {
     # Ktemata Reader is cloned and installed into the desktop user's own virtual environment.
     if $WITH_GUI; then
         pkgs+=(git python3-venv python3-pip)
+    fi
+    # The Ktemata Library icon opens the local kiwix-serve full screen in Firefox.
+    if $WITH_GUI && $HOST_LIBRARY && $WITH_SERVICE &&
+        ! has_command firefox && ! has_command firefox-esr; then
+        local browser_pkg
+        for browser_pkg in firefox firefox-esr; do
+            if apt-cache show "$browser_pkg" >/dev/null 2>&1; then pkgs+=("$browser_pkg"); break; fi
+        done
     fi
     # The Waveshare Brightness app is a Qt5 GUI; add the libs it links when the archive has
     # them (t64 names on Debian 13, plain names on Ubuntu 24.04).
@@ -2323,6 +2332,52 @@ install_reader() {
     log_ok "$home/Desktop/ktemata-reader.desktop"
 }
 
+# The library icon opens the local kiwix-serve full screen in Firefox. Written after
+# install_reader on purpose: the reader's own installer deletes an existing
+# ktemata-library.desktop, so creating it earlier would only be undone.
+install_library_icon() {
+    if ! $WITH_GUI || ! $HOST_LIBRARY || ! $WITH_SERVICE; then
+        log_stage "Library desktop icon"
+        log_info "skipped (requires the host service and a desktop)"
+        return 0
+    fi
+    log_stage "Library desktop icon"
+
+    local user=${KIOSK_USER:-$AUTOLOGIN_USER}
+    local home browser
+    id -u "$user" >/dev/null 2>&1 || die "no desktop user: $user"
+    home=$(getent passwd "$user" | cut -d: -f6)
+    [ -d "$home" ] || die "home directory not found for $user"
+    browser=$(command -v firefox || command -v firefox-esr || true)
+
+    if $DRY_RUN; then
+        printf '%s  [dry-run]%s write %s/Desktop/ktemata-library.desktop (Firefox kiosk on 127.0.0.1:%s)\n' \
+            "$C_YELLOW" "$C_OFF" "$home" "$SERVICE_PORT"
+        return 0
+    fi
+    if [ -z "$browser" ]; then
+        log_warn "neither firefox nor firefox-esr is installed; no library icon created"
+        return 0
+    fi
+
+    local desktop="$home/Desktop"
+    local entry="$desktop/ktemata-library.desktop"
+    install -d -m 0755 -o "$user" -g "$(id -gn "$user")" "$desktop"
+    cat >"$entry" <<EOF
+[Desktop Entry]
+Type=Application
+Name=Ktemata Library
+Comment=Open the offline library full screen in Firefox
+Exec=$browser --kiosk http://127.0.0.1:$SERVICE_PORT/
+Icon=firefox
+Terminal=false
+Categories=Education;Network;
+EOF
+    chown "$user":"$(id -gn "$user")" "$entry"
+    chmod 0755 "$entry"
+    log_ok "$entry"
+}
+
 # The service runs as SERVICE_USER; every archive must be group-readable by it. Called again
 # after a download, because a freshly written ZIM is owned by root.
 grant_library_access() {
@@ -2878,6 +2933,9 @@ summary() {
     if $WITH_GUI; then
         printf '  desktop   ktemata-reader (fullscreen, arrow-only)\n'
     fi
+    if $WITH_GUI && $HOST_LIBRARY && $WITH_SERVICE; then
+        printf '  desktop   ktemata-library (Firefox kiosk on http://127.0.0.1:%s/)\n' "$SERVICE_PORT"
+    fi
     if $HOST_LIBRARY; then
         printf '  list      %s\n' "${SAMPLE_URL%/*}/"
     fi
@@ -3033,6 +3091,7 @@ main() {
     setup_rotation
     install_autologin
     install_reader
+    install_library_icon
     install_ups_tray
     set_camera_autodetect_off
     setup_rtc_charge
