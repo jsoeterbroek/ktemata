@@ -45,8 +45,8 @@ def parse_args() -> argparse.Namespace:
     return args
 
 
-def iter_articles(zimdump: str, zim: str, limit: int) -> Iterator[tuple[str, str]]:
-    """Yield (title, href) for readable text entries, across namespaces."""
+def iter_articles(zimdump: str, zim: str, limit: int) -> Iterator[tuple[str, str, str]]:
+    """Yield (title, href, mime) for indexable entries: HTML, plain text and PDF."""
     process = subprocess.Popen(
         [zimdump, "list", "--details", zim],
         stdout=subprocess.PIPE,
@@ -71,15 +71,18 @@ def iter_articles(zimdump: str, zim: str, limit: int) -> Iterator[tuple[str, str
             if not stripped.startswith("* mime-type:") or not path:
                 continue
             mime = stripped.split(":", 1)[1].strip().lower()
-            if not (mime.startswith("text/html") or mime.startswith("text/plain")):
+            if not (mime.startswith("text/html") or mime.startswith("text/plain")
+                    or mime.startswith("application/pdf")):
                 path = ""
                 continue
             count += 1
-            yield title or os.path.basename(path), path
+            yield title or os.path.basename(path), path, mime
             path = ""
             if limit and count >= limit:
                 break
     finally:
+        if process.stdout is not None:
+            process.stdout.close()
         if process.poll() is None:
             process.terminate()
         try:
@@ -87,7 +90,10 @@ def iter_articles(zimdump: str, zim: str, limit: int) -> Iterator[tuple[str, str
         except subprocess.TimeoutExpired:
             process.kill()
             process.wait(timeout=5)
-    stderr = process.stderr.read().strip() if process.stderr is not None else ""
+    stderr = ""
+    if process.stderr is not None:
+        stderr = process.stderr.read().strip()
+        process.stderr.close()
     if count == 0 and process.returncode not in (0, -15, 143):
         fail(f"zimdump list --details failed for {zim}: {stderr or 'unknown error'}")
 
@@ -108,6 +114,45 @@ def read_article(zimdump: str, zim: str, href: str) -> str:
     if b"\x00" in result.stdout[:2048]:
         return ""
     return result.stdout.decode("utf-8", "replace")
+
+
+def read_pdf(zimdump: str, zim: str, href: str, pdftotext: str) -> str:
+    """Extract text from a PDF entry: zimdump streams the bytes into pdftotext on stdin."""
+    show = subprocess.Popen(
+        [zimdump, "show", f"--url={href}", zim],
+        stdout=subprocess.PIPE,
+        stderr=subprocess.DEVNULL,
+    )
+    try:
+        assert show.stdout is not None
+        result = subprocess.run(
+            [pdftotext, "-layout", "-enc", "UTF-8", "-", "-"],
+            stdin=show.stdout,
+            capture_output=True,
+            timeout=300,
+            check=False,
+        )
+    except subprocess.TimeoutExpired:
+        print(f"skip {href}: pdftotext timed out", file=sys.stderr)
+        return ""
+    finally:
+        if show.stdout is not None:
+            show.stdout.close()
+        if show.poll() is None:
+            show.terminate()
+        try:
+            show.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            show.kill()
+            show.wait(timeout=5)
+    text = result.stdout.decode("utf-8", "replace")
+    if result.returncode != 0 or not text.strip():
+        # Scanned PDFs have no text layer; the index simply has no chunks for them.
+        reason = (result.stderr or b"").decode("utf-8", "replace").strip().splitlines()
+        detail = f" ({reason[-1]})" if reason else " (no text layer)"
+        print(f"skip {href}: no text extracted from PDF{detail}", file=sys.stderr)
+        return ""
+    return text
 
 
 def zim_hash(zim: str) -> str:
@@ -176,20 +221,36 @@ def main() -> int:
         store.clear()
 
     content_type = get_zim_content_description()
+    pdftotext = shutil.which("pdftotext")
+    pdf_warned = False
     article_count = 0
     chunk_count = 0
     embedded = 0
     batch: list = []
     try:
-        for title, href in iter_articles(zimdump, zim, args.limit):
-            raw = read_article(zimdump, zim, href)
+        for title, href, mime in iter_articles(zimdump, zim, args.limit):
+            if mime.startswith("application/pdf"):
+                if not pdftotext:
+                    if not pdf_warned:
+                        print("pdftotext is not installed (apt install poppler-utils); "
+                              "PDF entries are skipped", file=sys.stderr)
+                        pdf_warned = True
+                    continue
+                raw = read_pdf(zimdump, zim, href, pdftotext)
+            else:
+                raw = read_article(zimdump, zim, href)
             if not raw:
                 continue
-            parser = HTMLParserWithLinks()
-            parser.feed(raw)
-            text = "\n".join(
-                line.strip() for line in parser.get_text().splitlines() if line.strip()
-            )
+            if mime.startswith("application/pdf"):
+                text = "\n".join(
+                    line.strip() for line in raw.splitlines() if line.strip()
+                )
+            else:
+                parser = HTMLParserWithLinks()
+                parser.feed(raw)
+                text = "\n".join(
+                    line.strip() for line in parser.get_text().splitlines() if line.strip()
+                )
             if not text:
                 continue
             chunks = chunk_article(
