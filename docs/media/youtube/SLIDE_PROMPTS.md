@@ -1,11 +1,12 @@
-# 16 slide prompts — {A..P}.png
+# 17 slide prompts — {A..Q}.png
 
 Target: 1920 × 1080, one slide per prompt, one prompt per gpt-image-2.io generation.
-Use `reference.png` (or a finished `A.png` for B–P) as the image reference each time.
+Use `reference.png` (or a finished `A.png` for B–Q) as the image reference each time.
 
 **Workflow**
 1. Generate **A** with `reference.png` attached as layout reference.
-2. Inspect A. If the layout, palette and type hold, use **A.png** as the reference for B–P.
+2. Inspect A. If the layout, palette and type hold, use **A.png** as the reference for B–Q.
+   For **Q**, attach **A.png** for layout and **ktemata_proto_r6.png** for the device's shape.
    A.png is a cleaner anchor than `timeline.png`, which baked 16 panels into one canvas and duplicated slides (House of Wisdom twice, no Cheap Print, no Journal & Encyclopedia).
 3. Each prompt is self-contained: paste the whole block, attach the reference, set 16:9 / 1920×1080.
 4. If the body sentence garbles, keep the generation and overprint the text in an editor — the card is a flat cream field, so retyping costs nothing. Do not accept misspellings.
@@ -30,8 +31,11 @@ Use `reference.png` (or a finished `A.png` for B–P) as the image reference eac
 | N | MODERN SCIENCE | 1800s-1900s | 1900s-present |
 | O | INTERNET AND WEB | 1900s-present | 1991-present |
 | P | LINK ROT AND MAINTENANCE | 1991-present | — (none) |
+| Q | KTEMATA | — (none) | — (none) |
 
 A has no up chevron and no top label; P has no down chevron and no bottom label.
+
+Q is the closing slide, outside the chain: no chevrons at all, and instead of a date it carries the small caps tagline and the site address. Its illustration is the actual device, drawn from `ktemata_proto_r6.png`, standing open on a tree stump in a forest — the one plate where woodland greens are allowed in the palette.
 
 ---
 
@@ -272,5 +276,20 @@ Layout, locked: left, a vertical rounded rectangle card of aged cream paper with
 Type: mid-century educational plate, letterpress. Bold condensed grotesque headline, regular grotesque body, letterspaced small caps for dates. All text crisp, correctly spelled, fully inside the card.
 Card text, exactly three blocks, centred, top to bottom: small caps "1991-present"; headline "LINK ROT AND MAINTENANCE"; body "Conservation becomes active: migrate formats, mirror archives, verify checksums."; no bottom label.
 Right illustration: an archive workbench. Two identical external drives side by side, one open with its platter exposed and a dead armature askew, a checksum printout with a column of tick marks, a label maker emitting a strip, a stack of migration notes in a ring binder, a shelf of matched tape cartridges behind. Warm cream, grey-brown metal, dull amber lamp, ink linework, grain. Printout figures are abstract marks, not readable text.
+Do not add any other text, captions, logos, watermarks or UI elements.
+```
+
+## Q — KTEMATA
+
+```
+Slide Q of 17, YouTube 1920x1080 16:9, single full-frame image. Attach two references: the finished A.png for layout, card proportions, palette and type; and ktemata_proto_r6.png for the device's geometry only. Copy the layout and type exactly; replace all text and the right-hand illustration with the content below.
+
+STYLE CONTRACT
+Flat digital 2D mixed-media: aged paper, ink linework, subtle print grain, drawn like a mid-century plate rather than rendered. Quiet, physical, archival. No glossy "cyber", no 3D render, no photorealism, no neon, no blue or teal glow, no lens flare. The photo reference is a device to be redrawn flat in ink and colour, not a photograph to be reproduced: drop its purple lighting, its blurred room and its screen UI chrome.
+Palette: background dark grey #2F2C28 with faint scratches; card aged sand-cream #E8DCC0; ink #191614; amber #C08A2E; khaki #9E9268; brown #5E4229; sand #D6C29A; faint light grey #A7A39B. This is the one plate that leaves the warm-only rule: allow muted woodland green #6B7A3E and a slate grey-sage #5A6B70 for the solar panel, both desaturated and inked like everything else. Nothing is bright, nothing glows.
+Layout, locked: left, a vertical rounded rectangle card of aged cream paper with a thin darker keyline and a faint inner rule, ~44% of the width, vertically centred, ~64 px margin from the frame. Right, a larger rounded rectangle panel with a dark inset frame holding one 2D illustration, ~50% of the width, its corners rounded and the frame slightly inset from the card's top and bottom. No chevron above the card and none below it: this is the closing slide, the chain ends. No other boxes, no canvas border.
+Type: mid-century educational plate, letterpress. Bold condensed grotesque headline, regular grotesque body, letterspaced small caps for the tagline, plain lowercase for the address. All text crisp, correctly spelled, fully inside the card.
+Card text, exactly four blocks, centred, top to bottom: headline "KTEMATA"; body "Wikipedia, world maps and the Gutenberg library in a sealed yellow case. The content is on board, so it survives power, network and time." (set as six short lines, ragged centre); small letterspaced caps "POSSESSIONS, KEPT"; then the plain lowercase line "ktemata.org" directly under it, same size as the body, not letterspaced.
+Right illustration: the open device three-quarter from the front and slightly above, standing on a sawn oak stump in a forest. The case is amber-yellow with moulded ribs on the lid's top and side; the lid stands upright, a dark grey bezel around a warm brown screen that carries one centred amber open-book emblem and nothing else; the keyboard deck is a flat dark brown-black panel of pale cream keys with a raised grey hinge bar above it, a small key cluster at the left edge and a round screw boss at the right; two fold-out legs splay behind the deck. At the left, a small solar panel leans against a mossy boulder, its grid of slate cells catching light, a black cable looping from it into the case's left side. The stump fills the foreground with cut rings, cracks and a rim of moss; behind, sunlit grass, ferns, tree trunks, a second boulder and a dense green canopy in dappled light. Ink contours, flat fills, paper grain. No readable text anywhere: the screen and keys are shapes only, and the emblem is a shape.
 Do not add any other text, captions, logos, watermarks or UI elements.
 ```

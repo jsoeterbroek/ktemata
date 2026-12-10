@@ -1,9 +1,11 @@
-"""Export the sixteen conservation plates for the site.
+"""Export the seventeen conservation plates for the site.
 
-The plates are the 16:9 frames in docs/media/youtube/A..P.png, used by
-site/conservation.html. site/img is generated and untracked, so this runs from
-site/build.sh before deploy. Plate L carries a stray prompt fragment ("~64 px")
-in its left margin; scrub_l() rebuilds that margin from sampled paper grain.
+The plates are the 16:9 frames in docs/media/youtube/A..Q.png, used by
+site/conservation.html. A..P are the timeline steps; Q is the closing device
+plate, placed at the end of the page in "Where Ktemata sits". site/img is
+generated and untracked, so this runs from site/build.sh before deploy. Plate L
+carries a stray prompt fragment ("~64 px") in its left margin; scrub_l()
+rebuilds that margin from sampled paper grain.
 """
 from pathlib import Path
 import random
@@ -16,7 +18,7 @@ SRC = ROOT / "docs/media/youtube"
 OUT = ROOT / "site/img/conservation"
 WIDTH = 1400
 QUALITY = 82
-PLATES = "ABCDEFGHIJKLMNOP"
+PLATES = "ABCDEFGHIJKLMNOPQ"
 
 
 def scrub_l(im):

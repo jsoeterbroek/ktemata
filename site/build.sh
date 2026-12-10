@@ -8,7 +8,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 root=$(dirname "$here")
 
 python3 "$root/scripts/power_chart.py" --site
-python3 "$root/scripts/conservation_plates.py"       # 16 plates for conservation.html
+python3 "$root/scripts/conservation_plates.py"       # 17 plates for conservation.html
 python3 "$root/cad/tools/render.py" site_r5            # needs `export.py --r5` first
 cp "$root/renders/r5/site_r5_exploded.png" "$here/img/"
 python3 "$root/cad/tools/render_showcase.py"
