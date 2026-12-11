@@ -1,6 +1,6 @@
 # Power budget — Ktemata R6 vs Project NOMAD, all running 24/7, no AI
 
-R6 is the current build: Raspberry Pi 5 (4 GB), Waveshare **7inch DSI LCD (C)**, NVMe Base Duo,
+R6 is the current build: Raspberry Pi 5 (4 GB), **Touch Display 2, 7-inch**, NVMe Base Duo,
 Rii K06, and a **Waveshare UPS Module 3S with three 18650 cells in
 3S**. R5 (Pi 5, 5-inch Touch Display 2, UPS HAT (B) with 2×18650) is historical; this page is
 recalculated for the 3S pack and larger display.
@@ -41,7 +41,7 @@ Component draws, from measurements where measurements exist:
 | Component | Idle | Load | Source |
 |---|---|---|---|
 | Pi 5 (4 GB) | 3.0 W headless; 3.6 W with Ethernet + USB + HDMI | 8.8 W all-core; up to 16 W with USB-SSD + 4K | [raspberry.tips Pi 5 measurements, Oct 2026](https://raspberry.tips/en/raspberrypi-tutorials/raspberry-pi-power-consumption-update-2026-all-models-compared) |
-| Waveshare 7inch DSI LCD (C) | 2.5 W (5 V / 0.5 A) with backlight | 2.5 W | Waveshare specification; ~1.1 W above R5's 5-inch panel |
+| Touch Display 2, 7-inch | 2.5 W (5 V / 0.5 A) with backlight | 2.5 W | **assumed equal to the Waveshare 7inch DSI LCD (C)**, whose specification this is; measure both at the UPS INA219 before trusting the runtime figures |
 | NVMe, WD SN740 | ~0.5 W | 4.7 W max | drive datasheet; Pi 5 NVMe figures |
 | Cooling fans, Active Cooler + 40 mm 4010 | 0.3 W at low duty | 1.0 W both full | **estimate**: 5 V PWM on the Pi header; 0.5 W each at full, 0.5 W browsing. Comparable 4010 fans draw 0.07–0.14 A; Active Cooler current unpublished; measure by unplugging the pair at the INA219 |
 | UPS Module 3S, 3S → 5 V | — | η ≈ 0.88 **assumed** | not measured on this build |

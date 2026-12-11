@@ -2,7 +2,7 @@
 """Ktemata R5 and R6-prototype airbrush schemes, masks and lettering.
 
 R5 writes the established docs/paint/ files. `--rev r6` writes docs/paint/r6/ and swaps the visible
-hardware: keyboard on the lid, Waveshare 7-inch display and controls on the cassette frame.
+hardware: keyboard on the lid, Touch Display 2, 7-inch deck and its controls on the cassette frame.
 R6 output is explicitly a fit/layout prototype, not paint-ready production tooling. Every dimension
 comes from the selected OpenSCAD probe; SVG, printable STL and sticker geometry share the same model.
 
@@ -105,7 +105,7 @@ class Model:
         self.cover_r = g("P_COVER_R")
 
         self.kb = (g("P_KB_X0"), g("P_KB_Y0"), g("P_KB_W"), g("P_KB_H"), g("P_KB_R"))
-        self.screws = [(g(f"P_S{i}"), g(f"P_S{i}Y")) for i in range(7)]
+        self.screws = [(g(f"P_S{i}"), g(f"P_S{i}Y")) for i in range(int(v.get("P_NS", 7)))]
 
         self.gap = g("P_C_GAP")
         self.frame = g("P_C_FRAME")
@@ -133,73 +133,75 @@ class Model:
             self.oled = (g("P_OLED_X0"), g("P_OLED_Y0"), g("P_OLED_W"), g("P_OLED_H"))
             self.obtn = (g("P_OBTN_X"), g("P_OBTN_Y"), g("P_OBTN_D"))
         else:
-            # R6 has no display hinge notch, R5 deck port/fan geometry or status side.
-            self.port = self.fan = self.cable = None
-            self.fan_bars, self.fan_bar = 0, 0.0
+            # R6 has no display hinge notch, R5 deck port or status side; it does have the
+            # guarded 40 mm deck fan beside the charge jack and switch.
+            self.port = self.cable = None
+            self.fan = (g("P_FAN_X"), g("P_FAN_Y"), g("P_FAN_D"))
+            self.fan_bars, self.fan_bar = int(v["P_FAN_BARS"]), g("P_FAN_BAR")
 
         # ---- the type blocks are part of the mask, not something painted over ----
         # A grid line or a band running under a wordmark reads as a printing error, and no
         # signwriter would leave one there.  Declaring the blocks here means every scheme stops
         # at the lettering by construction instead of relying on draw order.
         x, y, bw, bh, _ = self.kb
-        if rev == "r6":
-            # R6's lid carries only the K06: centre the wordmark block in the clear strip
-            # between the lid's hinge edge and the keyboard opening.
-            _spec = sticker_specs()[0]
-            _bx0, _by0, _bx1, _by1 = _sticker_box(_spec)
-            _th = sticker_trim_spec(_spec)[1]
-            _top = (y - _th) / 2
-            self.deck_text_y = _top - _by0 + STICKER_MARGIN
-        else:
-            # baseline in the 35.6 mm strip between the OLED window (ends y 66.9) and the keyboard
-            # (starts y 102.5): 4 mm clear above the cap, 4 mm below the small line
-            self.deck_text_y = g("P_OLED_Y0") + g("P_OLED_H") + 4.0 + 10.5
-        # Keep the cover block in the latch band below the painted border. The border is still a
-        # useful layout datum, but it is not a height change: the sticker and every painted pass
-        # share the same flat front. The band's top comes from the panel, clearance and frame;
-        # its bottom is the part edge.
-        if rev == "r6":
-            # The R6 motto sits above the display, not behind the latch-side middle screw.
-            self.cover_band_y0 = 0.0
-            self.cover_band = py - self.bezel_d
-        else:
-            self.cover_band_y0 = py + ph + self.bezel_d
-            self.cover_band = self.l - self.cover_band_y0
-        # Pick the largest cap whose block, trim and both margins fit the band. Done here, before
-        # any box is built, because the sticker, the reserved plate and the sheet all read it.
-        self.cover_cap = next((c for c in COVER_CAPS
-                               if sticker_trim("cover", c)[1] + 2 * 2.0 <= self.cover_band),
-                              COVER_CAPS[-1])
-        # The block is CENTRED in the flat band, not hung off its top edge: the cap is fitted to
-        # the band, so a 2 mm offset from one edge would leave the other margin short.
-        # In the cover's mirrored frame the sticker box's top edge is at (baseline - by1 -
-        # STICKER_MARGIN), so place that edge where the centring wants it and solve for baseline.
-        _bx0, _by0, _bx1, _by1 = _sticker_box(self.cover_spec())
-        _th = sticker_trim("cover", self.cover_cap)[1]
-        _top = self.cover_band_y0 + (self.cover_band - _th) / 2
-        self.cover_text_y = (_top - _by0 + STICKER_MARGIN if rev == "r6"
-                             else _top + _by1 + STICKER_MARGIN)
-        # drawing y grows hinge -> latch, so a glyph stands ABOVE its baseline at smaller y on
-        # the deck (unflipped) and at larger y on the cover (drawn flipped to keep the hinge at
-        # the seam).  Build each block in the part's own frame.
-        #
         # The reserved plate IS the sticker (see sticker_specs): tw x th of vinyl, printed in the
         # base graphite, laid where the graticule was told to stop.  Deriving the box from the
         # sticker means a line can never end under the vinyl's edge, and resizing the artwork
-        # moves the keep-out with it.
-        boxes = {}
-        text_layout = ((("cover", self.deck_text_y), ("deck", self.cover_text_y))
-                       if rev == "r6" else
-                       (("deck", self.deck_text_y), ("cover", self.cover_text_y)))
-        for side, base in text_layout:
-            spec = self.spec_for(side)
+        # moves the keep-out with it.  One part can carry more than one block.
+        boxes: dict[str, list[tuple[float, float, float, float]]] = {"deck": [], "cover": []}
+        if rev == "r6":
+            # Both blocks live on the keyboard lid.  The Touch Display 2 deck is the display plus
+            # one control row: its widest free field, right of the switch, is 85 mm, and it fits
+            # neither block (wordmark 91.0, motto 113.6 mm); the strip at the hinge edge is 6 mm.
+            self.cover_cap = STICKER_CAP
+            stack = list(sticker_specs(self.cover_cap))
+            trims = [sticker_trim_spec(s) for s in stack]
+            top = (y - (sum(t[1] for t in trims) + R6_BLOCK_GAP)) / 2
+            bases = []
+            for spec, (tw, th) in zip(stack, trims):
+                _bx0, by0, _bx1, by1 = _sticker_box(spec)
+                # the lid is drawn mirrored, so the trim's top edge is `top` at base + by1 + margin
+                bases.append(top + by1 + STICKER_MARGIN)
+                boxes["cover"].append((self.w / 2 - tw / 2, top, tw, th))
+                top += th + R6_BLOCK_GAP
+            self.deck_text_y, self.cover_text_y = bases      # wordmark, motto
+            assert 2.0 < boxes["cover"][0][1] and boxes["cover"][-1][1] + boxes["cover"][-1][3] < y - 2.0, \
+                "the lid's sticker stack runs into the hinge edge or the keyboard opening"
+        else:
+            # R5: wordmark in the deck's free strip, motto in the cover's latch band below the
+            # painted border. The border is a layout datum, not a height change: the sticker and
+            # every painted pass share the same flat front.
+            # Baseline in the 35.6 mm strip between the OLED window (ends y 66.9) and the keyboard
+            # (starts y 102.5): 4 mm clear above the cap, 4 mm below the small line.
+            self.deck_text_y = g("P_OLED_Y0") + g("P_OLED_H") + 4.0 + 10.5
+            self.cover_band_y0 = py + ph + self.bezel_d
+            self.cover_band = self.l - self.cover_band_y0
+            # Pick the largest cap whose block, trim and both margins fit the band. Done here,
+            # before any box is built, because the sticker, the reserved plate and the sheet all
+            # read it.
+            self.cover_cap = next((c for c in COVER_CAPS
+                                   if sticker_trim("cover", c)[1] + 2 * 2.0 <= self.cover_band),
+                                  COVER_CAPS[-1])
+            # The block is CENTRED in the flat band, not hung off its top edge: the cap is fitted
+            # to the band, so a 2 mm offset from one edge would leave the other margin short.
+            _bx0, _by0, _bx1, _by1 = _sticker_box(self.cover_spec())
+            _th = sticker_trim("cover", self.cover_cap)[1]
+            _top = self.cover_band_y0 + (self.cover_band - _th) / 2
+            self.cover_text_y = _top + _by1 + STICKER_MARGIN
+            # drawing y grows hinge -> latch, so a glyph stands ABOVE its baseline at smaller y on
+            # the deck (unflipped) and at larger y on the cover (drawn flipped to keep the hinge at
+            # the seam).  Build each block in the part's own frame.
+            spec = sticker_specs()[0]
             tw, th = sticker_trim_spec(spec)
-            bx0, by0, _bx1, by1 = _sticker_box(spec)
-            # the deck is drawn upright, so artwork "above the baseline" is at smaller part y;
-            # the cover is drawn mirrored, so the same ink sits at larger y there
-            y0 = (base - by1 - STICKER_MARGIN) if side == "cover" else (base + by0 - STICKER_MARGIN)
-            boxes[side] = (self.w / 2 - tw / 2, y0, tw, th)
-        self.type_boxes: dict[str, tuple[float, float, float, float]] = boxes
+            _bx0, by0, _bx1, _by1 = _sticker_box(spec)
+            boxes["deck"].append((self.w / 2 - tw / 2, self.deck_text_y + by0 - STICKER_MARGIN,
+                                  tw, th))
+            spec = self.cover_spec()
+            tw, th = sticker_trim_spec(spec)
+            _bx0, _by0, _bx1, by1 = _sticker_box(spec)
+            boxes["cover"].append((self.w / 2 - tw / 2,
+                                   self.cover_text_y - by1 - STICKER_MARGIN, tw, th))
+        self.type_boxes = boxes
 
         # ---- free fields, derived and checked ----
         self.rail_l = x                       # deck free rail, 40.95
@@ -207,8 +209,8 @@ class Model:
         # Cover margin outside the painted border. The border remains a layout datum, not an
         # aperture or a separate surface.
         self.cover_margin = px - self.gap - self.frame   # 12.27
-        self.band_x0 = px - self.gap          # 19.27: display opening, left edge
-        self.band_x1 = px + pw + self.gap      # 214.23: display opening, right edge
+        self.band_x0 = px - self.gap          # display opening, left edge
+        self.band_x1 = px + pw + self.gap      # display opening, right edge
         assert self.cover_margin >= 10.0, \
             f"only {self.cover_margin:.1f} mm of cover plate outside the painted border"
 
@@ -216,21 +218,16 @@ class Model:
         # wordmark that has to dodge a fan is a wordmark in the wrong place.  Only the features
         # of its OWN part matter: the two parts are judged separately.
         if rev == "r6":
-            for name, is_cover in (("deck", False), ("cover", True)):
-                box = self.type_boxes[name]
-                for aperture in apertures(self, is_cover):
+            for box in self.type_boxes["cover"]:
+                for aperture in apertures(self, True):
                     assert not _overlaps(box, aperture.rect()), \
-                        f"the {name} lettering runs into {aperture.rect()}"
-                if not is_cover:
-                    assert not any(_overlaps(box, (sx - 6.0, sy - 6.0, 12.0, 12.0))
-                                   for sx, sy in self.screws), \
-                        "the display-frame lettering runs into a screw"
+                        f"the lid lettering runs into {aperture.rect()}"
                 assert 2.0 < box[1] and box[1] + box[3] < self.l - 2.0, \
-                    f"the {name} lettering runs off the part: {box}"
+                    f"the lid lettering runs off the part: {box}"
         else:
-            for name, box, own in (("deck", self.type_boxes["deck"],
+            for name, box, own in (("deck", self.type_boxes["deck"][0],
                                     (self.kb, self.oled)),
-                                   ("cover", self.type_boxes["cover"],
+                                   ("cover", self.type_boxes["cover"][0],
                                     (self.well, self.cable))):
                 for h in own:
                     assert not _overlaps(box, h), f"the {name} lettering runs into {h}"
@@ -246,17 +243,15 @@ class Model:
     def cover_spec(self) -> dict:
         return next(s for s in sticker_specs(self.cover_cap) if s["side"] == "cover")
 
-    def _cover_block_h(self, cap: float) -> float:
-        """Block height for one cap, in mm, before the sticker margin."""
-        spec = dict(sticker_specs(cap)[1])
-        bx0, by0, bx1, by1 = _sticker_box(spec)
-        return by1 - by0
+    def sticker_blocks(self) -> list[tuple[str, dict]]:
+        """(part side, spec) for every printed block on its real part.
 
-    def spec_for(self, side: str) -> dict:
+        R6 puts both on the keyboard lid: the Touch Display 2 deck's free fields are too small
+        for either block.
+        """
         if self.rev == "r6":
-            # R6: wordmark on the keyboard lid, motto on the cassette deck.
-            return sticker_specs()[0] if side == "cover" else self.cover_spec()
-        return self.cover_spec() if side == "cover" else sticker_specs()[0]
+            return [("cover", spec) for spec in sticker_specs(self.cover_cap)]
+        return [("deck", sticker_specs()[0]), ("cover", self.cover_spec())]
 
 
 def display_on_part(m: Model, cover: bool) -> bool:
@@ -367,6 +362,10 @@ STICKER_CAP = 10.5       # matches brand_deck's cap
 # probed band rather than moving the centred display. Model.cover_cap picks the largest cap that
 # fits; sticker_specs() takes it.
 COVER_CAPS = [10.5, 10.0, 9.5, 9.0, 8.5, 8.0, 7.5, 7.0, 6.5, 6.0, 5.5, 5.0, 4.5]
+
+# R6's keyboard lid carries both blocks, stacked in the strip between its hinge edge and the K06
+# opening: wordmark first (hinge side), motto below it. The deck has no lettering field.
+R6_BLOCK_GAP = 12.0
 
 
 def sticker_specs(cover_cap: float = STICKER_CAP) -> list[dict]:
@@ -648,6 +647,7 @@ def deck_apertures(m: Model) -> list[Aperture]:
         out += [Aperture.circle(sx, sy, 2 * 3.1) for sx, sy in m.screws]
         out.append(Aperture.circle(m.btn[0], m.btn[1], m.btn[2]))
         out.append(Aperture.circle(m.chg[0], m.chg[1], m.chg[2]))
+        out.append(Aperture.circle(*m.fan))
         return out
 
     kx, ky, kw, kh, kr = m.kb
@@ -701,17 +701,18 @@ def deck_hit(m: Model, px, py, pad=0.0) -> bool:
         bx, by, bd = m.btn
         cx, cy, cd, cnut = m.chg
         return (_off_plate(px - dx0, py - dy0, dw, dl, dr)
-                or _in_rect(px, py, m.type_boxes["deck"], pad)
+                or any(_in_rect(px, py, box, pad) for box in m.type_boxes["deck"])
                 or _in_rect(px, py, m.well, pad)
                 or _in_circle(px, py, bx, by, bd / 2 + 3.0, pad)
                 or _in_circle(px, py, cx, cy, cnut / 2 + 2.0, pad)
+                or _in_circle(px, py, *m.fan)
                 or any(_in_circle(px, py, sx, sy, 3.7, pad) for sx, sy in m.screws))
     x0, y0, x1, y1 = m.port
     fx, fy, fd = m.fan
     bx, by, bd = m.btn
     cx, cy, cd, cnut = m.chg
     return (_off_plate(px - dx0, py - dy0, dw, dl, dr)
-            or _in_rect(px, py, m.type_boxes["deck"], pad)
+            or any(_in_rect(px, py, box, pad) for box in m.type_boxes["deck"])
             or _in_rect(px, py, m.kb, pad) or _in_rect(px, py, m.oled, pad)
             or _in_rect(px, py, (x0, y0, x1 - x0, y1 - y0), pad)
             or _in_circle(px, py, fx, fy, fd / 2, pad)
@@ -730,10 +731,10 @@ def cover_hit(m: Model, px, py, pad=0.0) -> bool:
     """
     if m.rev == "r6":
         return (_off_plate(px, py, m.w, m.l, m.cover_r)
-                or _in_rect(px, py, m.type_boxes["cover"], pad)
+                or any(_in_rect(px, py, box, pad) for box in m.type_boxes["cover"])
                 or _in_rect(px, py, m.kb, pad))
     return (_off_plate(px, py, m.w, m.l, m.cover_r)
-            or _in_rect(px, py, m.type_boxes["cover"], pad)
+            or any(_in_rect(px, py, box, pad) for box in m.type_boxes["cover"])
             or _in_rect(px, py, m.well, pad) or _in_rect(px, py, m.cable, pad))
 
 
@@ -792,11 +793,14 @@ def part_brand(p: Surface, cover: bool, deck_tagline: str) -> None:
     """Put each type block on its actual component, including R6's swapped surfaces."""
     m = p.m
     if m.rev == "r6":
+        # Both blocks are on the keyboard lid; the deck carries no lettering. The wordmark keeps
+        # the tagline its sticker carries, not the scheme's deck tagline, or scheme 2 prints the
+        # motto's line twice on one plate.
         if cover:
-            brand_deck(p, deck_tagline, 10.5)
-        else:
+            brand_deck(p, sticker_specs()[0]["lines"][1][0], 10.5)
             brand_cover(p, m.cover_cap)
-    elif cover:
+        return
+    if cover:
         brand_cover(p, m.cover_cap)
     else:
         brand_deck(p, deck_tagline, 10.5)
@@ -1069,12 +1073,13 @@ SCHEMES = [
 R6_NOTES = {
     "MERIDIAN": "R6 PROTOTYPE, not paint-ready: the hinge-ruled chart now crosses from the "
                 "keyboard lid to the cassette deck. Real component outlines and the "
-                "proposed apertures stop every rule. The flat display border moves with the "
-                "Waveshare panel to the deck. Measure final R6 CAD before cutting.",
+                "apertures stop every rule. The flat display border moves with the "
+                "Touch Display 2, 7\" panel to the deck; both type blocks are on the lid. "
+                "Close the R6 fit gates before cutting.",
     "STRATA": "R6 PROTOTYPE, not paint-ready: the selected x-keyed rails run straight from the "
-              "keyboard lid into the cassette deck. The proposed display, controls, "
-              "keyboard and fasteners clip the marks. Rigid masks are fit/layout tools "
-              "until the final R6 deck CAD exists.",
+              "keyboard lid into the cassette deck. The display, controls, fan, keyboard and "
+              "fasteners clip the marks; the deck's 19 mm side rail takes the outer 19 mm of "
+              "the 32 mm band stack. Both type blocks are on the lid.",
     "BEARING": "R6 PROTOTYPE, not paint-ready: the proposed 3 mm trace at x = 215.5 crosses "
                "from the keyboard lid to the deck. It is clipped by the current "
                "component envelopes, but this is not a final clearance proof. Verify the lane, "
@@ -1104,10 +1109,26 @@ def r6_lid_features(p: Surface) -> None:
            layer="features", track=1.4, anchor="middle")
 
 
+def deck_fan(p: Surface) -> None:
+    """The guarded 40 mm deck opening: bore, full-height bars and the 32 mm fan pattern."""
+    m = p.m
+    fx, fy, fd = m.fan
+    p.circle(fx, fy, fd / 2, INK, layer="features", stroke="#48545f", sw=1.0)
+    for b in range(m.fan_bars):
+        off = (b - (m.fan_bars - 1) / 2) * (fd / (m.fan_bars + 0.5))
+        half = math.sqrt(max(0.0, (fd / 2) ** 2 - off ** 2)) + 1.5
+        p.rect(fx - half, fy + off - m.fan_bar / 2, 2 * half, m.fan_bar, "#232c34",
+               layer="features")
+    for dx in (-16, 16):
+        for dy in (-16, 16):
+            p.circle(fx + dx, fy + dy, 1.7, INK, layer="features", stroke="#43505b", sw=0.5)
+
+
 def r6_frame_features(p: Surface) -> None:
     """Display-frame prototype: real panel outline plus proposed fasteners and controls."""
     m = p.m
     cover_features(p)
+    deck_fan(p)
     for sx, sy in m.screws:
         p.circle(sx, sy, 3.1, "#151d25", layer="features", stroke="#48545f", sw=0.6)
         p.circle(sx, sy, 1.7, INK, layer="features")
@@ -1140,17 +1161,7 @@ def deck_features(p: Surface) -> None:
     p.rect(ox, oy, ow, oh, INK, 0.8, layer="features", stroke="#48545f", sw=0.8)
     p.text("OLED", 2.0, ox + ow / 2, oy + oh / 2 + 0.7, LABEL, layer="features", anchor="middle")
 
-    fx, fy, fd = m.fan
-    p.circle(fx, fy, fd / 2, INK, layer="features", stroke="#48545f", sw=1.0)
-    for b in range(m.fan_bars):
-        off = (b - (m.fan_bars - 1) / 2) * (fd / (m.fan_bars + 0.5))
-        half = math.sqrt(max(0.0, (fd / 2) ** 2 - off ** 2)) + 1.5
-        p.rect(fx - half, fy + off - m.fan_bar / 2, 2 * half, m.fan_bar, "#232c34",
-               layer="features")
-    for dx in (-16, 16):
-        for dy in (-16, 16):
-            p.circle(fx + dx, fy + dy, 1.7, INK, layer="features", stroke="#43505b", sw=0.5)
-
+    deck_fan(p)
 
     # the opening runs from the PLATE's hinge edge (negative), not the tray's y = 0
     x0, y0, x1, y1 = m.port
@@ -1191,7 +1202,7 @@ def cover_features(p: Surface) -> None:
     aw, ah = m.active
     p.rect(px + (pw - aw) / 2, py + (ph - ah) / 2, aw, ah, "none", 0.8,
            layer="features", stroke="#2b353e", sw=0.6, dash="3 2")
-    display_label = ("WAVESHARE  7INCH  DSI  LCD  (C)" if m.rev == "r6"
+    display_label = ("RASPBERRY  PI  TOUCH  DISPLAY  2  ·  7\"" if m.rev == "r6"
                      else "RASPBERRY  PI  TOUCH  DISPLAY  2  ·  5\"")
     p.text(display_label, 2.8, m.w / 2, py + ph / 2 - 3.4, LABEL,
            layer="features", track=1.5, anchor="middle")
@@ -1604,9 +1615,9 @@ def main() -> None:
                 print(f"{'stencil':<9} {out.relative_to(REPO)}")
 
     if args.stickers:
-        # One file per physical placement; R6 swaps the source blocks between lid and frame.
-        for side in ("deck", "cover"):
-            spec = dict(model.spec_for(side))
+        # One file per physical block; R6 puts both on the keyboard lid.
+        for side, spec in model.sticker_blocks():
+            spec = dict(spec)
             spec["side"] = side
             if args.rev == "r6":
                 spec["note"] = f"{spec['name']}, {part_name(model, side == 'cover', short=True).lower()}"

@@ -12,7 +12,7 @@ The base R6 variant uses a flat perfboard for cost-effectiveness and rapid itera
 
 - **Host Case:** Peli 1200 (rugged, IP67-rated)
 - **Computer:** Raspberry Pi 5 (4 GB)
-- **Display:** Waveshare 7" DSI LCD (C)
+- **Display:** Raspberry Pi Touch Display 2, 7"
 - **Keyboard:** Rii K06 Touch Keyboard
 - **Storage:** NVMe SSD
 - **Power:** Waveshare UPS Module 3S with three 18650 cells in 3S
@@ -36,7 +36,7 @@ The R6 PCH (Power/Charge Hub) variant uses a custom 63 × 66 mm two-layer carrie
 
 - **Host Case:** Peli 1200 (rugged, IP67-rated)
 - **Computer:** Raspberry Pi 5 (4 GB)
-- **Display:** Waveshare 7" DSI LCD (C)
+- **Display:** Raspberry Pi Touch Display 2, 7"
 - **Keyboard:** Rii K06 Touch Keyboard
 - **Storage:** NVMe SSD
 - **Power:** UPS Module 3S with three 18650 cells

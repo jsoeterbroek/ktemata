@@ -24,9 +24,9 @@ R6T_WALL     = 2.5;
 R6T_R        = 8;                          // outer corner radius
 
 // ---------------------------------------------------------------- display well
-R6T_DISP_W   = 192.96;                     // Waveshare 7inch DSI LCD (C) panel width
-R6T_DISP_L   = 110.76;                     // panel height
-R6T_DISP_T   = 10.50;                      // glass to rear envelope
+R6T_DISP_W   = 189.32;                     // Raspberry Pi Touch Display 2, 7" panel width
+R6T_DISP_L   = 120.24;                     // panel height
+R6T_DISP_T   = 14.92;                      // glass to the panel's outer M2.5 boss faces
 R6T_DISP_CLR = 0.7;                        // well -> display pocket, per side
 R6T_WELL_W   = R6T_DISP_W + 2*R6T_DISP_CLR;
 R6T_WELL_L   = R6T_DISP_L + 2*R6T_DISP_CLR;
@@ -84,9 +84,12 @@ R6T_VENT_L   = 56;
 // ---------------------------------------------------------------- envelope guards
 assert(R6T_PAD + R6T_H <= HOST_BOT - 1,
        str("host ", HOST, ": pad + tray = ", R6T_PAD + R6T_H, " mm, the base is ", HOST_BOT));
-assert(R6T_STACK + R6T_FLOOR + 4 <= R6T_H,
-       str("display + Pi + Duo stack is ", R6T_STACK, " mm; the tray is ", R6T_H,
-           " mm with a ", R6T_FLOOR, " mm floor - raise R6T_H or shorten the extensions"));
+// The stack hangs from the glass, which the default deck puts at R6_BASE_GLASS_Z; the tray has to
+// leave 4 mm of air over its floor for the drive and the vent grid.
+assert(R6T_STACK + R6T_FLOOR + 4 <= R6_BASE_GLASS_Z,
+       str("display + Pi + Duo stack is ", R6T_STACK, " mm below the glass at ",
+           R6_BASE_GLASS_Z, " mm; that leaves under 4 mm over the ", R6T_FLOOR,
+           " mm tray floor - lengthen the extensions' keep-out or lower the deck"));
 assert(R6T_PCH_X0 + R6T_PCH_W <= R6T_W - R6T_WALL + 0.05,
        str("PCH is ", R6T_PCH_W, " mm wide; the inner floor is ", R6T_W - 2*R6T_WALL));
 // The gussets must fit the 12 mm wall run, hold the insert with plastic around it, and stay clear

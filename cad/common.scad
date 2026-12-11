@@ -678,9 +678,10 @@ R6_LID_L = COVER_L;
 R6_LID_R = COVER_R;
 R6_LID_T = 15.0;                       // 4 mm behind the K06 + its 11 mm body, keys flush
 R6_LID_KB_SEAT_Z = 4.0;                // K06 underside above the rear/tape datum
-// R6's full-face deck sits on the tray bosses at z 53 and is 13.5 mm thick, so the glass and the deck's
-// top face are 1.5 mm proud of the tray's 65 mm rim: 66.5 mm above the host floor.
-R6_BASE_GLASS_Z = 66.5;
+// R6's default full-face deck sits on the tray bosses at z 53 and is 17.92 mm thick (Touch Display 2,
+// 7" boss depth plus the 3 mm seat), so the glass and the deck's top face are 5.92 mm proud of the
+// tray's 65 mm rim: 70.92 mm above the host floor.
+R6_BASE_GLASS_Z = 70.92;
 R6_CLOSED_CLEAR = HOST_BOT + HOST_LID - R6_LID_T - R6_BASE_GLASS_Z;
 assert(R6_LID_KB_SEAT_Z + KB_BODY[2] == R6_LID_T,
        "R6 keyboard seat + 11 mm body must equal the plate's visible front");

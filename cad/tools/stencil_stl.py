@@ -9,8 +9,9 @@ The SVG cut files in docs/paint/ are 261.5 x 234.1 mm (cover) and 271.3 x 242.8 
 the part plus a 14 mm handling margin for the title, the caption and the registration crosses.
 That is right for a blade and a sheet of vinyl, and the deck's is 15.3 mm too wide for a 256 mm
 printer bed.  These files are the same masks as solid panels that land on the part with their own
-outline as the datum - no margin, no measuring, no rescaling.  The deck's plate is 243.3 x 186.8
-(the host's cavity at deck height, R5_DECK_* in common.scad), so it still fits the bed.
+outline as the datum - no margin, no measuring, no rescaling.  The R5 deck's plate is 243.3 x 186.8
+(the host's cavity at deck height, R5_DECK_* in common.scad); the R6 deck is 227.9 x 172.5 and the
+lid 233.5 x 178.1.  All fit the bed.
 
     python3 cad/tools/stencil_stl.py                   # every pass, both parts
     python3 cad/tools/stencil_stl.py --part deck        # one part

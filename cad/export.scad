@@ -14,6 +14,8 @@ use <r5_lid_cover_waveshare_7in.scad>
 use <r6_lid_plate.scad>
 use <r6_tray.scad>
 use <r6_deck.scad>
+use <r6_deck_td2_5in.scad>
+use <r6_deck_waveshare_7in.scad>
 PART = "r5_deck";
 if (PART=="r5_tray")          r5_tray();                                 // floor down
 // The deck is flipped so its TOP face is on the bed (rotate about x), as r5_deck.scad's header
@@ -30,3 +32,6 @@ if (PART=="r6_lid_plate")         rotate([180,0,0]) r6_lid_plate();
 if (PART=="r6_tray")              r6_tray();
 // The R6 deck prints as modelled: underside on the bed, panel pocket, connector recesses and vents up.
 if (PART=="r6_deck")              r6_deck();
+// The TD2 decks keep the same print orientation; only the panel and its seat differ.
+if (PART=="r6_deck_td2_5in")      r6_deck_td2_5in();
+if (PART=="r6_deck_waveshare_7in") r6_deck_waveshare_7in();

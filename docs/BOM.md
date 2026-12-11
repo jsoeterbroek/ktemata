@@ -18,9 +18,9 @@ Design notes: [`R6.md`](R6.md).
 
 | # | Part | Qty | Spec / role | ≈ Price |
 |---|---|---|---|---|
-| 1 | Raspberry Pi 5, 4 GB | 1 | 58 × 49 mm mount. No 40-pin header: the Pi + Duo mount behind the Waveshare 7-inch panel; keep the Pi power and display terminations exactly as shown in the R6 KiCad project. | € 121 |
-| 2 | **Raspberry Pi Touch Display 2, 7"** (The 7" Waveshare 7inch DSI LCD (C)) | 1 | It hangs landscape with its glass flush; the lid cover screws through its 4 mm rear skin. The 7" Waveshare module is 192.96 × 110.76, 10.50 mm to the PCB back, M3 inserts needs its own cover part and **M3 × 6** screws. | € 62 |
-| 3 | 4-pin 5 V / I²C lead, 30 cm | 1 | The display's included lead is only 6 cm; the display's 4-pin header is at the corner opposite the hinge, so a longer lead is needed to reach the Pi. Header is `GND SDA SCL 5V`; the Pi end is soldered to the 40-pin pads (5 V, GND, GPIO2/3) because the build has no 40-pin header. | € 3 |
+| 1 | Raspberry Pi 5, 4 GB | 1 | 58 × 49 mm mount. No 40-pin header: the Pi + Duo mount behind the Touch Display 2, 7"; keep the Pi power and display terminations exactly as shown in the R6 KiCad project. | € 121 |
+| 2 | **Raspberry Pi Touch Display 2, 7"** | 1 | **R6 default display.** 189.32 × 120.24, 720 × 1280, 14.92 mm to its four outer **M2.5** bosses (99.71 × 168.55). Mounts in the deck's seat ring with the display's own M2.5 screws, glass flush with the deck's 70.92 mm top face. The **Waveshare 7inch DSI LCD (C)** (192.96 × 110.76, 10.50 mm to the PCB back, M3 inserts) fits only the alternative `r6_deck_waveshare_7in` part with **M3 × 6** screws. | € 62 |
+| 3 | Touch Display 2 cable set | 1 set | **Included with the panel:** the 22-way → 15-way mini FFC for the Pi 5 and the 3-pin GPIO power cable. Touch I²C rides the DSI FFC, so no separate 4-pin lead is needed. Check the supplied FFC's length and bend radius against the 29 mm Pi plane before final assembly. | incl. |
 | 4 | **Waveshare UPS Module 3S** | 1 | **R6 power board.** 3S 18650 (9–12.6 V), 5 V / 5 A out, **12.6 V / 2 A charge input**, INA219 at **0x41** with a **0.1 Ω** shunt. 93 × 60 × 21.1 mm with cells, 86 × 46 mm mounting pattern, Ø3 mm holes; mounts upside down on the deck underside. Cells not included. The supplied cable harness, remote output switch, insulating panels and fixings remove the custom soldered Pi power feed; use the supplied 12.6 V / 2 A adapter or a verified 3S regulator. | € 22 + adapter |
 | 5 | 18650 Li-ion cells, flat-top, unprotected, matched triple | **3** | Same batch, ≤ 67 mm long, 3.0–3.5 Ah. Three in series for the R6 UPS Module 3S; do not mix old/new or different cell models. | € 5 ea |
 | 7 | Rii K06 keyboard | 1 | 151 × 59 × 11 mm, touchpad, 2.4 GHz + Bluetooth. Fits the 172 mm width and the 11 mm pocket. | € 40 |
@@ -67,16 +67,20 @@ Solar charging parts are itemised in §C; the 5 W case-back panel and the hand c
    cover's 4 mm rear skin into those standoffs; their heads sit in 90° countersinks on the tape side,
    and the display glass is **flush with the entire front face**. It runs landscape in the host lid,
    auto-detected by Pi OS. DSI1 + I2C1 (`i2c1` overlay parameter); the touch is a Goodix at 0x14.
+   The **7" Touch Display 2** (189.32 × 120.24, 720 × 1280, active 86.94 × 154.56) is the R6 default
+   deck panel: 14.92 mm to four outer **M2.5** bosses on a **99.71 × 168.55** pattern, glass flush with
+   the deck's 70.92 mm top face, four M2.5 screws through the 3 mm seat ring. Its inner Pi pattern is
+   **49 × 58**, centred on the rear. The 5" deck alternative uses the same design at 143.4 × 91.46
+   (bosses 72.96 × 122.74).
    The **7" Waveshare 7inch DSI LCD (C)** (192.96 × 110.76, 1024 × 600, 10.50 mm to the PCB back, four
-   **M3** inserts at a 126.25 × 65.49 span) is kept as an alternative lid part with its own cover; it
-   needs **M3 × 6** screws instead and its 33.67 mm latch band
-   is what pushed the power button onto the deck.
-   The 5" TD2's **inner** Pi hole pattern is 51 × 49 mm (the Pi is 58 × 49),
-   so the Pi is held by the case posts and the display by its own **outer** standoffs (122.74 × 72.96 mm).
+   **M3** inserts at a 126.25 × 65.49 span) is kept as the `r6_deck_waveshare_7in` alternative and as
+   the R5 lid alternative; it needs **M3 × 6** screws and its 33.67 mm latch band is what pushed the
+   power button onto the deck.
 2. **UPS — R6 uses the Waveshare UPS Module 3S.** It is not a drop-in HAT replacement:
    - **3× 18650 in 3S** give approximately 11.1 V nominal, 12.6 V full and 50% more energy than a 2S
-     pack of identical cells. The larger Waveshare 7-inch display consumes part of that gain; see [`R6.md`](R6.md) for the
-     runtime model.
+     pack of identical cells. The 7-inch panel consumes part of that gain; see [`R6.md`](R6.md) for the
+     runtime model. Re-measure the panel's draw: the 2.5 W figure in [`POWER.md`](POWER.md) is the
+     Waveshare's, not the Touch Display 2's.
    - **Charge input is 12.6 V / 2 A.** The 8.4 V adapter and 2S solar/crank regulator are incompatible. The panel or
      crank can be retained only if the new regulator accepts their output and supplies a clean 12.6 V rail.
    - The gauge is an **INA219 at 0x41 with a 0.1 Ω shunt**. The firmware must change address, current/power

@@ -22,7 +22,7 @@ Both keep Wikipedia, maps and Gutenberg when power and networking are gone. Gith
 
 - **Host Case**: Peli 1200 (rugged, IP67-rated)
 - **Computer**: Raspberry Pi 5 (4 GB)
-- **Display**: Waveshare 7" DSI LCD (C)
+- **Display**: Raspberry Pi Touch Display 2, 7"
 - **Keyboard**: Rii K06 Touch Keyboard
 - **Storage**: NVMe SSD
 - **Power**: Waveshare UPS Module 3S with three 18650 cells in 3S

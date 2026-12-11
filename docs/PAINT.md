@@ -22,46 +22,42 @@ python3 cad/tools/stencil_stl.py --rev r6 --part deck --pass amber
 
 ### R6 prototype — not paint-ready
 
-**R6 output is for fit and layout review, not production painting.** The R6 display-frame CAD and measured
-connector keep-outs are not complete. The keyboard lid plate now exists as
-[`r6_lid_plate.scad`](../cad/r6_lid_plate.scad), but its physical fit gates remain open. The generated rigid
-panels are real, manifold-checkable geometry, but that does not make them released masks. Do not cut final
+**R6 output is for fit and layout review, not production painting.** The keyboard lid plate and the
+Touch Display 2 deck exist in CAD, but their physical fit gates remain open. The generated rigid panels
+are real, manifold-checkable geometry, but that does not make them released masks. Do not cut final
 vinyl or spray a part from them until the R6 fit gates in [`R6.md`](R6.md) are closed.
 
 R6 uses the same three schemes and shared hinge datum, but swaps the component distribution:
 
 | Surface | R6 prototype contents |
 |---|---|
-| Upper `cover` / **keyboard lid** | K06 opening, KTEMATA wordmark |
-| Lower `deck` | Waveshare 7-inch opening, proposed fastener apertures, power and charge controls, motto — the probe still uses its pre-deck proposal (see below) |
+| Upper `cover` / **keyboard lid** | K06 opening, KTEMATA wordmark and motto |
+| Lower `deck` | Touch Display 2, 7" opening, six deck screws, charge jack, latching switch and guarded 40 mm fan opening — no lettering |
 
-The geometry comes from `cad/tools/paint_probe_r6.scad`, not from copies of R5's apertures:
+The geometry comes from `cad/tools/paint_probe_r6.scad`, which now reads the deck CAD itself
+(`r6_deck.scad` → `r6_deck_td2.scad`) instead of carrying its own proposal:
 
-- The probe predates the modelled full-face deck and still uses R5's seven fastener apertures, the
-  panel at `y 30.0`, and the controls at `x 225`. The deck's current values — six deck-screw centres at
-  (20,9.5) (200,9.5) (14,168.6) (200,168.6) (9.5,89.05) (224,89.05), the panel pocket at
-  `y 56.99–168.45`, the jack at (40,25), the switch at (120,25) and the guarded fan opening at
-  (80,28.5) — must replace them before any paint is cut.
-
-- The lid and frame retain the R5 host-derived outlines: **233.5 × 178.1 mm** for the lid and
-  **243.282 × 186.841 mm** for the cavity-height frame plate.
-- The lid is a solid plate apart from the K06 opening, so its painted field runs unbroken around the
-  keyboard to the wordmark. There is no window or button aperture to mask.
-- The Waveshare panel is **192.96 × 110.76 mm**, R8, at `x 20.27`, `y 30.0`; with 1 mm clearance its
-  paint opening is **194.96 × 112.76 mm**. The active-area annotation is **154.88 × 86.72 mm**.
-- Power and charge are proposed at `x 225`, `y 160` and `x 225`, `y 90`, respectively. They are marked
-  `12.6 V` where appropriate. These are proposal positions, not measured connector clearances.
-- R5's Pi service opening, deck fan and display DSI hinge notch are **absent**, not zero-sized dummy
-  features. The R6 display wiring remains inside the cassette.
-- The wordmark moves to the keyboard lid. The motto moves to the **hinge-side display band**, above the
-  panel, because the first latch-side placement intersected the middle frame screw. The motto cap and
-  sticker size are fitted to the available band instead of moving that fastener.
-- The two R6 sticker files therefore have physical placement names:
-  `ktemata_sticker_cover_wordmark_91x22.4mm_bleed.pdf` for the lid and
-  `ktemata_sticker_deck_motto_82.1x17.3mm_bleed.pdf` for the frame.
+- Deck **227.9 × 172.5 mm** at (2.8, 2.8), R5.2; six M3 screw centres at
+  (20,9.5) (200,9.5) (14,168.6) (200,168.6) (9.5,89.05) (224,89.05) in cassette coordinates.
+- Touch Display 2, 7": **189.32 × 120.24**, R5, at `x 22.09`, `y 51.21`; the paint opening is the
+  pocket plus the 1 mm border datum, **191.32 × 122.24**; active area **154.56 × 86.94**.
+- Charge jack at **(42.8, 27.8)**, Ø8.2 bore in a Ø25 recess; latching switch at **(122.8, 27.8)**,
+  Ø10.2 bore; guarded fan opening at **(82.8, 27.8)**, Ø38 with seven full-height guard bars.
+- The lid is the R5 host-derived **233.5 × 178.1 mm** plate, solid apart from the K06 opening. The
+  deck is smaller than the cassette, so its painted plate is the deck outline, not R5's overhanging
+  frame plate.
+- R5's Pi service opening, status side and display DSI hinge notch are absent; the deck fan is
+  present, and the display wiring stays inside the cassette.
+- Both type blocks are on the **keyboard lid**, stacked in the 102.5 mm strip between its hinge edge
+  and the K06 opening: the 91.0 × 22.4 mm wordmark on the hinge side, a 12 mm gap, then the
+  113.6 × 26.4 mm motto. The deck has no field for either — its widest, right of the switch, is
+  85 × 30 mm, and the strip at its hinge edge is 6 mm.
+- The two R6 sticker files are therefore both lid stickers:
+  `ktemata_sticker_cover_wordmark_91x22.4mm_bleed.pdf` and
+  `ktemata_sticker_cover_motto_113.6x26.4mm_bleed.pdf`.
 
 Strata's six SVG passes and six rigid masks are generated for each surface. Meridian's display-border
-pass follows the Waveshare opening to the R6 frame. Bearing retains its proposed `x 215.5` trace, but its
+pass follows the Touch Display 2 opening to the deck. Bearing retains its `x 215.5` trace, but its
 R6 sheet explicitly downgrades it to an unverified layout lane; it is not a measured final clearance.
 
 Every R6 colour sheet says **R6 PROTOTYPE / NOT PAINT-READY**. R6 stencil sheets carry the same warning,
