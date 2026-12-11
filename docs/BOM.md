@@ -38,9 +38,9 @@ Design notes: [`R6.md`](R6.md).
 | 24a | **5 A pack fuse + inline holder** | 1 | 3S pack positive lead, upstream of the UPS Module 3S. 5 A ATO/ATC blade fuse in an insulated inline holder; verify placement with the factory cell holders. See [`WIRING.md`](WIRING.md) §2. | € 3 |
 | 25 | Peli 1200 hard case (a 1400 is also accepted) | 1 | 236.5 × 181.1 × 30.2 mm base + 74.4 mm lid interior. See [`R6.md`](R6.md). | € 100–145 |
 | 26 | **Prototyping board**, 2.54 mm (breadboard or perfboard) | 1 | R6 system build and test, wired with the Dupont jumpers (20). | € 5 |
-| 27 | **Raspberry Pi Active Cooler** | 1 | CPU cooler, 63.5 × 42.5 × 13.7 mm. Clips to the Pi's component side, which faces down into the cassette; its intake sits **11.2 mm** above the tray floor over the Ø5 grid and plenum. Plugs into the Pi 5 4-pin fan header. | € 6 |
+| 27 | **Raspberry Pi Active Cooler** | 1 | CPU cooler, 63.5 × 42.5 × 13.7 mm. Clips to the Pi's component side, which faces down into the cassette; its intake sits **11.2 mm** above the tray floor over the Ø4 grid and 8 mm foam pad. Plugs into the Pi 5 4-pin fan header. | € 6 |
 | 28 | **40 mm 4010 fan for Raspberry Pi 5** (2-pack) | 1 pack | 5 V, 4-pin **JST-SH 1.0** plug, 32 mm hole pattern. One fan is the deck exhaust through the Ø38 opening; the second is a spare. Example: Pi Hut "2x 40mm Cooling Fans for Raspberry Pi 5" (£6.60); includes 8 nuts/screws. Check the screws span the 13.5 mm deck + 10 mm fan; otherwise add 4 × M3 × 30 pan-head + nyloc nuts. | € 8 |
-| 29 | **2-way 4-pin JST-SH 1.0 fan splitter** | 1 | Shares the Pi 5's single fan header between the Active Cooler (27) and the deck fan (28). Pass **one tach** only; never parallel tach wires. If unavailable, make one from a JST-SH 4-pin pigtail. The firmware curve drives both; see [`COOLING.md`](COOLING.md). | € 4 |
+| 29 | **2-way 4-pin JST-SH 1.0 fan splitter** | 1 | Shares the Pi 5's single fan header between the Active Cooler (27) and the deck fan (28). Pass **one tach** only; never parallel tach wires. If unavailable, make one from a JST-SH 4-pin pigtail. The firmware curve drives both; see [`POST_INSTALL.md`](POST_INSTALL.md). | € 4 |
 | 30 | **DS18B20 case temperature sensor** | 1 | [Kiwi Electronics DS18B20 + resistor](https://www.kiwi-electronics.com/nl/ds18b20-digitale-temperatuur-sensor-plus-weerstand-414), genuine, bare **TO-92**, 3.0–5.5 V, ±0.5 °C. **Not a wired probe.** The supplied pull-up is a spare; the board already fits R1 4.7 kΩ and optional C1. Connect it to J3 with the 3-pin Dupont lead below; TO-92 pin order **1 GND, 2 DQ, 3 VDD** crosses J3's **1 VDD, 2 DQ, 3 GND**. Mount in free air inside the tray, away from the Pi exhaust. | € 2.89 |
 
 Price the R6 total after the parts are selected and bench-verified.
@@ -94,7 +94,7 @@ Solar charging parts are itemised in §C; the 5 W case-back panel and the hand c
    cassette, so the **Raspberry Pi Active Cooler** clips to the SoC with its intake **11.2 mm** above the
    tray floor; the UPS is on the deck underside, not under the Pi. The deck's Ø38 opening takes a second
    40 mm fan as the case exhaust. Both fans share the Pi 5's single 4-pin JST-SH header through a
-   splitter, passing one tach; the firmware curve drives both. See [`COOLING.md`](COOLING.md).
+   splitter, passing one tach; the firmware curve drives both. See [`POST_INSTALL.md`](POST_INSTALL.md).
 5. **Storage and clocks.** The NVMe Base Duo + drives and the ML-2020 are the storage side. One 512 GB
    drive holds the OS, Wikipedia, the maps and the small references, **not** the whole 833 GiB library —
    the second slot is what closes that gap (note 7). 
@@ -149,7 +149,7 @@ The Genasun and CN3722 must not be used with the 100 W SolarSaga: they would del
 Schematic and **50 × 35 mm, two-layer PCB** for the Pi 5 fan pair and the DS18B20 case sensor —
 project [`cad/kicad/r6/fan_temp/fan_temp.kicad_pro`](../cad/kicad/r6/fan_temp/fan_temp.kicad_pro).
 Fabrication data is in [`fan_temp/gerbers/`](../cad/kicad/r6/fan_temp/gerbers/); the board is
-50 × 35 mm, 1.6 mm FR4, with four M2.5 mounting holes on a 29 × 44 mm pattern. Items 27–30 carry the fans, splitter and
+50 × 35 mm, 1.6 mm FR4, with four M2.5 mounting holes. Items 27–30 carry the fans, splitter and
 sensor; the board-level parts are:
 
 ![Fan and case-temperature breakout PCB](media/fan_temp_pcb.png)
@@ -166,17 +166,15 @@ sensor; the board-level parts are:
 | J4 | PI_40PIN | 1 | 3-pin 2.54 mm header: 3V3, GND, GPIO4 | Top edge, centre |
 | R1 | 4.7k | 1 | 0805 resistor: DQ pull-up | Centre |
 | C1 | 100nF | 1 | 0805, optional decoupling | Upper left |
-| — | **Fan/temp PCB** | 5 | 50 × 35 mm, 2-layer, 1.6 mm; fabricate from `fan_temp/gerbers/` | Tray floor, right of the UPS and left of the deck fan; rotated 90° so J1 faces the far/Pi end |
-| — | M2.5 × 6 pan-head **self-tapping screws** | 4 | Board to the tray's printed M2.5 bosses | Four tray bosses |
+| — | **Fan/temp PCB** | 5 | 50 × 35 mm, 2-layer, 1.6 mm; fabricate from `fan_temp/gerbers/` | Inside the cassette, near the Pi fan header |
 
 J1 and J2 are sockets. The Pi FAN header is also a socket, so J1 needs the male-to-male pigtail;
 the 2-way splitter's male plug goes into J2. J3 takes the DS18B20 lead; J4 takes three Dupont
 leads from item 20.
 
-The R6 tray prints four M2.5 bosses on a 29 × 44 mm pattern. The board mounts rotated 90°
-clockwise, J1 toward the far/Pi end and J2 toward the hinge; fix it with four M2.5 × 6
-self-tapping screws. The board underside sits 5 mm above the floor, and the position is clear of
-the UPS envelope, the deck fan opening, the Ø5 vent grid and the PCH footprint.
+The R6 tray has no dedicated bosses for this board. Mount it on four M2.5 nylon standoffs or a
+small printed bracket, with J1 facing the Pi FAN header; keep the board and its solder side clear
+of the tray's Ø4 vent grid and the Active Cooler intake.
 
 The PCH carrier is documented separately in [`PCH/PCH.csv`](../cad/kicad/r6/PCH/PCH.csv) and
 [`PCH/README.md`](../cad/kicad/r6/PCH/README.md); it is no longer part of this BOM.

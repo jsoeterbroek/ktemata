@@ -83,7 +83,6 @@ python3 cad/tools/export.py --variant R6_PCH
 ### Documentation
 
 - [`docs/R6.md`](docs/R6.md) — R6 hardware and CAD specifications
-- [`docs/COOLING.md`](docs/COOLING.md) — R6 airflow path, plenum spacer and fan control
 - [`cad/kicad/r6/README.md`](cad/kicad/r6/README.md) — KiCad design rules and board documentation
 - [`scripts/check_r6.sh`](scripts/check_r6.sh) — interference check script for R6 variants
 

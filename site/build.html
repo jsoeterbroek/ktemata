@@ -56,9 +56,8 @@
   There are no Ø6.5&nbsp;mm floor passages to clear.</li>
   <li><b>Leads:</b> the 34 × 6&nbsp;mm slot at the hinge edge merges into the opening; the DSI and
   touch tails drop straight into the tray.</li>
-  <li><b>Air flow:</b> the Ø38 fan opening is right of the switch at deck-local
-  <code>(163, 28.5)</code>, 56&nbsp;mm clear of the under-deck UPS. It pairs with the tray's Ø5 grid
-  and the printed plenum.</li>
+  <li><b>Air flow:</b> the Ø38 fan opening is between the jack and switch at deck-local
+  <code>(80, 28.5)</code>. It pairs with the tray's Ø4 grid.</li>
 </ul>
 <p class="note">
   Source and dimensions: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R6.md">docs/R6.md</a>.
@@ -70,15 +69,14 @@
 <h3>01–02 — Parts check and cassette print</h3>
 <p>
   Lay out the complete parts set first: Pi&nbsp;5, NVMe Base Duo and drives, UPS Module 3S with three
-  matched 18650 cells, 7inch DSI LCD (C), Rii K06 keyboard, Peli 1200, the printed plenum spacer
-  (in place of the pad foam), Active Cooler, 40&nbsp;mm fan and splitter. Check the printed tray,
-  full-face deck, lid plate and plenum against the display and board outlines before assembly.
+  matched 18650 cells, 7inch DSI LCD (C), Rii K06 keyboard, Peli 1200, Active Cooler,
+  40&nbsp;mm fan and splitter. Check the printed tray, full-face deck and lid plate against the
+  display and board outlines before assembly.
 </p>
 <p>
   Print the cassette floor-down as modelled. The deck uses the current R8.35 display pocket, central
   opening and six wall-gusset screw pads; print it with the support pads on the bed. The lid plate
-  prints visible-face down. Print the plenum bottom-down — no supports. Deburr the screw holes and
-  test-fit the heat-set inserts before assembly.
+  prints visible-face down. Deburr the screw holes and test-fit the heat-set inserts before assembly.
 </p>
 
 <figure>
@@ -109,19 +107,15 @@
   assembly goes into the cassette.</figcaption>
 </figure>
 
-<h3>04 — Plenum and deck fan</h3>
+<h3>04 — Cooling and deck fan</h3>
 <p>
-  The tray's Ø5 floor grid is the Active Cooler's inlet; the printed plenum keeps it open. Remove
-  the 8&nbsp;mm foam pad and fit the plenum with its five inlet notches at the <b>far, display
-  end</b> — opposite the deck fan at the hinge. The tray must seat at 8&nbsp;mm without rocking. If
-  the top edge does not seal, add 0.5&nbsp;mm closed-cell tape; a 5&nbsp;mm open-cell filter pad can
-  sit inside the frame under the grid. Do not fit it backwards: the inlet would sit next to the
-  exhaust and short-circuit.
+  The tray's Ø4 floor grid sits over the 8&nbsp;mm foam pad on the Peli floor. Check that the pad
+  does not block the grid, and do not assume a flow rate without measuring the cavity temperature.
 </p>
 <p>
   Fit the <b>Active Cooler</b> (BOM&nbsp;27) to the Pi's component side. Mount the <b>40&nbsp;mm
-  4010 fan</b> (BOM&nbsp;28) under the deck's Ø38 opening, right of the switch at deck-local
-  <code>(163, 28.5)</code>, with its airflow arrow pointing out through the grille. Its 32&nbsp;mm
+  4010 fan</b> (BOM&nbsp;28) under the deck's Ø38 opening, between the jack and switch at deck-local
+  <code>(80, 28.5)</code>, with its airflow arrow pointing out through the grille. Its 32&nbsp;mm
   hole pattern matches the deck's four Ø3.4&nbsp;mm holes; use M3&nbsp;×&nbsp;30 pan-head screws and
   nyloc nuts if the supplied screws do not span the 13.5&nbsp;mm deck and 10&nbsp;mm fan. Plug both
   fans into the <b>2-way JST-SH splitter</b> (BOM&nbsp;29): the Active Cooler takes the tach socket,
@@ -140,8 +134,6 @@
   1-Wire; the admin Power box shows the case temperature.
 </p>
 <p class="note">
-  Plenum: 233.5 × 178.1 × 8.0&nbsp;mm, about 31&nbsp;g;
-  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r6/ktemata_r6_plenum.stl">ktemata_r6_plenum.stl</a>.
   Deck: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r6/ktemata_r6_deck.stl">ktemata_r6_deck.stl</a>.
   Parts: BOM&nbsp;27–30.
 </p>

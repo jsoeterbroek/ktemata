@@ -4,7 +4,6 @@
 
 - [ ] Create a proper build guide at https://ktemata.org/build.html.
 - [x] Add a Raspberry Pi Case Fan.
-- [x] Add the printed plenum spacer for the tray inlet.
 - [ ] Create a YouTube video.
 - [x] simplify the 'Ask the library' search box in admin.
 - [x] When in Wi-Fi AP mode, open browser port 8080 for every client that connects (Captive Portal)

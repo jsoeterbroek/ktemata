@@ -107,7 +107,7 @@ Use the **R6** schematic for the prototyping build. The custom PCH is a separate
    Route the deck fan's lead inside the cassette from the deck's hinge strip to the Pi; it must not
    cross the host hinge. After boot, confirm a non-zero `fan1_input` and a rising `pwm1` under load.
    This harness is on the standalone fan/temp breakout, not in the R6 system project. The drive
-   curve is in [`COOLING.md`](COOLING.md).
+   curve is in [`POST_INSTALL.md`](POST_INSTALL.md).
 4. **Case temperature sensor.** Fit the DS18B20 (BOM 30) in free air inside the tray, away from the
    Pi's exhaust. For a TO-92: **pin 1 GND** to Pi pin 9, **pin 2 DQ** to GPIO4 (pin 7), **pin 3 VDD**
    to 3.3 V (pin 1), with a **4.7 kΩ** resistor from DQ to 3.3 V. Enable
@@ -168,10 +168,9 @@ Pi 40-pin 1/7/9 -> 3-wire -> board -> DS18B20 + 4.7k pull-up
   cut end to the sensor. Fit one 4.7 kΩ pull-up only (R1); the resistor supplied with the sensor is
   a spare. Use 3-wire power, not parasite power, and mount the sensor in free air away from the Pi
   exhaust.
-- The R6 tray prints four M2.5 bosses for the 50 × 35 mm PCB on a 29 × 44 mm pattern. Fit the
-  board rotated 90° clockwise — J1 toward the far/Pi end, J2 toward the hinge — with four
-  M2.5 × 6 self-tapping screws. The underside sits 5 mm above the floor, clear of the UPS, deck
-  fan opening, Ø5 vent grid and PCH. Use 26 AWG for fan 5 V/GND, 28–30 AWG for PWM/tach/DQ; keep
+- The 50 × 35 mm PCB mounts on four M2.5 nylon standoffs or a small printed bracket; the R6 tray
+  has no dedicated bosses. Face J1 toward the Pi FAN header, and keep the board off the Ø4 vent
+  grid and the Active Cooler intake. Use 26 AWG for fan 5 V/GND, 28–30 AWG for PWM/tach/DQ; keep
   the sensor lead away from the fan PWM wire.
 - Before power, check continuity net by net, no 5 V–3.3 V short, and no 5 V on DQ.
 - The installer already writes `dtoverlay=w1-gpio,gpiopin=4` and the fan curve. After reboot:
