@@ -19,7 +19,7 @@ Design notes: [`R6.md`](R6.md).
 | # | Part | Qty | Spec / role | ≈ Price |
 |---|---|---|---|---|
 | 1 | Raspberry Pi 5, 4 GB | 1 | 58 × 49 mm mount. No 40-pin header: the Pi + Duo mount behind the Touch Display 2, 7"; keep the Pi power and display terminations exactly as shown in the R6 KiCad project. | € 121 |
-| 2 | **Raspberry Pi Touch Display 2, 7"** | 1 | **R6 default display.** 189.32 × 120.24, 720 × 1280, 14.92 mm to its four outer **M2.5** bosses (99.71 × 168.55). Mounts in the deck's seat ring with the display's own M2.5 screws, glass flush with the deck's 70.92 mm top face. The **Waveshare 7inch DSI LCD (C)** (192.96 × 110.76, 10.50 mm to the PCB back, M3 inserts) fits only the alternative `r6_deck_waveshare_7in` part with **M3 × 6** screws. | € 62 |
+| 2 | **Raspberry Pi Touch Display 2, 7"** | 1 | **R6 default display.** 189.32 × 120.24, 720 × 1280, 14.92 mm to its four outer **M2.5** bosses (70.71 × 140, 25 mm in from the edges; the corner tabs span 99.71 × 168.55). Mounts in the deck's seat ring with the display's own M2.5 screws, glass flush with the deck's 70.92 mm top face. The **Waveshare 7inch DSI LCD (C)** (192.96 × 110.76, 10.50 mm to the PCB back, M3 inserts) fits only the alternative `r6_deck_waveshare_7in` part with **M3 × 6** screws. | € 62 |
 | 3 | Touch Display 2 cable set | 1 set | **Included with the panel:** the 22-way → 15-way mini FFC for the Pi 5 and the 3-pin GPIO power cable. Touch I²C rides the DSI FFC, so no separate 4-pin lead is needed. Check the supplied FFC's length and bend radius against the 29 mm Pi plane before final assembly. | incl. |
 | 4 | **Waveshare UPS Module 3S** | 1 | **R6 power board.** 3S 18650 (9–12.6 V), 5 V / 5 A out, **12.6 V / 2 A charge input**, INA219 at **0x41** with a **0.1 Ω** shunt. 93 × 60 × 21.1 mm with cells, 86 × 46 mm mounting pattern, Ø3 mm holes; mounts upside down on the deck underside. Cells not included. The supplied cable harness, remote output switch, insulating panels and fixings remove the custom soldered Pi power feed; use the supplied 12.6 V / 2 A adapter or a verified 3S regulator. | € 22 + adapter |
 | 5 | 18650 Li-ion cells, flat-top, unprotected, matched triple | **3** | Same batch, ≤ 67 mm long, 3.0–3.5 Ah. Three in series for the R6 UPS Module 3S; do not mix old/new or different cell models. | € 5 ea |
@@ -63,15 +63,15 @@ Solar charging parts are itemised in §C; the 5 W case-back panel and the hand c
 
 1. **Display.** The **Raspberry Pi Touch Display 2, 5"**: 143.4 × 91.46 mm,
    720 × 1280, active 110.7 × 62.3, 14.92 mm deep (6.42 body + 8.5 **M2.5** standoffs), four standoffs
-   on a 122.74 × 72.96 pattern, 1.4 W. Four **DIN 7991 M2.5 × 8** screws pass through the lid
+   on a 51 × 103.7 pattern (20.23 / 19.85 mm in from the edges), 1.4 W. Four **DIN 7991 M2.5 × 8** screws pass through the lid
    cover's 4 mm rear skin into those standoffs; their heads sit in 90° countersinks on the tape side,
    and the display glass is **flush with the entire front face**. It runs landscape in the host lid,
    auto-detected by Pi OS. DSI1 + I2C1 (`i2c1` overlay parameter); the touch is a Goodix at 0x14.
    The **7" Touch Display 2** (189.32 × 120.24, 720 × 1280, active 86.94 × 154.56) is the R6 default
-   deck panel: 14.92 mm to four outer **M2.5** bosses on a **99.71 × 168.55** pattern, glass flush with
+   deck panel: 14.92 mm to four outer **M2.5** bosses on a **70.71 × 140** pattern (25 mm from the edges), glass flush with
    the deck's 70.92 mm top face, four M2.5 screws through the 3 mm seat ring. Its inner Pi pattern is
    **49 × 58**, centred on the rear. The 5" deck alternative uses the same design at 143.4 × 91.46
-   (bosses 72.96 × 122.74).
+   (bosses 51 × 103.7).
    The **7" Waveshare 7inch DSI LCD (C)** (192.96 × 110.76, 1024 × 600, 10.50 mm to the PCB back, four
    **M3** inserts at a 126.25 × 65.49 span) is kept as the `r6_deck_waveshare_7in` alternative and as
    the R5 lid alternative; it needs **M3 × 6** screws and its 33.67 mm latch band is what pushed the

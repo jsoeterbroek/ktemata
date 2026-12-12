@@ -23,7 +23,7 @@
 //   body/glass outline   143.4 x 91.46, corners R5     (R5_PANEL)
 //   image                110.7 x 62.3                  (R5_PANEL_ACTIVE, 720 x 1280)
 //   glass to the seat    14.92 = 6.42 body + 8.5 studs  (R5_PANEL_DEPTH)
-//   M2.5 standoffs       122.74 x 72.96, the mount      (R5_DISP_HOLES)
+//   M2.5 standoffs       103.7 x 51, the mount        (R5_DISP_HOLES)
 //   panel position       centred in both axes           (PANEL_X/Y)
 //   recess opening       the body + 1.0 mm a side       (COVER_GAP)
 //

@@ -345,7 +345,7 @@ R5_MPPT_X = 40; R5_MPPT_Y = 150;                        // 26 x 20 tray, below t
 //   active area 110.7 x 62.3 (16:9 at 5"), so a 16.35 / 14.58 mm glass border all round
 //   6.42 body behind the glass + 8.5 M2.5 standoffs = 14.92 deep
 //   the 1280 axis runs along the 143.4 mm one, so the panel sits landscape in this drawing
-//   four standoffs at 122.74 x 72.96, insets 10.33 / 9.25 - centred on the body
+//   four standoffs at 103.7 x 51, insets 19.85 / 20.23 - centred on the body
 // The standoffs' end faces are the mounting interface: they land on the cover's rear skin (or on
 // the plate's front) and four DIN 7991 M2.5 x 8 screws pass through that skin into them. Nothing
 // protrudes behind the body, so there are no reliefs to cut.
@@ -355,8 +355,9 @@ R5_PANEL_BODY   = 6.42;                                 // glass front to the bo
 R5_PANEL_STUD   = 8.5;                                  // M2.5 standoffs behind the body
 R5_PANEL_DEPTH  = R5_PANEL_BODY + R5_PANEL_STUD;        // 14.92, glass front to the seat
 R5_PANEL_STUD_D = 7;                                    // standoff OD, estimated; stand-in only
-// Panel-relative hole pattern, i.e. (143.4 - 122.74)/2 and (91.46 - 72.96)/2 in from the glass.
-R5_DISP_HOLES = [[10.33, 9.25], [133.07, 9.25], [10.33, 82.21], [133.07, 82.21]];
+// Panel-relative hole pattern, i.e. (143.4 - 103.7)/2 and (91.46 - 51)/2 in from the glass. The
+// 122.74 x 72.96 numbers on the drawing are the corner-tab outer span, not the insert centres.
+R5_DISP_HOLES = [[19.85, 20.23], [123.55, 20.23], [19.85, 71.23], [123.55, 71.23]];
 // The standoffs sit on the plate/lid seat; the glass faces the base.
 R5_LID_T = 4;
 R5_DISP_DEEP = R5_LID_T + R5_PANEL_DEPTH;               // 18.92 mm from the lid wall to the glass

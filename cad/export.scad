@@ -34,4 +34,9 @@ if (PART=="r6_tray")              r6_tray();
 if (PART=="r6_deck")              r6_deck();
 // The TD2 decks keep the same print orientation; only the panel and its seat differ.
 if (PART=="r6_deck_td2_5in")      r6_deck_td2_5in();
+if (PART=="r6_deck_td2_5in_lower") r6_deck_td2_5in_lower();             // cut face down, pads up
+if (PART=="r6_deck_td2_5in_upper") r6_deck_td2_5in_upper();             // cut face down
+// The one-piece deck needs support under its nine underside pads; print the two halves instead.
+if (PART=="r6_deck_lower")        r6_deck_lower();                       // cut face down, pads up
+if (PART=="r6_deck_upper")        r6_deck_upper();                       // cut face down
 if (PART=="r6_deck_waveshare_7in") r6_deck_waveshare_7in();

@@ -7,7 +7,9 @@
   python3 cad/tools/export.py r6_lid_plate                     # the R6 keyboard lid prototype
   python3 cad/tools/export.py r6_tray                          # the R6 cassette tray
   python3 cad/tools/export.py r6_deck                          # the R6 deck, Touch Display 2 7" (default)
+  python3 cad/tools/export.py r6_deck_lower r6_deck_upper      # its two flat-printing halves
   python3 cad/tools/export.py r6_deck_td2_5in                  # R6 deck, Touch Display 2 5"
+  python3 cad/tools/export.py r6_deck_td2_5in_lower r6_deck_td2_5in_upper  # its two halves
   python3 cad/tools/export.py r6_deck_waveshare_7in            # the superseded Waveshare 7" deck
 
 The R5 fit template and 7" lid cover, and all R6 parts, are skipped unless named. Every export is
@@ -24,11 +26,16 @@ PARTS = {'r5_tray':'ktemata_r5_tray', 'r5_deck':'ktemata_r5_deck',
          'r6_lid_plate':'ktemata_r6_lid_plate',
          'r6_tray':'ktemata_r6_tray',
          'r6_deck':'ktemata_r6_deck',
+         'r6_deck_lower':'ktemata_r6_deck_lower',
+         'r6_deck_upper':'ktemata_r6_deck_upper',
          'r6_deck_td2_5in':'ktemata_r6_deck_td2_5in',
+         'r6_deck_td2_5in_lower':'ktemata_r6_deck_td2_5in_lower',
+         'r6_deck_td2_5in_upper':'ktemata_r6_deck_td2_5in_upper',
          'r6_deck_waveshare_7in':'ktemata_r6_deck_waveshare_7in'}
 # Alternatives are skipped unless named; R6 prototypes are never in the default R5 export.
 ALTERNATIVES = {'r5_lid_cover_test_dimensions', 'r5_lid_cover_waveshare_7in', 'r6_lid_plate',
-                'r6_tray', 'r6_deck', 'r6_deck_td2_5in', 'r6_deck_waveshare_7in'}
+                'r6_tray', 'r6_deck', 'r6_deck_lower', 'r6_deck_upper', 'r6_deck_td2_5in',
+                'r6_deck_td2_5in_lower', 'r6_deck_td2_5in_upper', 'r6_deck_waveshare_7in'}
 
 def read_ascii(path):
     tris, cur = [], []

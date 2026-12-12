@@ -22,9 +22,11 @@
 // The pocket floor is opened to a seat ring: the ring holds the four boss seats and the panel's
 // edge, and the opening passes the Pi's four M2.5 x 15 extensions and both ribbon tails. The
 // 7" variant's seat is 23 mm wide on the left because the UPS Module 3S's third boss (deck-local
-// x 35, y 91.5) would otherwise lose the floor above it.
+// x 35, y 91.5) would otherwise lose the floor above it. A boss seat at its 25 mm inset does not
+// reach a 7 mm ring, so each seat gets one 4 mm arm to the nearer side edge.
 //
-// PRINT AS MODELLED: underside on the bed. The panel pocket, the connector recesses, the
+// PRINT THE TWO HALVES (see the print-half modules at the end): the one-piece model needs support
+// under the nine underside pads. The panel pocket, the connector recesses, the
 // countersinks and the fan opening face upward; the seat ring and the boss seats print on the bed,
 // and the full-height guard bars grow from it, so nothing needs support.
 //
@@ -65,14 +67,16 @@ R6V_HIDDEN_HEAD = 5.0;                    // low-head M3 driven from the seat ri
 // p = [width along x, height along y, glass -> boss end face,
 //      boss inset from the x edges, boss inset from the y edges,
 //      seat ring insets [left, top, right, bottom] inside the pocket]
-// Touch Display 2, Pi mechanical drawings: 5" 91.46 x 143.4, bosses 72.96 x 122.74, depth 15.9;
-// 7" 120.24 x 189.32, bosses 99.71 x 168.55, depth 14.92. Both have R5 corners and the Pi's
-// 49 x 58 M2.5 hole pattern centred on the rear.
+// Touch Display 2, Pi mechanical drawings: 5" 91.46 x 143.4, bosses 51 x 103.7, tab outer span
+// 72.96 x 122.74, depth 15.9;
+// 7" 120.24 x 189.32, bosses 70.71 x 140, tab outer span 99.71 x 168.55, depth 14.92. Both have R5
+// corners and the Pi's 49 x 58 M2.5 hole pattern centred on the rear.
 R6V_PANEL_R    = 5;
 R6V_POCKET_CLR = 0.35;                    // pocket wall clearance per side
 R6V_SCREW      = M25_CLR;                 // 2.8, panel boss screws (the display's own M2.5)
 R6V_CSK        = M25_CSK;                 // 4.7
 R6V_TAB_PAD    = 11;                      // seat disc kept in the opening around each boss
+R6V_ARM_W      = 4;                       // bars that carry a seat disc to the pocket edge
 R6V_FAR        = 3.5;                     // pocket -> deck's far edge
 
 // ---------------------------------------------------------------- connectors
@@ -131,6 +135,16 @@ function r6v_edge_dist(x, y, x0, y0, x1, y1) =
     sqrt(pow(max(max(x0 - x, 0), x - x1), 2) + pow(max(max(y0 - y, 0), y - y1), 2));
 
 // ---------------------------------------------------------------- geometry helpers
+// One bar from each boss seat to the nearer side edge. Without it a seat at the TD2's 25 mm inset
+// would float as an island inside the floor opening. A second bar would fence off a pocket of the
+// opening between the two arms and the ring, so the seat gets one arm only.
+module r6v_tab_arms(tab, px, py, pw, ph) {
+    if (tab[0] < px + pw/2)
+        translate([px, tab[1] - R6V_ARM_W/2]) square([tab[0] - px, R6V_ARM_W]);
+    else
+        translate([tab[0], tab[1] - R6V_ARM_W/2]) square([px + pw - tab[0], R6V_ARM_W]);
+}
+
 module r6v_box(x0, y0, x1, y1, z, h) translate([x0, y0, z]) cube([x1 - x0, y1 - y0, h]);
 
 // 90 deg M2.5 countersink opening downward from the deck's underside at z = 0.
@@ -218,16 +232,12 @@ module r6_deck_td2(p) {
         assert(sqrt(pow(R6V_FAN_C[0] - c[0], 2) + pow(R6V_FAN_C[1] - c[1], 2))
                    > R6V_FAN_D/2 + R6V_RECESS/2 + 2,
                "the fan opening runs into a connector recess");
-    // Every panel boss needs its seat disc inside the pocket, and that disc must reach the ring:
-    // a disc left floating in the opening would print as a loose island.
-    for (tab = tabs) {
+    // Every panel boss seat must stay inside the pocket. The arms added in the floor cut carry
+    // each seat to the pocket edge, so a seat at any inset cannot become a floating island.
+    for (tab = tabs)
         assert(tab[0] - R6V_TAB_PAD/2 > px + 0.5 && tab[0] + R6V_TAB_PAD/2 < px + pw - 0.5
                && tab[1] - R6V_TAB_PAD/2 > py + 0.5 && tab[1] + R6V_TAB_PAD/2 < py + ph - 0.5,
                "a panel boss seat would break out of the pocket");
-        assert(tab[0] - R6V_TAB_PAD/2 < vx0 || tab[0] + R6V_TAB_PAD/2 > vx1
-               || tab[1] - R6V_TAB_PAD/2 < vy0 || tab[1] + R6V_TAB_PAD/2 > vy1,
-               "a panel boss seat would float inside the floor opening");
-    }
     // The Pi's four M2.5 x 15 extensions (Pi's 49 x 58 pattern, centred on the panel) pass the
     // opening; nothing else of the Pi reaches the pocket floor.
     for (dx = [-49/2, 49/2])
@@ -281,7 +291,13 @@ module r6_deck_td2(p) {
             linear_extrude(R6V_BASE + 1.02) {
                 difference() {
                     translate([vx0, vy0]) rrect(vx1 - vx0, vy1 - vy0, vr);
-                    for (tab = tabs) translate(tab) circle(d=R6V_TAB_PAD);
+                    for (tab = tabs) {
+                        translate(tab) circle(d=R6V_TAB_PAD);
+                        if (!(tab[0] - R6V_TAB_PAD/2 < vx0 || tab[0] + R6V_TAB_PAD/2 > vx1
+                              || tab[1] - R6V_TAB_PAD/2 < vy0
+                              || tab[1] + R6V_TAB_PAD/2 > vy1))
+                            r6v_tab_arms(tab, px, py, pw, ph);
+                    }
                 }
             }
         // 4 x M2.5 up through the seat ring into the panel's own bosses, heads below the deck
@@ -323,3 +339,24 @@ module r6_deck_td2(p) {
     // Union the guard after the cut so the opening does not delete its bars.
     r6v_fan_grille(t);
 }
+
+// ---------------------------------------------------------------- print halves
+// The one-piece deck puts six 5 mm support pads and three 4 mm UPS bosses below the plate, so the
+// slicer has to support the whole 227.9 x 172.5 underside. Cutting at the pocket floor
+// (z = R6V_BASE) gives two parts that each print on a flat face:
+//   lower: the 3 mm pocket floor, seat ring and the nine pads/bosses. Flipped so the cut face is
+//          on the bed and the pads/bosses grow upward.
+//   upper: the 14.92 mm pocket frame and top face. Prints as modelled on its cut face.
+// Glue the two cut faces, keeping the pocket interior (the panel seat) free of glue; the six M3
+// and four M2.5 holes align the halves.
+// Cut 0.01 mm above the pocket floor so neither cut face is coincident with the floor face the
+// model already has at z = R6V_BASE (coincident faces leave sliver triangles in the mesh).
+R6V_SPLIT_Z = R6V_BASE + 0.01;
+module r6v_below(z) translate([-10, -10, z - 200]) cube([R6V_W + 20, R6V_L + 20, 200]);
+module r6v_above(z) translate([-10, -10, z]) cube([R6V_W + 20, R6V_L + 20, 200]);
+
+module r6_deck_td2_lower(p) translate([0, 0, R6V_SPLIT_Z]) rotate([180, 0, 0])
+    intersection() { r6_deck_td2(p); r6v_below(R6V_SPLIT_Z); }
+
+module r6_deck_td2_upper(p)
+    intersection() { r6_deck_td2(p); r6v_above(R6V_SPLIT_Z); }
