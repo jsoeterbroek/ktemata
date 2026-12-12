@@ -27,5 +27,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- Reader search now also matches the ZIM name and filename stem (for example
+  `khanacademy_en_all_2023-03.zim`), not just the book title, summary, language, category and tags.
 - Deck and R5 lid documentation (R6.md, R5.md, BOM.md) now lists the true panel insert patterns
   and the split print workflow.
