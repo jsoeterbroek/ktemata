@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Alexandria — my curated book collection for Ktemata</title>
-<meta name="description" content="Project Alexandria: the personal, hand-picked book collection on my Ktemata — Project Gutenberg ebooks converted into searchable ZIM archives by a small Python tool.">
+<title>Alexandria — my curated book and lecture collection for Ktemata</title>
+<meta name="description" content="Project Alexandria: the personal, hand-picked book and lecture collection on my Ktemata — Project Gutenberg ebooks and YouTube courses converted into searchable ZIM archives by a small Python tool.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -24,16 +24,16 @@
 
 <h1>Alexandria</h1>
 <p class="deck">
-  Project Alexandria is how I keep books on the device: a small Python tool that turns Project
-  Gutenberg ebooks into searchable ZIM archives, feeding <em>my own</em> curated shelf rather than
-  a bulk dump of everything Gutenberg has ever scanned.
+  Project Alexandria is how I keep books and recorded courses on the device: a small Python tool
+  that turns Project Gutenberg ebooks and YouTube lectures into searchable ZIM archives, feeding
+  <em>my own</em> curated shelf rather than a bulk dump of everything Gutenberg has ever scanned.
 </p>
 
 <ul class="kpis">
-  <li><b>128</b><span>books on the shelf</span></li>
-  <li><b>4,291</b><span>chapters and sections</span></li>
-  <li><b>397 MiB</b><span>the whole collection</span></li>
-  <li><b>16</b><span>Kiwix shelf categories</span></li>
+  <li><b>406</b><span>books on the shelf</span></li>
+  <li><b>13,379</b><span>chapters and sections</span></li>
+  <li><b>5</b><span>recorded courses</span></li>
+  <li><b>17 GiB</b><span>of lecture video</span></li>
 </ul>
 
 <p>
@@ -65,7 +65,7 @@
 
 <dl>
   <dt>Input</dt><dd>a YAML descriptor — one entry per book, keyed by Gutenberg ebook number</dd>
-  <dt>Output</dt><dd>one <code>.zim</code> per book, plus a Kiwix <code>library.xml</code> for the whole shelf</dd>
+  <dt>Output</dt><dd>one <code>.zim</code> per book, plus a Kiwix library file per genre</dd>
   <dt>Per book</dt><dd>a title page with metadata and a nested table of contents, one article per chapter, its images, and a reader stylesheet</dd>
   <dt>Search</dt><dd>full-text and title indexes built in the book's own language</dd>
   <dt>Covers</dt><dd>each book's own cover stored as a ZIM illustration, so Kiwix's catalogue shows it</dd>
@@ -87,26 +87,37 @@
 
 <div class="table-wrap">
 <table>
-  <caption>My collection as built: 128 archives, 4,291 articles in total</caption>
+  <caption>My collection as built: 406 archives, 13,379 articles in total</caption>
   <thead>
     <tr><th>Category</th><th class="num">Books</th><th>Examples from my shelf</th></tr>
   </thead>
   <tbody>
-    <tr class="hl"><td><code>english_literature</code></td><td class="num">34</td><td>Dickens, Austen, the Brontës, Conrad, Joyce, Shakespeare, Conan Doyle</td></tr>
-    <tr><td><code>american_literature</code></td><td class="num">22</td><td>Melville, Poe, London, Hemingway, Lovecraft, Thoreau</td></tr>
+    <tr><td><code>philosophy</code></td><td class="num">111</td><td>Epictetus, Marcus Aurelius, Aristotle, Nietzsche, Wittgenstein</td></tr>
+    <tr><td><code>classical_literature</code></td><td class="num">61</td><td>Homer, Virgil, Caesar, Plato, Plutarch, Procopius</td></tr>
+    <tr class="hl"><td><code>english_literature</code></td><td class="num">49</td><td>Dickens, Austen, the Brontës, Conrad, Joyce, Shakespeare, Conan Doyle</td></tr>
+    <tr><td><code>history</code></td><td class="num">40</td><td>Gibbon, Herodotus, Thucydides, Tacitus, Pepys, Procopius</td></tr>
+    <tr><td><code>american_literature</code></td><td class="num">23</td><td>Melville, Poe, London, Hemingway, Lovecraft, Thoreau</td></tr>
+    <tr><td><code>science</code></td><td class="num">23</td><td>Newton's <em>Principia</em>, Darwin, Faraday, Lavoisier, Einstein, Euclid, <em>Calculus Made Easy</em></td></tr>
+    <tr><td><code>romance_literature</code></td><td class="num">17</td><td>Cervantes, Dumas, Hugo, Dante, Boccaccio, Voltaire</td></tr>
+    <tr><td><code>religion</code></td><td class="num">12</td><td>Aquinas, Augustine, the <em>Imitation of Christ</em></td></tr>
+    <tr><td><code>political_science</code></td><td class="num">11</td><td><em>The Prince</em>, <em>On Liberty</em>, <em>The Republic</em>, Rousseau</td></tr>
     <tr><td><code>middle_eastern_literature</code></td><td class="num">10</td><td>Burton's <em>Thousand Nights and a Night</em>, all ten volumes</td></tr>
-    <tr><td><code>history</code></td><td class="num">9</td><td>Gibbon, Herodotus, Thucydides, Tacitus, Pepys, Procopius</td></tr>
-    <tr><td><code>science</code></td><td class="num">9</td><td>Newton's <em>Principia</em>, Darwin, Faraday, Lavoisier, Einstein, Euclid, <em>Calculus Made Easy</em></td></tr>
-    <tr><td><code>philosophy</code></td><td class="num">8</td><td>Epictetus, Marcus Aurelius, Aristotle, Nietzsche, Wittgenstein's <em>Tractatus</em></td></tr>
-    <tr><td><code>romance_literature</code></td><td class="num">8</td><td>Cervantes, Dumas, Hugo, Dante, Boccaccio, Voltaire</td></tr>
-    <tr><td><code>classical_literature</code></td><td class="num">7</td><td>Homer, Virgil, Caesar, Procopius</td></tr>
-    <tr><td><code>slavic_literature</code></td><td class="num">5</td><td>Tolstoy, Dostoevsky</td></tr>
-    <tr><td><code>germanic_literature</code></td><td class="num">5</td><td>Goethe's <em>Faust</em>, Kafka, the Grimm tales, both Eddas</td></tr>
-    <tr><td><code>political_science</code></td><td class="num">3</td><td><em>The Prince</em>, <em>On Liberty</em>, <em>The Republic</em></td></tr>
-    <tr><td><code>social_sciences</code></td><td class="num">2</td><td><em>The Wealth of Nations</em>, <em>Principles of Political Economy</em></td></tr>
-    <tr><td><code>technology</code></td><td class="num">2</td><td><em>De Re Metallica</em></td></tr>
+    <tr><td><code>germanic_literature</code></td><td class="num">9</td><td>Goethe's <em>Faust</em>, Kafka, the Grimm tales, both Eddas</td></tr>
+    <tr><td><code>slavic_literature</code></td><td class="num">9</td><td>Tolstoy, Dostoevsky</td></tr>
+    <tr><td><code>arts</code></td><td class="num">5</td><td>Hegel's lectures on fine art</td></tr>
+    <tr><td><code>indic_literature</code></td><td class="num">4</td><td><em>The Mahabharata</em>, four volumes</td></tr>
+    <tr><td><code>social_sciences</code></td><td class="num">4</td><td><em>The Wealth of Nations</em>, <em>Principles of Political Economy</em>, <em>The Communist Manifesto</em></td></tr>
+    <tr><td><code>medicine</code></td><td class="num">3</td><td>Nightingale's <em>Notes on Nursing</em>, domestic medicine, midwifery</td></tr>
     <tr><td><code>childrens_literature</code></td><td class="num">2</td><td><em>The Wonderful Wizard of Oz</em>, <em>Winnie-the-Pooh</em></td></tr>
+    <tr><td><code>education</code></td><td class="num">2</td><td>Rousseau's <em>Emile</em>, Nietzsche on education</td></tr>
+    <tr><td><code>literature</code></td><td class="num">2</td><td><em>Animal Farm</em>, <em>Nineteen Eighty-Four</em></td></tr>
+    <tr><td><code>technology</code></td><td class="num">2</td><td><em>De Re Metallica</em>, <em>The Steam Engine Explained</em></td></tr>
+    <tr><td><code>agriculture</code></td><td class="num">1</td><td><em>Of Gardens</em></td></tr>
+    <tr><td><code>classical</code></td><td class="num">1</td><td>Plutarch's <em>Essays and Miscellanies</em>, Vol. 4</td></tr>
     <tr><td><code>eastern_literature</code></td><td class="num">1</td><td><em>The Analects of Confucius</em></td></tr>
+    <tr><td><code>general</code></td><td class="num">1</td><td>Cicero's <em>Letters</em></td></tr>
+    <tr><td><code>law</code></td><td class="num">1</td><td><em>Of the Injustice of Counterfeiting Books</em></td></tr>
+    <tr><td><code>literary_criticism</code></td><td class="num">1</td><td>Aristotle, <em>On the Art of Poetry</em></td></tr>
     <tr><td><code>military</code></td><td class="num">1</td><td><em>The Art of War</em></td></tr>
   </tbody>
 </table>
@@ -115,8 +126,48 @@
 <p>
   Size is dominated by illustrations, not text. <em>The Count of Monte Cristo</em> is 102 MiB with
   124 chapters, <em>Don Quixote</em> 60 MiB with 138; the median book is under a megabyte. The whole
-  shelf is 397 MiB — small enough to sit beside Wikipedia and the maps without competing for the
+  shelf is 593 MiB — small enough to sit beside Wikipedia and the maps without competing for the
   drive.
+</p>
+
+<h2>Recorded courses</h2>
+
+<p>
+  Books are not the only thing worth carrying. The same container holds video: a second script,
+  <code>yt2zim.py</code>, takes a playlist descriptor, downloads each lecture, and packs one HTML
+  page per lecture with an embedded <code>&lt;video&gt;</code> element, its thumbnail and its
+  English subtitles, plus a thumbnail grid as the archive's main page. A course is one ZIM —
+  browsable and searchable beside the books, with no streaming and no account.
+</p>
+
+<div class="table-wrap">
+<table>
+  <caption>Five Yale Courses series: 119 lectures, 123 hours, 17 GiB</caption>
+  <thead>
+    <tr><th>Course</th><th class="num">Lectures</th><th class="num">Hours</th><th class="num">Size</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>The Early Middle Ages, 284–1000 — Paul Freedman</td><td class="num">22</td><td class="num">17.1</td><td class="num">2.5 GiB</td></tr>
+    <tr><td>Introduction to Ancient Greek History — Donald Kagan</td><td class="num">24</td><td class="num">28.5</td><td class="num">3.9 GiB</td></tr>
+    <tr><td>European Civilization, 1648–1945 — John Merriman</td><td class="num">24</td><td class="num">18.8</td><td class="num">2.5 GiB</td></tr>
+    <tr><td>Fundamentals of Physics — Ramamurti Shankar</td><td class="num">24</td><td class="num">28.7</td><td class="num">3.6 GiB</td></tr>
+    <tr><td>Fundamentals of Physics II — Ramamurti Shankar</td><td class="num">25</td><td class="num">29.8</td><td class="num">4.4 GiB</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Media is the expensive part: one lecture is roughly 40 to 120 MB at 480p, so the five courses
+  cost 17 GiB where the whole book shelf costs 593 MiB. Downloads are cached per video id, so an
+  interrupted run resumes and a rebuild never touches the network; video and JPEG payloads are
+  stored uncompressed because YouTube already compressed them.
+</p>
+
+<p>
+  The subtitles are not decoration. The RAG build reads the <code>.vtt</code> tracks, strips cue
+  timings and the rolling repeats of auto-captions, and embeds the text: 15,106 searchable chunks
+  across the five archives, so a question is answered from what the lecturer actually said rather
+  than from the one-paragraph description on the page.
 </p>
 
 <h2>What the tool adds over a plain ebook</h2>
@@ -160,12 +211,14 @@
 <h2>Using it</h2>
 
 <pre><code>make               # help: every target
-make build         # convert missing books (skips ZIMs that already exist)
-make build_all     # rebuild every book, overwriting existing ZIMs
+make gutenberg     # convert missing books (skips ZIMs that already exist)
+make gutenberg_all # rebuild every book, overwriting existing ZIMs
 make only ID=11    # (re)build one book
-make list          # books in the descriptor
-make library       # refresh output/library.xml
+make gutenberg_list # books in the descriptor
+make library       # refresh the genre library files
 make verify        # integrity-check output/*.zim
+make youtube       # convert missing YouTube playlists
+make youtube_list  # lectures in the playlist descriptor
 make test          # offline test suite
 make check         # lint + format check + tests</code></pre>
 
@@ -184,11 +237,20 @@ make check         # lint + format check + tests</code></pre>
     modernize: true</code></pre>
 
 <p>
+  A playlist descriptor is the same idea for recorded courses:
+</p>
+
+<pre><code>playlists:
+  - url: "https://www.youtube.com/playlist?list=PL023BCE5134243987"
+    title: "Yale - Introduction to Ancient Greek History with Donald Kagan"
+    category: history</code></pre>
+
+<p>
   Point Kiwix at the generated library and the whole shelf is browsable:
 </p>
 
 <pre><code>make library
-kiwix-serve --library output/library.xml</code></pre>
+make serve LIBRARY=literature</code></pre>
 
 <h2>On the device</h2>
 
@@ -205,8 +267,9 @@ kiwix-serve --library output/library.xml</code></pre>
 <div class="win">
   <p><strong>A curated shelf is the difference between a library and a warehouse.</strong> The
   device has a 512 GB drive and room for roughly 477 GiB of content. Filling it with everything
-  downloadable would spend that budget on books nobody opens; picking 128 books spends 397 MiB and
-  still leaves Wikipedia, the maps and the reference works the space they need.</p>
+  downloadable would spend that budget on books nobody opens; 406 books spend 593 MiB, five
+  recorded courses spend 17 GiB, and Wikipedia, the maps and the reference works still get the
+  space they need.</p>
 </div>
 
 <h2>The code</h2>
@@ -223,7 +286,9 @@ kiwix-serve --library output/library.xml</code></pre>
   cached fetching, <code>document</code> for HTML into chapters and media, <code>archaic</code> for
   the modern-English rewrite, <code>classification</code> for the shelf categories,
   <code>formats</code> for PDF and TeX editions, <code>zim</code> and <code>library</code> for the
-  output, and <code>workflow</code> and <code>cli</code> over all of it.
+  output, and <code>workflow</code> and <code>cli</code> over all of it. The lecture archives come
+  from <code>yt2zim.py</code>, a standalone script over the same <code>libzim</code> writer, so the
+  two pipelines share the container but not the code path.
 </p>
 
 <p>
