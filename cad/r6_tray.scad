@@ -69,7 +69,7 @@ R6T_STACK     = R6T_DISP_T + R6T_PI_PLANE + R6T_DUO_STAND + R6T_DUO_PCB + R6T_DR
 // R6T_SUPPORT_TOP_Z. The power band is not a separate pocket: it is the free floor from the hinge
 // wall to the well. The UPS now hangs from the deck underside, so the tray has no UPS keep-out.
 
-// PCH carrier footprint, taken from cad/kicad/r6/PCH/PCH.kicad_pcb as the source of truth:
+// PCH carrier footprint, from the built PCH board outline:
 // 63.05 x 66.05 mm outline (100..163 x 100..166). The tray no longer prints the four short posts;
 // the board must be mounted on external standoffs or an insulating carrier.
 R6T_PCH_W     = 63.05;

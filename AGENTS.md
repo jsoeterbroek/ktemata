@@ -47,7 +47,6 @@ For development phase use:
 
 - **FreeCAD / OpenSCAD**: CAD tools
 - **Python 3**: Export scripts and automation
-- **kicad-cli**: Schematic and board manipulation
 
 ## Commands
 
@@ -78,13 +77,6 @@ python3 cad/tools/paint.py --rev R6             # paint patterns and masks
 ### Part Structure
 
 Each part file models itself in assembly position with pattern: `difference() { union() { solids } difference() { cuts } }`. Parts render only when `ASSEMBLY` is undefined. Assembly uses `EXPLODE`, `SECTION`, `CHECK` stand-ins for interference checks.
-
-### KiCad Integration
-
-- `cad/kicad/r6/` contains the current R6 KiCad project
-- `cad/kicad/r6/PCH/` contains the power/charge carrier project
-- Each is a self-contained KiCad project — `ktemata.kicad_pro` with indexed and sheet files
-- One connector-shaped `Ktemata:` symbol per module. Global labels carry names across sheets.
 
 ### Tooling Usage
 

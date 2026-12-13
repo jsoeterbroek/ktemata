@@ -1,7 +1,7 @@
 # Solar charging — R6
 
-**Status: recommendation only.** No panel, controller or harness change is in the BOM, CAD or
-KiCad project yet. Prices checked 2026-12-08, EU/NL; they are indicative.
+**Status: recommendation only.** No panel, controller or harness change is in the BOM or
+CAD yet. Prices checked 2026-12-08, EU/NL; they are indicative.
 
 R6 has one charge input: the Waveshare UPS Module 3S DC5521, specified **12.6 V / 2 A**. Waveshare
 ships a 12.6 V / 2 A adapter for it; the input still needs a regulated 3S charge source, not a

@@ -32,7 +32,7 @@ R6 uses the same three schemes and shared hinge datum, but swaps the component d
 | Surface | R6 prototype contents |
 |---|---|
 | Upper `cover` / **keyboard lid** | K06 opening, KTEMATA wordmark and motto |
-| Lower `deck` | Touch Display 2, 7" opening, six deck screws, charge jack, latching switch and guarded 40 mm fan opening — no lettering |
+| Lower `deck` | Touch Display 2, 7" opening, six deck screws, charge jack and latching switch — no lettering |
 
 The geometry comes from `cad/tools/paint_probe_r6.scad`, which now reads the deck CAD itself
 (`r6_deck.scad` → `r6_deck_td2.scad`) instead of carrying its own proposal:
@@ -42,12 +42,12 @@ The geometry comes from `cad/tools/paint_probe_r6.scad`, which now reads the dec
 - Touch Display 2, 7": **189.32 × 120.24**, R5, at `x 22.09`, `y 51.21`; the paint opening is the
   pocket plus the 1 mm border datum, **191.32 × 122.24**; active area **154.56 × 86.94**.
 - Charge jack at **(42.8, 27.8)**, Ø8.2 bore in a Ø25 recess; latching switch at **(122.8, 27.8)**,
-  Ø10.2 bore; guarded fan opening at **(82.8, 27.8)**, Ø38 with seven full-height guard bars.
+  Ø10.2 bore.
 - The lid is the R5 host-derived **233.5 × 178.1 mm** plate, solid apart from the K06 opening. The
   deck is smaller than the cassette, so its painted plate is the deck outline, not R5's overhanging
   frame plate.
-- R5's Pi service opening, status side and display DSI hinge notch are absent; the deck fan is
-  present, and the display wiring stays inside the cassette.
+- R5's Pi service opening, status side and display DSI hinge notch are absent, and the display wiring
+  stays inside the cassette.
 - Both type blocks are on the **keyboard lid**, stacked in the 102.5 mm strip between its hinge edge
   and the K06 opening: the 91.0 × 22.4 mm wordmark on the hinge side, a 12 mm gap, then the
   113.6 × 26.4 mm motto. The deck has no field for either — its widest, right of the switch, is
@@ -363,6 +363,5 @@ and painted artwork therefore remain the same design, not a lookalike.
 - Paint before assembly with the visible face upward: the deck's top face and the cover's recessed
   front. The deck prints top-face-down and the cover prints lid/tape-face-down, so the cover's
   painted front is the **top of the print**, not its bed face. Scuff both; do not sand them flat.
-- Mask the apertures from the back where you can; the deck's fan grille bars are flush with the
-  top face and will pick up overspray through the slots.
+- Mask the apertures from the back where you can.
 - The key faces (K06 keys, the display glass) are not painted and must stay masked throughout.

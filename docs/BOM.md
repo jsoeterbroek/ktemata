@@ -4,13 +4,9 @@ Parts for the R6 build/test inside a bought Peli case.
 
 Prices are indicative, in euro, for scale only.
 
-Wiring: the [`R6 KiCad project`](../cad/kicad/r6/ktemata.kicad_pro), with [`WIRING.md`](WIRING.md)
-for the assembly rules. **This list is not derived from the schematic** - it carries prices, suppliers,
-quantities and mechanical parts a schematic has none of - but the two are cross-checked: each schematic
-block names its item here in a `Part` field, and `python3 scripts/check_bom.py` fails if a block
-points at an item that does not exist. Re-export the netlist first (see `WIRING.md` §1).
-
-Design notes: [`R6.md`](R6.md).
+Purchasing list for the R6 build. Assembly and testing are in
+[`wiring/WIRING.md`](wiring/WIRING.md); design notes in [`R6.md`](R6.md). Cooling hardware is
+deferred to R7; see [`AIRFLOW.md`](AIRFLOW.md).
 
 ---
 
@@ -18,7 +14,7 @@ Design notes: [`R6.md`](R6.md).
 
 | # | Part | Qty | Spec / role | ≈ Price |
 |---|---|---|---|---|
-| 1 | Raspberry Pi 5, 4 GB | 1 | 58 × 49 mm mount. No 40-pin header: the Pi + Duo mount behind the Touch Display 2, 7"; keep the Pi power and display terminations exactly as shown in the R6 KiCad project. | € 121 |
+| 1 | Raspberry Pi 5, 4 GB | 1 | 58 × 49 mm mount. No 40-pin header: the Pi + Duo mount behind the Touch Display 2, 7"; keep the Pi power and display terminations as in the [wiring rules](wiring/WIRING.md). | € 121 |
 | 2 | **Raspberry Pi Touch Display 2, 7"** | 1 | **R6 default display.** 189.32 × 120.24, 720 × 1280, 14.92 mm to its four outer **M2.5** bosses (70.71 × 140, 25 mm in from the edges; the corner tabs span 99.71 × 168.55). Mounts in the deck's seat ring with the display's own M2.5 screws, glass flush with the deck's 70.92 mm top face. The **Waveshare 7inch DSI LCD (C)** (192.96 × 110.76, 10.50 mm to the PCB back, M3 inserts) fits only the alternative `r6_deck_waveshare_7in` part with **M3 × 6** screws. | € 62 |
 | 3 | Touch Display 2 cable set | 1 set | **Included with the panel:** the 22-way → 15-way mini FFC for the Pi 5 and the 3-pin GPIO power cable. Touch I²C rides the DSI FFC, so no separate 4-pin lead is needed. Check the supplied FFC's length and bend radius against the 29 mm Pi plane before final assembly. | incl. |
 | 4 | **Waveshare UPS Module 3S** | 1 | **R6 power board.** 3S 18650 (9–12.6 V), 5 V / 5 A out, **12.6 V / 2 A charge input**, INA219 at **0x41** with a **0.1 Ω** shunt. 93 × 60 × 21.1 mm with cells, 86 × 46 mm mounting pattern, Ø3 mm holes; mounts upside down on the deck underside. Cells not included. The supplied cable harness, remote output switch, insulating panels and fixings remove the custom soldered Pi power feed; use the supplied 12.6 V / 2 A adapter or a verified 3S regulator. | € 22 + adapter |
@@ -35,13 +31,9 @@ Design notes: [`R6.md`](R6.md).
 | 23b | **Waveshare XH2.54 self-lock output button**, red/black, 15 cm | 1 | Supplied with the UPS Module 3S (item 4). Plugs directly into the UPS switch port; no PCH connection or LED. Shut the Pi down in software before switching off. | Included |
 | 23c | **XH2.54 → DC5521 female charge lead**, 15 cm | 1 | Supplied with the UPS Module 3S (item 4). The 12.6 V / 2 A source plugs directly into the UPS through this lead. | Included |
 | 24 | Filament, PETG/PLA + TPU | ≈ 500 g | The R6 cassette; the TPU is only for the charge plug. | € 15 + € 20 |
-| 24a | **5 A pack fuse + inline holder** | 1 | 3S pack positive lead, upstream of the UPS Module 3S. 5 A ATO/ATC blade fuse in an insulated inline holder; verify placement with the factory cell holders. See [`WIRING.md`](WIRING.md) §2. | € 3 |
+| 24a | **5 A pack fuse + inline holder** | 1 | 3S pack positive lead, upstream of the UPS Module 3S. 5 A ATO/ATC blade fuse in an insulated inline holder; verify placement with the factory cell holders. See [`WIRING.md`](wiring/WIRING.md). | € 3 |
 | 25 | Peli 1200 hard case (a 1400 is also accepted) | 1 | 236.5 × 181.1 × 30.2 mm base + 74.4 mm lid interior. See [`R6.md`](R6.md). | € 100–145 |
 | 26 | **Prototyping board**, 2.54 mm (breadboard or perfboard) | 1 | R6 system build and test, wired with the Dupont jumpers (20). | € 5 |
-| 27 | **Raspberry Pi Active Cooler** | 1 | CPU cooler, 63.5 × 42.5 × 13.7 mm. Clips to the Pi's component side, which faces down into the cassette; its intake sits **11.2 mm** above the tray floor over the Ø4 grid and 8 mm foam pad. Plugs into the Pi 5 4-pin fan header. | € 6 |
-| 28 | **40 mm 4010 fan for Raspberry Pi 5** (2-pack) | 1 pack | 5 V, 4-pin **JST-SH 1.0** plug, 32 mm hole pattern. One fan is the deck exhaust through the Ø38 opening; the second is a spare. Example: Pi Hut "2x 40mm Cooling Fans for Raspberry Pi 5" (£6.60); includes 8 nuts/screws. Check the screws span the 13.5 mm deck + 10 mm fan; otherwise add 4 × M3 × 30 pan-head + nyloc nuts. | € 8 |
-| 29 | **2-way 4-pin JST-SH 1.0 fan splitter** | 1 | Shares the Pi 5's single fan header between the Active Cooler (27) and the deck fan (28). Pass **one tach** only; never parallel tach wires. If unavailable, make one from a JST-SH 4-pin pigtail. The firmware curve drives both; see [`POST_INSTALL.md`](POST_INSTALL.md). | € 4 |
-| 30 | **DS18B20 case temperature sensor** | 1 | [Kiwi Electronics DS18B20 + resistor](https://www.kiwi-electronics.com/nl/ds18b20-digitale-temperatuur-sensor-plus-weerstand-414), genuine, bare **TO-92**, 3.0–5.5 V, ±0.5 °C. **Not a wired probe.** The supplied pull-up is a spare; the board already fits R1 4.7 kΩ and optional C1. Connect it to J3 with the 3-pin Dupont lead below; TO-92 pin order **1 GND, 2 DQ, 3 VDD** crosses J3's **1 VDD, 2 DQ, 3 GND**. Mount in free air inside the tray, away from the Pi exhaust. | € 2.89 |
 
 Price the R6 total after the parts are selected and bench-verified.
 
@@ -94,19 +86,14 @@ Solar charging parts are itemised in §C; the 5 W case-back panel and the hand c
    inside the 14.42 mm face part; the 155 × 89 × 16.5 figure on Rii's product page is the **i4**, which is why
    the pocket used to be described as crossing the split plane. Its touchpad removes the need for a separate
    trackball.
-4. **Cooling — Active Cooler plus a case fan.** The R6 stack puts the Pi's component side down into the
-   cassette, so the **Raspberry Pi Active Cooler** clips to the SoC with its intake **11.2 mm** above the
-   tray floor; the UPS is on the deck underside, not under the Pi. The deck's Ø38 opening takes a second
-   40 mm fan as the case exhaust. Both fans share the Pi 5's single 4-pin JST-SH header through a
-   splitter, passing one tach; the firmware curve drives both. See [`POST_INSTALL.md`](POST_INSTALL.md).
-5. **Storage and clocks.** The NVMe Base Duo + drives and the ML-2020 are the storage side. One 512 GB
+4. **Storage and clocks.** The NVMe Base Duo + drives and the ML-2020 are the storage side. One 512 GB
    drive holds the OS, Wikipedia, the maps and the small references, **not** the whole 833 GiB library —
-   the second slot is what closes that gap (note 7). 
-6. **The UPS Module 3S is offered with a 12.6 V / 2 A supply.** Use that supply or a verified 3S regulator;
+  the second slot is what closes that gap (note 6).
+5. **The UPS Module 3S is offered with a 12.6 V / 2 A supply.** Use that supply or a verified 3S regulator;
    an 8.4 V adapter is incompatible. The panel-mount charge hardware stays inside the cassette so the
    bought Peli needs no hole. A 5 V USB-C charger cannot charge the 3S pack, and the Pi's bench USB-C supply
    is not an input to the UPS. The UPS-to-Pi manufactured lead is the normal R6 Pi power path.
-7. **The NVMe board.** The NVMe Base Duo has a home in the cassette: it sits on the four Ø8 posts under the
+6. **The NVMe board.** The NVMe Base Duo has a home in the cassette: it sits on the four Ø8 posts under the
    Pi at x 152–208, y 16–101 (the post top is 7.4 mm), with its own 12 mm standoffs carrying the
    Pi above it and both SSDs on its top face inside that gap. The four corner screws clamp the Duo; the Pi is
    fixed to the Duo's standoffs, so nothing passes through to the tray.
@@ -124,8 +111,7 @@ Solar charging parts are itemised in §C; the 5 W case-back panel and the hand c
 ## C. Solar charging (recommended)
 
 The charge path is external: panel → 3S MPPT/CC-CV controller → DC5521 → deck jack → UPS. Full
-rationale, wiring, caveats and alternatives: [`SOLAR.md`](SOLAR.md). J1 in `power.kicad_sch` is a
-`--` source, so these parts carry no schematic `Part` field and `check_bom.py` does not claim them.
+rationale, wiring, caveats and alternatives: [`SOLAR.md`](SOLAR.md).
 
 | # | Part | Qty | Spec / role | ≈ Price |
 |---|---|---|---|---|
@@ -147,38 +133,3 @@ Alternatives, not the default:
 
 The Genasun and CN3722 must not be used with the 100 W SolarSaga: they would deliver up to 5 A and
 3 A into the charge input.
-
-## D. Fan and case-temperature breakout
-
-Schematic and **50 × 35 mm, two-layer PCB** for the Pi 5 fan pair and the DS18B20 case sensor —
-project [`cad/kicad/r6/fan_temp/fan_temp.kicad_pro`](../cad/kicad/r6/fan_temp/fan_temp.kicad_pro).
-Fabrication data is in [`fan_temp/gerbers/`](../cad/kicad/r6/fan_temp/gerbers/); the board is
-50 × 35 mm, 1.6 mm FR4, with four M2.5 mounting holes. Items 27–30 carry the fans, splitter and
-sensor; the board-level parts are:
-
-![Fan and case-temperature breakout PCB](media/fan_temp_pcb.png)
-
-*Top side, annotated for placement. J1 is the Pi FAN input, J2 the splitter output, J4 the Pi
-40-pin branch, J3 the DS18B20 header; R1 and C1 sit between them. The four corner holes are M2.5.*
-
-| Ref | Value | Qty | Part | Placement |
-|---|---|---|---|---|
-| J1, J2 | PI_FAN / SPLITTER | 2 | JST-SH 1.0 4-pin **SMD socket**, SM04B-SRSS-TB | Left and right edges; J1 faces the Pi FAN header, J2 the splitter |
-| — | Pi FAN lead | 1 | JST-SH 1.0 4-pin **male-to-male pigtail**, ~100 mm, from the Pi FAN socket to J1 | J1 to Pi FAN |
-| J3 | DS18B20 | 1 | 3-pin 2.54 mm header: VDD, DQ, GND | Bottom edge, centre |
-| — | DS18B20 lead | 1 | 3-pin 2.54 mm Dupont **female–female** lead, 200 mm; cut one end and solder it to the TO-92 | J3 to the sensor |
-| J4 | PI_40PIN | 1 | 3-pin 2.54 mm header: 3V3, GND, GPIO4 | Top edge, centre |
-| R1 | 4.7k | 1 | 0805 resistor: DQ pull-up | Centre |
-| C1 | 100nF | 1 | 0805, optional decoupling | Upper left |
-| — | **Fan/temp PCB** | 5 | 50 × 35 mm, 2-layer, 1.6 mm; fabricate from `fan_temp/gerbers/` | Inside the cassette, near the Pi fan header |
-
-J1 and J2 are sockets. The Pi FAN header is also a socket, so J1 needs the male-to-male pigtail;
-the 2-way splitter's male plug goes into J2. J3 takes the DS18B20 lead; J4 takes three Dupont
-leads from item 20.
-
-The R6 tray has no dedicated bosses for this board. Mount it on four M2.5 nylon standoffs or a
-small printed bracket, with J1 facing the Pi FAN header; keep the board and its solder side clear
-of the tray's Ø4 vent grid and the Active Cooler intake.
-
-The PCH carrier is documented separately in [`PCH/PCH.csv`](../cad/kicad/r6/PCH/PCH.csv) and
-[`PCH/README.md`](../cad/kicad/r6/PCH/README.md); it is no longer part of this BOM.

@@ -3,7 +3,7 @@
 ## R6
 
 - [ ] Create a proper build guide at https://ktemata.org/build.html.
-- [x] Add a Raspberry Pi Case Fan.
+- [ ] Add a Raspberry Pi Case Fan (deferred to R7; see docs/AIRFLOW.md).
 - [ ] Create a YouTube video.
 - [x] simplify the 'Ask the library' search box in admin.
 - [x] When in Wi-Fi AP mode, open browser port 8080 for every client that connects (Captive Portal)

@@ -36,14 +36,13 @@ PACK_WH_35 = 3 * 3.7 * 3.5  # 3.5 Ah cells = 38.9 Wh
 # Pi 5 4 GB: 3.0 W headless idle, 8.8 W all-core (raspberry.tips measurements, Oct 2026);
 # Waveshare 7inch DSI LCD (C): 5 V / 0.5 A = 2.5 W with backlight; SN740 NVMe: 0.5 W idle /
 # 4.7 W max. The 7-inch panel is ~1.1 W above R5's 5-inch panel.
-# Cooling: Active Cooler + 40 mm 4010 deck fan on the Pi 5's 5 V header. Neither current is
-# published; comparable 4010 fans draw 0.07-0.14 A. Model 0.3 W at low duty, 1.0 W at full.
+# R6 fits no fan; the R7 cooling design is in docs/AIRFLOW.md and is not part of this budget.
 K = {
-    "screen off, Pi up":  (4.0, "Pi 3.0 + NVMe 0.5 + panel logic 0.3 + 0.2 W margin; fans off"),
-    "idle, screen on":    (6.5, "Pi 3.0 + NVMe 0.5 + 2.5 W backlight + 0.3 W fans + 0.2 W margin"),
-    "reading / Kiwix":    (7.9, "idle + touch and page turns"),
-    "browsing + maps":    (10.3, "Chromium, one tab set + 0.5 W fans"),
-    "heavy (video/CPU)":  (14.6, "~8.8 W CPU-bound + 7-inch display + 1.0 W fans; thermally capped"),
+    "screen off, Pi up":  (4.0, "Pi 3.0 + NVMe 0.5 + panel logic 0.3 + 0.2 W margin"),
+    "idle, screen on":    (6.2, "Pi 3.0 + NVMe 0.5 + 2.5 W backlight + 0.2 W margin"),
+    "reading / Kiwix":    (7.6, "idle + touch and page turns"),
+    "browsing + maps":    (9.8, "Chromium, one tab set"),
+    "heavy (video/CPU)":  (13.6, "~8.8 W CPU-bound + 7-inch display; thermally capped"),
 }
 
 # Ktemata's Pi 5 has the same 2.4/5 GHz radio on board. R6 ships with it DISABLED by policy

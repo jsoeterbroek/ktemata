@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128mm" height="72mm" viewBox="0 0 128 72" role="img">
+<title>UPS Module 3S — schematic symbol</title>
+<g transform="translate(6,12)" fill="none" stroke="#000" stroke-linecap="round" stroke-linejoin="round" font-family="Helvetica">
+  <rect x="0" y="0" width="93" height="60" rx="2.6" fill="#dcdcdc" stroke-width="0.55"/>
+  <circle cx="6.0" cy="7.0" r="1.5" stroke-width="0.35"/>
+  <circle cx="87.0" cy="7.0" r="1.5" stroke-width="0.35"/>
+  <circle cx="6.0" cy="53.0" r="1.5" stroke-width="0.35"/>
+  <circle cx="87.0" cy="53.0" r="1.5" stroke-width="0.35"/>
+  <rect x="87.4" y="9.0" width="5.6" height="7.0" rx="0.5" stroke-width="0.45"/>
+  <rect x="91.7" y="10.3" width="1.3" height="1.5" rx="0.2" stroke-width="0.28"/>
+  <rect x="91.7" y="13.200000000000001" width="1.3" height="1.5" rx="0.2" stroke-width="0.28"/>
+  <text x="89.6" y="13.0" font-size="2.0" text-anchor="middle" transform="rotate(-90 89.6 13.0)" fill="#000" stroke="none">5V</text>
+  <rect x="87.4" y="19.0" width="5.6" height="7.0" rx="0.5" stroke-width="0.45"/>
+  <rect x="91.7" y="20.3" width="1.3" height="1.5" rx="0.2" stroke-width="0.28"/>
+  <rect x="91.7" y="23.2" width="1.3" height="1.5" rx="0.2" stroke-width="0.28"/>
+  <text x="89.6" y="23.0" font-size="2.0" text-anchor="middle" transform="rotate(-90 89.6 23.0)" fill="#000" stroke="none">BAT</text>
+  <rect x="87.4" y="29.0" width="5.6" height="7.0" rx="0.5" stroke-width="0.45"/>
+  <rect x="91.7" y="30.3" width="1.3" height="1.5" rx="0.2" stroke-width="0.28"/>
+  <rect x="91.7" y="33.2" width="1.3" height="1.5" rx="0.2" stroke-width="0.28"/>
+  <text x="89.6" y="33.0" font-size="2.0" text-anchor="middle" transform="rotate(-90 89.6 33.0)" fill="#000" stroke="none">SW</text>
+  <rect x="87.4" y="39.0" width="5.6" height="7.0" rx="0.5" stroke-width="0.45"/>
+  <circle cx="90.4" cy="42.5" r="2.2" stroke-width="0.45"/>
+  <circle cx="90.4" cy="42.5" r="0.8" stroke-width="0.45"/>
+  <rect x="1.4" y="22.4" width="5.8" height="11.4" rx="0.5" stroke-width="0.45"/>
+  <rect x="2.3499999999999996" y="23.45" width="1.1" height="1.1" rx="0.12" stroke-width="0.26"/>
+  <rect x="5.15" y="23.45" width="1.1" height="1.1" rx="0.12" stroke-width="0.26"/>
+  <rect x="2.3499999999999996" y="25.99" width="1.1" height="1.1" rx="0.12" stroke-width="0.26"/>
+  <rect x="5.15" y="25.99" width="1.1" height="1.1" rx="0.12" stroke-width="0.26"/>
+  <rect x="2.3499999999999996" y="28.529999999999998" width="1.1" height="1.1" rx="0.12" stroke-width="0.26"/>
+  <rect x="5.15" y="28.529999999999998" width="1.1" height="1.1" rx="0.12" stroke-width="0.26"/>
+  <rect x="2.3499999999999996" y="31.07" width="1.1" height="1.1" rx="0.12" stroke-width="0.26"/>
+  <rect x="5.15" y="31.07" width="1.1" height="1.1" rx="0.12" stroke-width="0.26"/>
+  <rect x="2.3499999999999996" y="23.45" width="1.1" height="1.1" fill="#000" stroke="none"/>
+  <text x="0.9" y="21.6" font-size="2.0" fill="#000" stroke="none">1</text>
+  <rect x="30.0" y="40.0" width="13.0" height="5.0" rx="0.5" stroke-width="0.4"/>
+  <line x1="32.6" y1="42.5" x2="34.2" y2="42.5" stroke-width="0.3"/>
+  <line x1="38.8" y1="42.5" x2="40.4" y2="42.5" stroke-width="0.3"/>
+  <rect x="34.2" y="40.9" width="4.6" height="3.2" rx="0.3" fill="#000" stroke="none"/>
+  <text x="29.0" y="43.2" font-size="2.0" text-anchor="end" fill="#000" stroke="none">3V3</text>
+  <text x="43.8" y="43.2" font-size="2.0" fill="#000" stroke="none">5V</text>
+  <text x="36.5" y="48.6" font-size="2.0" text-anchor="middle" fill="#000" stroke="none">I²C level select</text>
+  <text x="58.0" y="12.0" font-size="2.4" text-anchor="middle" fill="#000" stroke="none">Waveshare · 3S 18650 · 12.6 V</text>
+  <text x="1.0" y="38.0" font-size="2.3" font-weight="bold" fill="#000" stroke="none">I²C 2×4 header</text>
+  <text x="1.0" y="41.0" font-size="2.2" fill="#000" stroke="none">1 SCL · 2 SDA</text>
+  <text x="1.0" y="43.8" font-size="2.2" fill="#000" stroke="none">5/6 GND</text>
+  <text x="1.0" y="46.6" font-size="2.2" fill="#000" stroke="none">3/4 3V3, 7/8 5V — open</text>
+  <text x="46.5" y="-4.0" font-size="5.0" font-weight="bold" text-anchor="middle" fill="#000" stroke="none">UPS Module 3S</text>
+  <text x="46.5" y="-0.8" font-size="2.4" text-anchor="middle" fill="#000" stroke="none">top view · 93 × 60 mm</text>
+  <text x="96.0" y="12.5" font-size="2.4" fill="#000" stroke="none">5 V out</text>
+  <text x="96.0" y="22.5" font-size="2.4" fill="#000" stroke="none">BAT — 3S pack</text>
+  <text x="96.0" y="32.5" font-size="2.4" fill="#000" stroke="none">SWITCH — button</text>
+  <text x="96.0" y="42.5" font-size="2.4" fill="#000" stroke="none">INPUT — 12.6 V charge</text>
+</g>
+</svg>
