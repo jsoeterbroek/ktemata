@@ -32,8 +32,8 @@
 <ul class="kpis">
   <li><b>406</b><span>books on the shelf</span></li>
   <li><b>13,379</b><span>chapters and sections</span></li>
-  <li><b>6</b><span>recorded courses</span></li>
-  <li><b>26 GiB</b><span>of lecture video</span></li>
+  <li><b>9</b><span>courses and course sites</span></li>
+  <li><b>27 GiB</b><span>of lecture video</span></li>
 </ul>
 
 <p>
@@ -172,9 +172,40 @@
 
 <p>
   The subtitles are not decoration. The RAG build reads the <code>.vtt</code> tracks, strips cue
-  timings and the rolling repeats of auto-captions, and embeds the text: 20,936 searchable chunks
-  across the six archives, so a question is answered from what the lecturer actually said rather
+  timings and the rolling repeats of auto-captions, and embeds the text: 47,865 searchable chunks
+  across the nine archives, so a question is answered from what the lecturer actually said rather
   than from the one-paragraph description on the page.
+</p>
+
+<h2>MIT OpenCourseWare sites</h2>
+
+<p>
+  OCW ships a different shape of course: no lectures to stream but a complete static site — syllabus,
+  calendar, readings, assignments and exam papers, 204 PDFs across the three courses, with the
+  lecture videos hosted on YouTube or archive.org. A third script, <code>ocw2zim.py</code>, fetches
+  the course's ZIP from its download page, rewrites the site-absolute links so the calendar and the
+  reading pages resolve inside the archive, and packs the lot. The referenced videos are pulled too
+  and swapped in as local players, so a lecture recorded on archive.org plays without a network.
+</p>
+
+<div class="table-wrap">
+<table>
+  <caption>Three MIT OCW courses: 204 PDFs, 36 videos, 764 MiB</caption>
+  <thead>
+    <tr><th>Course</th><th class="num">PDFs</th><th class="num">Videos</th><th class="num">Size</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>24.01 Classics of Western Philosophy</td><td class="num">21</td><td class="num">3</td><td class="num">57 MiB</td></tr>
+    <tr><td>HST.161 Molecular Biology and Genetics in Modern Medicine</td><td class="num">45</td><td class="num">0</td><td class="num">11 MiB</td></tr>
+    <tr><td>7.01SC Fundamentals of Biology</td><td class="num">138</td><td class="num">33</td><td class="num">696 MiB</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  PDFs are indexed in place: the biology course alone yields 22,697 searchable chunks from its
+  lecture notes and exam papers. Two of the 7.01SC video ids are private on YouTube and keep their
+  original embed; everything else resolves locally.
 </p>
 
 <h2>What the tool adds over a plain ebook</h2>
@@ -226,6 +257,8 @@ make library       # refresh the genre library files
 make verify        # integrity-check output/*.zim
 make youtube       # convert missing YouTube playlists
 make youtube_list  # lectures in the playlist descriptor
+make ocw           # convert missing MIT OCW courses
+make ocw_list      # courses in the OCW descriptor
 make test          # offline test suite
 make check         # lint + format check + tests</code></pre>
 
@@ -274,9 +307,9 @@ make serve LIBRARY=literature</code></pre>
 <div class="win">
   <p><strong>A curated shelf is the difference between a library and a warehouse.</strong> The
   device has a 512 GB drive and room for roughly 477 GiB of content. Filling it with everything
-  downloadable would spend that budget on books nobody opens; 406 books spend 593 MiB, six
-  recorded courses spend 26 GiB, and Wikipedia, the maps and the reference works still get the
-  space they need.</p>
+  downloadable would spend that budget on books nobody opens; 406 books spend 593 MiB, nine
+  courses spend 27 GiB, and Wikipedia, the maps and the reference works still get the space they
+  need.</p>
 </div>
 
 <h2>The code</h2>
@@ -295,7 +328,8 @@ make serve LIBRARY=literature</code></pre>
   <code>formats</code> for PDF and TeX editions, <code>zim</code> and <code>library</code> for the
   output, and <code>workflow</code> and <code>cli</code> over all of it. The lecture archives come
   from <code>yt2zim.py</code>, a standalone script over the same <code>libzim</code> writer, so the
-  two pipelines share the container but not the code path.
+  two pipelines share the container but not the code path. <code>ocw2zim.py</code> is the third:
+  it rewrites and packs a downloaded course site, reusing the YouTube downloader for the videos.
 </p>
 
 <p>
