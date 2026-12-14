@@ -30,8 +30,8 @@
 </p>
 
 <ul class="kpis">
-  <li><b>406</b><span>books on the shelf</span></li>
-  <li><b>13,379</b><span>chapters and sections</span></li>
+  <li><b>410</b><span>books on the shelf</span></li>
+  <li><b>14,023</b><span>chapters and sections</span></li>
   <li><b>9</b><span>courses and course sites</span></li>
   <li><b>27 GiB</b><span>of lecture video</span></li>
 </ul>
@@ -87,7 +87,7 @@
 
 <div class="table-wrap">
 <table>
-  <caption>My collection as built: 406 archives, 13,379 articles in total</caption>
+  <caption>My collection as built: 410 archives, 14,023 articles in total</caption>
   <thead>
     <tr><th>Category</th><th class="num">Books</th><th>Examples from my shelf</th></tr>
   </thead>
@@ -95,12 +95,12 @@
     <tr><td><code>philosophy</code></td><td class="num">111</td><td>Epictetus, Marcus Aurelius, Aristotle, Nietzsche, Wittgenstein</td></tr>
     <tr><td><code>classical_literature</code></td><td class="num">61</td><td>Homer, Virgil, Caesar, Plato, Plutarch, Procopius</td></tr>
     <tr class="hl"><td><code>english_literature</code></td><td class="num">49</td><td>Dickens, Austen, the Brontës, Conrad, Joyce, Shakespeare, Conan Doyle</td></tr>
-    <tr><td><code>history</code></td><td class="num">40</td><td>Gibbon, Herodotus, Thucydides, Tacitus, Pepys, Procopius</td></tr>
+    <tr><td><code>history</code></td><td class="num">37</td><td>Gibbon, Herodotus, Thucydides, Tacitus, Pepys, Procopius</td></tr>
     <tr><td><code>american_literature</code></td><td class="num">23</td><td>Melville, Poe, London, Hemingway, Lovecraft, Thoreau</td></tr>
-    <tr><td><code>science</code></td><td class="num">23</td><td>Newton's <em>Principia</em>, Darwin, Faraday, Lavoisier, Einstein, Euclid, <em>Calculus Made Easy</em></td></tr>
+    <tr><td><code>science</code></td><td class="num">21</td><td>Newton's <em>Principia</em>, Darwin, Faraday, Lavoisier, Einstein, Euclid, <em>Calculus Made Easy</em></td></tr>
     <tr><td><code>romance_literature</code></td><td class="num">17</td><td>Cervantes, Dumas, Hugo, Dante, Boccaccio, Voltaire</td></tr>
     <tr><td><code>religion</code></td><td class="num">12</td><td>Aquinas, Augustine, the <em>Imitation of Christ</em></td></tr>
-    <tr><td><code>political_science</code></td><td class="num">11</td><td><em>The Prince</em>, <em>On Liberty</em>, <em>The Republic</em>, Rousseau</td></tr>
+    <tr><td><code>political_science</code></td><td class="num">12</td><td>Hobbes's <em>Leviathan</em>, <em>The Prince</em>, <em>On Liberty</em>, <em>The Republic</em></td></tr>
     <tr><td><code>middle_eastern_literature</code></td><td class="num">10</td><td>Burton's <em>Thousand Nights and a Night</em>, all ten volumes</td></tr>
     <tr><td><code>germanic_literature</code></td><td class="num">9</td><td>Goethe's <em>Faust</em>, Kafka, the Grimm tales, both Eddas</td></tr>
     <tr><td><code>slavic_literature</code></td><td class="num">9</td><td>Tolstoy, Dostoevsky</td></tr>
@@ -119,6 +119,7 @@
     <tr><td><code>law</code></td><td class="num">1</td><td><em>Of the Injustice of Counterfeiting Books</em></td></tr>
     <tr><td><code>literary_criticism</code></td><td class="num">1</td><td>Aristotle, <em>On the Art of Poetry</em></td></tr>
     <tr><td><code>military</code></td><td class="num">1</td><td><em>The Art of War</em></td></tr>
+    <tr><td><code>uncategorized</code></td><td class="num">10</td><td>older builds whose RDF record carries no subject; tagged by genre only</td></tr>
   </tbody>
 </table>
 </div>
@@ -208,6 +209,17 @@
   original embed; everything else resolves locally.
 </p>
 
+<h2>Sacred texts</h2>
+
+<p>
+  Sacred-texts.com is the other library worth carrying offline, and the hardest to fetch: every
+  request is behind Cloudflare. <code>sacred2zim.py</code> goes through curl-cffi's Chrome
+  impersonation, crawls a book from its landing page across same-book links, lifts the text article
+  out of each page, rewrites the chapter links to local names and packs the result. Kepler's
+  <em>Harmonies of the World</em> — proem, the translator's note and the ten books, 13 pages — is the
+  first title; its 694 chunks sit in the same index as everything else.
+</p>
+
 <h2>What the tool adds over a plain ebook</h2>
 
 <h3>Modern English, on request</h3>
@@ -259,6 +271,8 @@ make youtube       # convert missing YouTube playlists
 make youtube_list  # lectures in the playlist descriptor
 make ocw           # convert missing MIT OCW courses
 make ocw_list      # courses in the OCW descriptor
+make sacred        # convert missing sacred-texts.com books
+make sacred_list   # books in the sacred-texts descriptor
 make test          # offline test suite
 make check         # lint + format check + tests</code></pre>
 
@@ -307,7 +321,7 @@ make serve LIBRARY=literature</code></pre>
 <div class="win">
   <p><strong>A curated shelf is the difference between a library and a warehouse.</strong> The
   device has a 512 GB drive and room for roughly 477 GiB of content. Filling it with everything
-  downloadable would spend that budget on books nobody opens; 406 books spend 593 MiB, nine
+  downloadable would spend that budget on books nobody opens; 410 books spend 597 MiB, nine
   courses spend 27 GiB, and Wikipedia, the maps and the reference works still get the space they
   need.</p>
 </div>
