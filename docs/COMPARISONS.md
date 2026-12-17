@@ -157,11 +157,11 @@ publishes hours, not watt-hours.
 | | Ktemata R7 | ACID Laptop V2 | NOMAD server | NOMAD Deck |
 |---|---:|---:|---:|---:|
 | Idle, screen off | 4.0 W | — | 7–9 W | 21 W |
-| Idle, screen on | 6.2 W | — | — | 28 W (normal use) |
-| Reading / browsing | 7.6–9.8 W | — | — | 28 W |
-| Heavy / AI | 13.6 W | — | 80–90 W | 91 W |
+| Idle, screen on | 6.2–6.5 W | — | — | 28 W (normal use) |
+| Reading / browsing | 7.6–10.3 W | — | — | 28 W |
+| Heavy / AI | 13.6–14.6 W | — | 80–90 W | 91 W |
 | Battery | 33–39 Wh | **not published** | none | 240 Wh |
-| Runtime, reading | 3.3–3.8 h at 7.6 W; 4.0–4.7 h idle screen on | **16+ h** (claim) | — | ≈ 7 h (normal) |
+| Runtime, screen on | 3.2–3.8 h reading; 3.8–4.7 h idle | **16+ h** (claim) | — | ≈ 7 h (normal) |
 | Runtime, screen off | 6.2–7.3 h | **24+ h** (claim) | — | 9 h 50 m |
 | Runtime, AI | n/a (too slow to matter) | n/a | — | 2 h 15 m |
 | Charge input | 12.6 V / 2 A | USB-C | mains | Mains/solar/car |
@@ -169,8 +169,8 @@ publishes hours, not watt-hours.
 Two honest notes:
 
 - **Ktemata's runtime is a session buffer, not a day.** Three 18650 cells are the floor of the
-  case; a six-cell pack does not fit. Reading is 3–4 hours (3.3–3.8 h on the model), not 16.
-- **NOMAD's server idles at 7–9 W — a little above Ktemata's 6.2 W screen-on draw — but loads 10×
+  case; a six-cell pack does not fit. Reading is 3–4 hours (3.2–3.8 h on the model), not 16.
+- **NOMAD's server idles at 7–9 W — a little above Ktemata's 6.2–6.5 W screen-on draw — but loads 10×
   higher.** For a 24/7 headless library that is efficient; for a laptop, you must add a screen,
   keyboard, router and battery, and the power budget grows accordingly.
 
@@ -269,8 +269,8 @@ NOMAD is the right shape.
   No vendor, no lock-in, component-level repair, and a case you can reprint.
 - **Someone who needs 16+ hours away from power** → **ACID.** Ktemata's three cells are a 3–4 hour
   reading buffer; NOMAD's server has no battery at all.
-- **Someone who needs the lowest average power and a solar-friendly laptop** → **Ktemata.** 4–6 W
-  idle against 8 W headless NOMAD and 21 W for the Deck; a 48–74 W panel plus a 130–200 Wh day
+- **Someone who needs the lowest average power and a solar-friendly laptop** → **Ktemata.** 4–6.5 W
+  idle against 8 W headless NOMAD and 21 W for the Deck; a 48–78 W panel plus a 128–209 Wh day
   battery sustains it 24/7.
 - **A classroom, community centre or family that wants one library for many phones and laptops** →
   **NOMAD.** It is a server first; every device gets a browser. Ktemata can do this on a budget, but
@@ -306,7 +306,7 @@ Winners only; no invented scores.
 | Least setup effort | **ACID** | Unbox and use |
 | Content breadth | **NOMAD** | Wikipedia, maps, courses, media, services, AI |
 | Content freshness | **NOMAD** | Online updates vs manual ZIM uploads vs none |
-| Power efficiency | **Ktemata** | 4–6 W idle |
+| Power efficiency | **Ktemata** | 4–6.5 W idle |
 | Multi-device serving | **NOMAD** | Server-first, any browser |
 | Portability | **Ktemata** / **ACID** | Both are laptops; the Deck is a case you carry |
 

@@ -50,6 +50,15 @@ h1 {
   margin: 0 0 2rem;
 }
 
+blockquote {
+  margin: 1.4rem 0 2rem;
+  padding: 0.9rem 1.1rem;
+  border-left: 3px solid var(--accent);
+  background: var(--panel);
+  color: var(--fg);
+}
+blockquote b { font-weight: 600; }
+
 h2, h3 {
   font-weight: 700;
   letter-spacing: 0.01em;

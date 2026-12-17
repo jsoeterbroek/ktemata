@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Compare — Ktemata R7, ACID Laptop V2, Project NOMAD</title>
+<meta name="description" content="Ktemata R7 vs ACID Laptop V2 vs Project NOMAD: price, compute, battery, local AI, openness and who each one is for.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+
+<nav class="pages">
+  <a href="index.html">Ktemata</a>
+  <a href="build.html">Build</a>
+  <a href="power.html">Power</a>
+  <a href="compare.html" aria-current="page">Compare</a>
+  <a href="admin.html">Admin</a>
+  <a href="alexandria.html">Alexandria</a>
+  <a href="conservation.html">Conservation</a>
+  <a href="license.html">Licence</a>
+  <a href="https://github.com/jsoeterbroek/ktemata">Source</a>
+</nav>
+
+<h1>Compare</h1>
+<p class="deck">
+  Three offline libraries, three different answers: a DIY printed laptop, a sealed appliance, and
+  open software for an x86 box.
+</p>
+
+<blockquote>
+  <b>ACID for a turnkey rugged appliance; NOMAD for AI/multi-user/server duty; Ktemata for an open,
+  low-power, repairable build you own.</b>
+</blockquote>
+
+<h2>At a glance</h2>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th></th><th>Ktemata R7</th><th>ACID Laptop V2</th><th>Project NOMAD</th></tr>
+  </thead>
+  <tbody>
+    <tr><th>Price</th><td>€550–660 (≈ $600–720)</td><td>$690–700</td><td>$850–1,150 cyberdeck; $500–800 server; ≈ $2,400 Deck</td></tr>
+    <tr><th>Compute</th><td>Raspberry Pi 5, 4 GB</td><td>Not published</td><td>Ryzen 7/9, 32 GB</td></tr>
+    <tr><th>Storage</th><td>2 × 512 GB NVMe</td><td>Fixed, full</td><td>1 TB, upgradeable</td></tr>
+    <tr><th>Screen</th><td>7&Prime; touch</td><td>10.1&Prime; touch</td><td>None; 15.6–16.1&Prime; on a build</td></tr>
+    <tr><th>Keyboard</th><td>Compact, with touchpad</td><td>Full-size</td><td>None; folding keyboard on a build</td></tr>
+    <tr><th>Battery</th><td>33–39 Wh, 3.2–4.7 h screen on</td><td>Built in, 16+ h (claim)</td><td>None in the server; 240 Wh on the Deck</td></tr>
+    <tr><th>Local AI</th><td>Optional 3B, a few tok/s</td><td>None documented</td><td>8B at 12–17 tok/s; much faster with a GPU</td></tr>
+    <tr><th>Openness</th><td>MIT software, CC BY-SA CAD</td><td>Closed</td><td>Apache 2.0 software</td></tr>
+    <tr><th>DIY</th><td>High: print, assemble, flash</td><td>None: unbox and use</td><td>Low for software; medium for a build</td></tr>
+    <tr><th>Best for</th><td>Owners who want open, low power, repair</td><td>Turnkey, rugged, long battery</td><td>AI, homelab, classrooms, many devices</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>Power and runtime</h2>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th></th><th>Ktemata R7</th><th>ACID V2</th><th>NOMAD server</th><th>NOMAD Deck</th></tr>
+  </thead>
+  <tbody>
+    <tr><th>Idle</th><td>4.0 W screen off; 6.5 W screen on</td><td>Not published</td><td>7–9 W</td><td>21 W screen off; 28 W normal</td></tr>
+    <tr><th>Load</th><td>14.6 W heavy</td><td>Not published</td><td>80–90 W</td><td>91 W AI</td></tr>
+    <tr><th>Battery</th><td>33–39 Wh</td><td>Built in; Wh not published</td><td>None</td><td>240 Wh station</td></tr>
+    <tr><th>Runtime</th><td>3.2–4.7 h screen on; 6.2–7.3 h off</td><td>16+ h; 24+ h off (claim)</td><td>Mains</td><td>9 h 50 idle; 7 h normal; 2 h 15 AI</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  Ktemata's runtime is modelled from component draws, not a discharge run. The 3S pack is a session
+  buffer; a day without sun needs 128–209&nbsp;Wh, which is why it is carried and recharged. NOMAD's
+  server idles at 7–9&nbsp;W but loads ten times higher; the Deck's power station is what makes it
+  portable.
+</p>
+
+<h2>Cost</h2>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Build</th><th class="num">Price</th><th>What that includes</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Ktemata R7</td><td class="num">€550–660</td><td>Parts and Peli case; excludes printer, tools and filament</td></tr>
+    <tr><td>ACID Laptop V2</td><td class="num">$690–700</td><td>Assembled, rated, fixed library</td></tr>
+    <tr><td>NOMAD cyberdeck</td><td class="num">$850–1,150</td><td>Mini PC, screen, keyboard, Wi-Fi 6, carry-on packs</td></tr>
+    <tr><td>NOMAD server</td><td class="num">$500–800</td><td>Headless mini PC; add peripherals and power</td></tr>
+    <tr><td>NOMAD Deck</td><td class="num">≈ $2,400</td><td>Pelican 1510, 240 Wh station, 16.1&Prime; screen</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h2>If you are…</h2>
+
+<ul>
+  <li><b>…a non-technical buyer who wants it working today, with 16+ hours and water resistance</b> — <b>ACID.</b> Accept the fixed content and closed design.</li>
+  <li><b>…a developer or AI tinkerer who wants local models</b> — <b>NOMAD.</b> Don't buy Ktemata for AI; the Pi is for retrieval, not inference.</li>
+  <li><b>…a maker who wants to print, repair and own the whole stack</b> — <b>Ktemata.</b> No vendor, component-level repair, reprintable case.</li>
+  <li><b>…someone who needs the lowest average power and solar charging</b> — <b>Ktemata.</b> 4–6.5 W idle; 48–78 W of panel plus a day battery for 24/7.</li>
+  <li><b>…a classroom, community centre or family serving many phones</b> — <b>NOMAD.</b> It is a server first; every device gets a browser.</li>
+  <li><b>…buying a fixed, tamper-resistant library for someone else</b> — <b>ACID.</b> No admin to break, and no way to add content.</li>
+  <li><b>…someone who needs to add ZIMs and update the library</b> — <b>Ktemata</b> (upload) or <b>NOMAD</b> (online updates). Not ACID.</li>
+  <li><b>…flying with it</b> — <b>Ktemata</b> (~35 Wh), <b>ACID</b> (check its Wh), or a <b>NOMAD cyberdeck</b> with sub-100 Wh packs. Not the Deck's 240 Wh station.</li>
+  <li><b>…on a $300 budget with a spare monitor</b> — <b>NOMAD budget tier</b> on a used mini PC.</li>
+  <li><b>…after a media server, Jellyfin and a dashboard</b> — <b>NOMAD.</b></li>
+</ul>
+
+<h2>The honest caveats</h2>
+
+<div class="note">
+  <ul>
+    <li><strong>Ktemata R7 is a project, not a finished product.</strong> The runtime is modelled, the build is not yet bench-verified as an assembly, and you are the support.</li>
+    <li><strong>ACID publishes no compute or battery Wh</strong>, the library is fixed, and there is no documented update path. It is the only finished, IP67-rated device here.</li>
+    <li><strong>NOMAD is software first.</strong> It needs an x86 box and an internet connection to install; the Deck is heavy and its 240 Wh station cannot fly. A cyberdeck with two 99.6 Wh packs can.</li>
+    <li><strong>Prices are December 2026</strong>, before tax and shipping. The full comparison, sources and method are in <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/COMPARISONS.md">docs/COMPARISONS.md</a>.</li>
+  </ul>
+</div>
+
+<p>
+  Sources: <a href="https://avantgardelabs.co/products/acidlaptopv2">ACID Laptop V2</a> ·
+  <a href="https://www.projectnomad.us/hardware">Project NOMAD hardware</a> ·
+  <a href="https://www.projectnomad.us/deck">NOMAD Deck</a> ·
+  <a href="https://www.youtube.com/watch?v=YNRyJNcomLs">Gridless Geek's ACID vs NOMAD comparison</a>.
+</p>
+
+<footer>
+  <p>Ktemata · <a href="https://github.com/jsoeterbroek/ktemata">source</a> · text is CC BY-SA 4.0, see <a href="license.html">licence</a></p>
+  <p>Design figures, not a certified product. Build and power your own hardware at your own risk.</p>
+</footer>
+
+</main>
+</body>
+</html>
