@@ -71,7 +71,7 @@ charge % = clamp((pack voltage - 9.0) / (12.6 - 9.0) × 100, 0, 100)
 ```
 
 The default pack is three 3.0 Ah 18650 cells: `3 × 3.7 V × 3.0 Ah = 33.3 Wh`. Only 85% is
-counted as usable, matching the conservative R6 runtime model:
+counted as usable, matching the conservative R7 runtime model:
 
 ```text
 usable Wh remaining = 33.3 Wh × 0.85 × charge %

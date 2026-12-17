@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
-"""Ktemata R5 and R6-prototype airbrush schemes, masks and lettering.
+"""Ktemata R5 and R7-prototype airbrush schemes, masks and lettering.
 
-R5 writes the established docs/paint/ files. `--rev r6` writes docs/paint/r6/ and swaps the visible
+R5 writes the established docs/paint/ files. `--rev r7` writes docs/paint/r7/ and swaps the visible
 hardware: keyboard on the lid, Touch Display 2, 7-inch deck and its controls on the cassette frame.
-R6 output is explicitly a fit/layout prototype, not paint-ready production tooling. Every dimension
+R7 output is explicitly a fit/layout prototype, not paint-ready production tooling. Every dimension
 comes from the selected OpenSCAD probe; SVG, printable STL and sticker geometry share the same model.
 
     python3 cad/tools/paint.py                         # R5: three schemes + contact sheet
     python3 cad/tools/paint.py --scheme 2 --stencils   # R5 Strata + cut files
-    python3 cad/tools/paint.py --rev r6 --stencils --stickers
+    python3 cad/tools/paint.py --rev r7 --stencils --stickers
     python3 cad/tools/paint.py --no-png                # SVGs only
 
 Both revisions are drawn OPEN FLAT with a shared x axis and y = 0 at the hinge. R5 places the display
-cover above the deck; R6 places the keyboard lid above the full-face deck. Apertures, reserved lettering
+cover above the deck; R7 places the keyboard lid above the full-face deck. Apertures, reserved lettering
 and scheme marks are generated from the same data, so no painted line is allowed to cross an opening.
 """
 from __future__ import annotations
@@ -62,11 +62,11 @@ LABEL = "#8fa0ad"     # the grey that names printed features
 # ---------------------------------------------------------------- model probe
 def probe(rev: str = "r5") -> dict:
     """Geometry from the selected OpenSCAD probe; no dimension is duplicated in Python."""
-    if rev not in ("r5", "r6"):
+    if rev not in ("r5", "r7"):
         raise ValueError(f"unknown paint revision {rev}")
     if not shutil.which("openscad"):
         sys.exit("openscad not found: the sheets are generated from the model")
-    source = HERE / ("paint_probe.scad" if rev == "r5" else "paint_probe_r6.scad")
+    source = HERE / ("paint_probe.scad" if rev == "r5" else "paint_probe_r7.scad")
     res = subprocess.run(
         ["openscad", "-o", f"/tmp/ktemata_paint_probe_{rev}.csg", str(source)],
         capture_output=True, text=True,
@@ -91,7 +91,7 @@ def probe(rev: str = "r5") -> dict:
 
 class Model:
     def __init__(self, v: dict[str, object], rev: str = "r5") -> None:
-        if rev not in ("r5", "r6"):
+        if rev not in ("r5", "r7"):
             raise ValueError(f"unknown paint revision {rev}")
         self.rev = rev
         g = lambda k: float(v[k])  # noqa: E731
@@ -133,7 +133,7 @@ class Model:
             self.oled = (g("P_OLED_X0"), g("P_OLED_Y0"), g("P_OLED_W"), g("P_OLED_H"))
             self.obtn = (g("P_OBTN_X"), g("P_OBTN_Y"), g("P_OBTN_D"))
         else:
-            # R6 has no display hinge notch, R5 deck port or status side; it does have the
+            # R7 has no display hinge notch, R5 deck port or status side; it does have the
             # guarded 40 mm deck fan beside the charge jack and switch.
             self.port = self.cable = None
             self.fan = (g("P_FAN_X"), g("P_FAN_Y"), g("P_FAN_D"))
@@ -149,21 +149,21 @@ class Model:
         # sticker means a line can never end under the vinyl's edge, and resizing the artwork
         # moves the keep-out with it.  One part can carry more than one block.
         boxes: dict[str, list[tuple[float, float, float, float]]] = {"deck": [], "cover": []}
-        if rev == "r6":
+        if rev == "r7":
             # Both blocks live on the keyboard lid.  The Touch Display 2 deck is the display plus
             # one control row: its widest free field, right of the switch, is 85 mm, and it fits
             # neither block (wordmark 91.0, motto 113.6 mm); the strip at the hinge edge is 6 mm.
             self.cover_cap = STICKER_CAP
             stack = list(sticker_specs(self.cover_cap))
             trims = [sticker_trim_spec(s) for s in stack]
-            top = (y - (sum(t[1] for t in trims) + R6_BLOCK_GAP)) / 2
+            top = (y - (sum(t[1] for t in trims) + R7_BLOCK_GAP)) / 2
             bases = []
             for spec, (tw, th) in zip(stack, trims):
                 _bx0, by0, _bx1, by1 = _sticker_box(spec)
                 # the lid is drawn mirrored, so the trim's top edge is `top` at base + by1 + margin
                 bases.append(top + by1 + STICKER_MARGIN)
                 boxes["cover"].append((self.w / 2 - tw / 2, top, tw, th))
-                top += th + R6_BLOCK_GAP
+                top += th + R7_BLOCK_GAP
             self.deck_text_y, self.cover_text_y = bases      # wordmark, motto
             assert 2.0 < boxes["cover"][0][1] and boxes["cover"][-1][1] + boxes["cover"][-1][3] < y - 2.0, \
                 "the lid's sticker stack runs into the hinge edge or the keyboard opening"
@@ -217,7 +217,7 @@ class Model:
         # The lettering must sit on clean plate, and its block must not swallow a feature - a
         # wordmark that has to dodge a fan is a wordmark in the wrong place.  Only the features
         # of its OWN part matter: the two parts are judged separately.
-        if rev == "r6":
+        if rev == "r7":
             for box in self.type_boxes["cover"]:
                 for aperture in apertures(self, True):
                     assert not _overlaps(box, aperture.rect()), \
@@ -246,22 +246,22 @@ class Model:
     def sticker_blocks(self) -> list[tuple[str, dict]]:
         """(part side, spec) for every printed block on its real part.
 
-        R6 puts both on the keyboard lid: the Touch Display 2 deck's free fields are too small
+        R7 puts both on the keyboard lid: the Touch Display 2 deck's free fields are too small
         for either block.
         """
-        if self.rev == "r6":
+        if self.rev == "r7":
             return [("cover", spec) for spec in sticker_specs(self.cover_cap)]
         return [("deck", sticker_specs()[0]), ("cover", self.cover_spec())]
 
 
 def display_on_part(m: Model, cover: bool) -> bool:
-    """Which physical surface carries the main LCD: R5 cover, R6 deck."""
-    return not cover if m.rev == "r6" else cover
+    """Which physical surface carries the main LCD: R5 cover, R7 deck."""
+    return not cover if m.rev == "r7" else cover
 
 
 def part_name(m: Model, cover: bool, *, short: bool = False) -> str:
     """Human-readable part name for sheets and masks; R5 names remain unchanged."""
-    if m.rev == "r6":
+    if m.rev == "r7":
         name = "KEYBOARD LID" if cover else "CASSETTE DECK"
     else:
         name = "LID COVER" if cover else "DECK"
@@ -363,9 +363,9 @@ STICKER_CAP = 10.5       # matches brand_deck's cap
 # fits; sticker_specs() takes it.
 COVER_CAPS = [10.5, 10.0, 9.5, 9.0, 8.5, 8.0, 7.5, 7.0, 6.5, 6.0, 5.5, 5.0, 4.5]
 
-# R6's keyboard lid carries both blocks, stacked in the strip between its hinge edge and the K06
+# R7's keyboard lid carries both blocks, stacked in the strip between its hinge edge and the K06
 # opening: wordmark first (hinge side), motto below it. The deck has no lettering field.
-R6_BLOCK_GAP = 12.0
+R7_BLOCK_GAP = 12.0
 
 
 def sticker_specs(cover_cap: float = STICKER_CAP) -> list[dict]:
@@ -411,7 +411,7 @@ def sticker_trim_spec(spec: dict) -> tuple[float, float]:
 
     The order form wants whole numbers and the die is placed by eye against a ruler, so a
     sub-0.1 mm trim is false precision. Rounding UP keeps the declared margin instead of eating
-    into it. Taking the spec directly also lets R6 swap which physical part carries each block.
+    into it. Taking the spec directly also lets R7 swap which physical part carries each block.
     """
     bx0, by0, bx1, by1 = _sticker_box(spec)
     up = lambda v: math.ceil(v * 10.0 - 1e-9) / 10.0  # noqa: E731
@@ -640,8 +640,8 @@ def part_box(m: Model, cover: bool) -> tuple[float, float, float, float, float]:
 
 
 def deck_apertures(m: Model) -> list[Aperture]:
-    """Openings in the lower painted part: R5 deck or R6 display-frame prototype."""
-    if m.rev == "r6":
+    """Openings in the lower painted part: R5 deck or R7 display-frame prototype."""
+    if m.rev == "r7":
         wx, wy, ww, wh, wr = m.well
         out = [Aperture.rrect(wx, wy, ww, wh, wr)]
         out += [Aperture.circle(sx, sy, 2 * 3.1) for sx, sy in m.screws]
@@ -665,8 +665,8 @@ def deck_apertures(m: Model) -> list[Aperture]:
 
 
 def cover_apertures(m: Model) -> list[Aperture]:
-    """Openings in the upper part: R5 display cover or R6 keyboard-lid prototype."""
-    if m.rev == "r6":
+    """Openings in the upper part: R5 display cover or R7 keyboard-lid prototype."""
+    if m.rev == "r7":
         kx, ky, kw, kh, kr = m.kb
         return [Aperture.rrect(kx, ky, kw, kh, kr)]
     wx, wy, ww, wh, wr = m.well
@@ -697,7 +697,7 @@ def cover_holes_d(m: Model) -> list[str]:
 def deck_hit(m: Model, px, py, pad=0.0) -> bool:
     """True where the deck's top face is interrupted, or is reserved for the lettering."""
     dx0, dy0, dw, dl, dr = m.deck
-    if m.rev == "r6":
+    if m.rev == "r7":
         bx, by, bd = m.btn
         cx, cy, cd, cnut = m.chg
         return (_off_plate(px - dx0, py - dy0, dw, dl, dr)
@@ -729,7 +729,7 @@ def cover_hit(m: Model, px, py, pad=0.0) -> bool:
     may cross it. Only real apertures (the display opening and cable notch), the part outline and
     the reserved type block interrupt the non-border passes.
     """
-    if m.rev == "r6":
+    if m.rev == "r7":
         return (_off_plate(px, py, m.w, m.l, m.cover_r)
                 or any(_in_rect(px, py, box, pad) for box in m.type_boxes["cover"])
                 or _in_rect(px, py, m.kb, pad))
@@ -767,7 +767,7 @@ def runs_clear(test, a: float, b: float, step: float = 1.0) -> list[tuple[float,
 # Both brand blocks are positioned in drawing coordinates (y from the hinge), so they land in
 # the same place whether the part is drawn as modelled or hinged above the deck.
 def brand_deck(p: Surface, tagline: str, cap: float = 10.5) -> None:
-    """Wordmark in the free strip above the keyboard (R5 deck, R6 keyboard lid)."""
+    """Wordmark in the free strip above the keyboard (R5 deck, R7 keyboard lid)."""
     m = p.m
     x, y = m.w / 2, m.deck_text_y
     p.text("KTEMATA", cap, x, y, AMBER_L, track=cap * 0.28, anchor="middle", group="word")
@@ -790,9 +790,9 @@ def brand_cover(p: Surface, cap: float = 10.0) -> None:
 
 
 def part_brand(p: Surface, cover: bool, deck_tagline: str) -> None:
-    """Put each type block on its actual component, including R6's swapped surfaces."""
+    """Put each type block on its actual component, including R7's swapped surfaces."""
     m = p.m
-    if m.rev == "r6":
+    if m.rev == "r7":
         # Both blocks are on the keyboard lid; the deck carries no lettering. The wordmark keeps
         # the tagline its sticker carries, not the scheme's deck tagline, or scheme 2 prints the
         # motto's line twice on one plate.
@@ -946,7 +946,7 @@ def scheme_strata(p: Surface, cover: bool) -> None:
     for mk in strata_marks(m, cover):
         p.path(mk.d(p.y), mk.fill, rule=mk.rule, opacity=mk.opacity, group=mk.group)
     part_brand(p, cover, "A  POSSESSION  FOR  ALL  TIME")
-    if (m.rev == "r6" and cover) or (m.rev == "r5" and not cover):
+    if (m.rev == "r7" and cover) or (m.rev == "r5" and not cover):
         p.text(m.rev, 2.8, w / 2, l - 6.5, GREY, track=1.4, anchor="middle")
 
 
@@ -1070,35 +1070,35 @@ SCHEMES = [
 ]
 
 
-R6_NOTES = {
-    "MERIDIAN": "R6 PROTOTYPE, not paint-ready: the hinge-ruled chart now crosses from the "
+R7_NOTES = {
+    "MERIDIAN": "R7 PROTOTYPE, not paint-ready: the hinge-ruled chart now crosses from the "
                 "keyboard lid to the cassette deck. Real component outlines and the "
                 "apertures stop every rule. The flat display border moves with the "
                 "Touch Display 2, 7\" panel to the deck; both type blocks are on the lid. "
-                "Close the R6 fit gates before cutting.",
-    "STRATA": "R6 PROTOTYPE, not paint-ready: the selected x-keyed rails run straight from the "
+                "Close the R7 fit gates before cutting.",
+    "STRATA": "R7 PROTOTYPE, not paint-ready: the selected x-keyed rails run straight from the "
               "keyboard lid into the cassette deck. The display, controls, fan, keyboard and "
               "fasteners clip the marks; the deck's 19 mm side rail takes the outer 19 mm of "
               "the 32 mm band stack. Both type blocks are on the lid.",
-    "BEARING": "R6 PROTOTYPE, not paint-ready: the proposed 3 mm trace at x = 215.5 crosses "
+    "BEARING": "R7 PROTOTYPE, not paint-ready: the proposed 3 mm trace at x = 215.5 crosses "
                "from the keyboard lid to the deck. It is clipped by the current "
                "component envelopes, but this is not a final clearance proof. Verify the lane, "
-               "gateway and port rings against measured R6 geometry before cutting.",
+               "gateway and port rings against measured R7 geometry before cutting.",
 }
 
 
 def revision_scheme(model: Model, sc: dict) -> dict:
-    """Replace R5-specific sheet prose when drawing the R6 prototype."""
+    """Replace R5-specific sheet prose when drawing the R7 prototype."""
     if model.rev == "r5":
         return sc
     out = dict(sc)
-    out["note"] = R6_NOTES[sc["name"]]
+    out["note"] = R7_NOTES[sc["name"]]
     out["steps"] = [s.replace("cover border", "display-frame border") for s in sc["steps"]]
     return out
 
 
 # ---------------------------------------------------------------- printed features (overlay)
-def r6_lid_features(p: Surface) -> None:
+def r7_lid_features(p: Surface) -> None:
     """Keyboard-lid prototype: measured component outlines in their proposed positions."""
     m = p.m
     kx, ky, kw, kh, kr = m.kb
@@ -1124,7 +1124,7 @@ def deck_fan(p: Surface) -> None:
             p.circle(fx + dx, fy + dy, 1.7, INK, layer="features", stroke="#43505b", sw=0.5)
 
 
-def r6_frame_features(p: Surface) -> None:
+def r7_frame_features(p: Surface) -> None:
     """Display-frame prototype: real panel outline plus proposed fasteners and controls."""
     m = p.m
     cover_features(p)
@@ -1202,7 +1202,7 @@ def cover_features(p: Surface) -> None:
     aw, ah = m.active
     p.rect(px + (pw - aw) / 2, py + (ph - ah) / 2, aw, ah, "none", 0.8,
            layer="features", stroke="#2b353e", sw=0.6, dash="3 2")
-    display_label = ("RASPBERRY  PI  TOUCH  DISPLAY  2  ·  7\"" if m.rev == "r6"
+    display_label = ("RASPBERRY  PI  TOUCH  DISPLAY  2  ·  7\"" if m.rev == "r7"
                      else "RASPBERRY  PI  TOUCH  DISPLAY  2  ·  5\"")
     p.text(display_label, 2.8, m.w / 2, py + ph / 2 - 3.4, LABEL,
            layer="features", track=1.5, anchor="middle")
@@ -1242,26 +1242,26 @@ def sheet(model: Model, sc: dict, path: Path, preview: bool) -> tuple[Path, Path
     cover, deck = Surface(model, flipped=True), Surface(model)
     sc["draw"](cover, True)
     sc["draw"](deck, False)
-    if model.rev == "r6":
-        r6_lid_features(cover)
-        r6_frame_features(deck)
+    if model.rev == "r7":
+        r7_lid_features(cover)
+        r7_frame_features(deck)
     else:
         cover_features(cover)
         deck_features(deck)
 
     elems: list[str] = [f'<rect x="0" y="0" width="{f(sw)}" height="{f(sh)}" fill="{PAPER}"/>']
-    sheet_mark = "KTEMATA  ·  R6 PROTOTYPE" if model.rev == "r6" else "KTEMATA  ·  r5   PAINT"
+    sheet_mark = "KTEMATA  ·  R7 PROTOTYPE" if model.rev == "r7" else "KTEMATA  ·  r5   PAINT"
     elems.append(tspan(sheet_mark, 3.4, M, M + 4.0, PAPER_MUTED, track=2.4))
     elems.append(tspan(sc["name"], 11.5, M, M + 17.0, PAPER_INK, track=3.0))
     elems.append(tspan(sc["sub"], 3.6, M, M + 24.6, PAPER_MUTED, italic=True))
-    if model.rev == "r6":
+    if model.rev == "r7":
         open_flat_text = ("open flat: keyboard lid above, full-face deck below   ·   "
                           "shared x axis, both measured from the hinge")
     else:
         open_flat_text = ("open flat: the lid cover above the hinge, the deck below   ·   both share "
                           "one x axis, both are measured from the hinge")
     elems.append(tspan(open_flat_text, 2.7, M, M + 31.4, PAPER_MUTED, italic=True))
-    scale_note = ("NOT PAINT-READY  ·  1:1  ·  mm" if model.rev == "r6"
+    scale_note = ("NOT PAINT-READY  ·  1:1  ·  mm" if model.rev == "r7"
                   else "scale 1:1  ·  millimetres  ·  y = 0 at the hinge, on both parts")
     elems.append(tspan(scale_note, 2.7, sw - M, M + 4.0, PAPER_MUTED, anchor="end"))
     elems.append(f'<line x1="{f(M)}" y1="{f(M + 37.0)}" x2="{f(sw - M)}" '
@@ -1485,13 +1485,13 @@ def stencil(model: Model, cover: bool, group: str, path: Path, preview: bool,
     for cx in (pad / 2, sw - pad / 2):
         elems.append(cross(cx, pad + l / 2))
 
-    stencil_title = (f"{scheme_name}  ·  R6 PROTOTYPE  ·  {title}  ·  "
-                     f"{part_name(model, cover, short=True)}" if model.rev == "r6" else
+    stencil_title = (f"{scheme_name}  ·  R7 PROTOTYPE  ·  {title}  ·  "
+                     f"{part_name(model, cover, short=True)}" if model.rev == "r7" else
                      f"{scheme_name}  ·  STENCIL  {title}  ·  {part_name(model, cover, short=True)}")
     elems.append(tspan(stencil_title, 3.2, pad, pad - 9.0, PAPER_INK, track=1.4))
     elems.append(tspan(f"{blurb}   ·   cut 1:1, {f(w)} × {f(l)} mm", 2.4, pad,
                        pad + l + 15.0, PAPER_MUTED))
-    cut_note = ("NOT PAINT-READY  ·  black = material  ·  white = cut away" if model.rev == "r6"
+    cut_note = ("NOT PAINT-READY  ·  black = material  ·  white = cut away" if model.rev == "r7"
                 else "black = lay on the part   ·   white = cut away")
     elems.append(tspan(cut_note, 2.4, pad, pad + l + 19.4, PAPER_MUTED))
     elems.append(tspan(f"crosses = registration   ·   KTEMATA {model.rev}", 2.4, sw - pad,
@@ -1574,8 +1574,8 @@ def sticker(model: Model, spec: dict, path: Path, preview: bool) -> tuple[Path, 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--rev", choices=("r5", "r6"), default="r5",
-                    help="R5 writes the existing paths; R6 writes prototype outputs in r6/")
+    ap.add_argument("--rev", choices=("r5", "r7"), default="r5",
+                    help="R5 writes the existing paths; R7 writes prototype outputs in r7/")
     ap.add_argument("--scheme", type=int, choices=(1, 2, 3), help="only this scheme")
     ap.add_argument("--no-png", action="store_true", help="skip the raster previews")
     ap.add_argument("--stencils", action="store_true",
@@ -1585,9 +1585,9 @@ def main() -> None:
     args = ap.parse_args()
 
     model = Model(probe(args.rev), args.rev)
-    out_dir = OUT / "r6" if args.rev == "r6" else OUT
-    if args.rev == "r6":
-        print("R6 PROTOTYPE: fit/layout artwork only; not paint-ready until final R6 CAD is verified")
+    out_dir = OUT / "r7" if args.rev == "r7" else OUT
+    if args.rev == "r7":
+        print("R7 PROTOTYPE: fit/layout artwork only; not paint-ready until final R7 CAD is verified")
     chosen = [SCHEMES[args.scheme - 1]] if args.scheme else SCHEMES
     pngs: list[Path] = []
     for sc in chosen:
@@ -1615,11 +1615,11 @@ def main() -> None:
                 print(f"{'stencil':<9} {out.relative_to(REPO)}")
 
     if args.stickers:
-        # One file per physical block; R6 puts both on the keyboard lid.
+        # One file per physical block; R7 puts both on the keyboard lid.
         for side, spec in model.sticker_blocks():
             spec = dict(spec)
             spec["side"] = side
-            if args.rev == "r6":
+            if args.rev == "r7":
                 spec["note"] = f"{spec['name']}, {part_name(model, side == 'cover', short=True).lower()}"
             tw, th = sticker_trim_spec(spec)
             stem = (f"ktemata_sticker_{side}_{spec['name']}"

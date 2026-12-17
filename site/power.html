@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Power — Ktemata R6</title>
-<meta name="description" content="Ktemata R6 power budget: 4.0 W screen off, 6.5 W with the 7-inch display lit, 33.3/38.9 Wh 3S 18650 pack, and 3.2–3.8 h reading/idle runtime.">
+<title>Power — Ktemata R7</title>
+<meta name="description" content="Ktemata R7 power budget: 4.0 W screen off, 6.5 W with the 7-inch display lit, 33.3/38.9 Wh 3S 18650 pack, and 3.2–3.8 h reading/idle runtime.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -24,7 +24,7 @@
 
 <h1>Power</h1>
 <p class="deck">
-  What the R6 handheld actually draws, what its 3S pack gives back, and where the energy goes.
+  What the R7 handheld actually draws, what its 3S pack gives back, and where the energy goes.
 </p>
 
 <ul class="kpis">
@@ -46,7 +46,7 @@
 
 <figure>
 <svg class="figure" viewBox="0 0 748 292" role="img" aria-labelledby="flowTitle flowDesc" font-family="Liberation Sans, Helvetica Neue, Arial, sans-serif" font-size="13">
-  <title id="flowTitle">Ktemata R6 power path</title>
+  <title id="flowTitle">Ktemata R7 power path</title>
   <desc id="flowDesc">A 3S 18650 pack of 33.3 watt-hours feeds a 3S to 5 volt converter at 88 percent efficiency. The 5 volt rail supplies about 6.5 watts idle: 3.0 watts for the Pi 5, 2.5 watts for the 7-inch display, 0.5 watts for the NVMe drive, 0.3 watts for the fans and 0.2 watts for status electronics. The pack is charged at 12.6 volts from mains, a 3S solar regulator or the hand crank.</desc>
 
   <text x="10" y="24" fill="var(--muted)" font-size="10.5" letter-spacing="1.2">CHARGE IN &#183; 12.6 V / 2 A</text>
@@ -96,7 +96,7 @@
 </svg>
 <figcaption>
   The whole device sits behind one 3S pack and one converter. The figures are 5&nbsp;V-rail draws for
-  R6; the reading profile is 4&nbsp;h of Kiwix plus 20&nbsp;h with the display dark.
+  R7; the reading profile is 4&nbsp;h of Kiwix plus 20&nbsp;h with the display dark.
 </figcaption>
 </figure>
 
@@ -137,7 +137,7 @@
 <div class="table-wrap">
 <table>
   <thead>
-    <tr><th>State (R6)</th><th class="num">5 V rail</th><th class="num">at pack</th><th class="num">33.3 Wh</th><th class="num">38.9 Wh</th></tr>
+    <tr><th>State (R7)</th><th class="num">5 V rail</th><th class="num">at pack</th><th class="num">33.3 Wh</th><th class="num">38.9 Wh</th></tr>
   </thead>
   <tbody>
     <tr><td>screen off, Pi up</td><td class="num">4.0 W</td><td class="num">4.5 W</td><td class="num">6.2 h</td><td class="num">7.3 h</td></tr>
@@ -151,7 +151,7 @@
 
 <div class="note">
   <p>
-    <strong>R6 specifically.</strong> The flat-open case has airflow, but the Pi&nbsp;5 still reaches
+    <strong>R7 specifically.</strong> The flat-open case has airflow, but the Pi&nbsp;5 still reaches
     its thermal limit under a sustained all-core load. That does not change idle or reading draw;
     it caps the <em>heavy</em> row in time rather than in watts.
   </p>
@@ -196,7 +196,7 @@
     <tr><th>State</th><th class="num">Idle</th><th class="num">Load</th><th class="num">Load / idle</th></tr>
   </thead>
   <tbody>
-    <tr class="hl"><td>Ktemata R6</td><td class="num">6.5 W (5 V)</td><td class="num">14.6 W (5 V)</td><td class="num">2.2×</td></tr>
+    <tr class="hl"><td>Ktemata R7</td><td class="num">6.5 W (5 V)</td><td class="num">14.6 W (5 V)</td><td class="num">2.2×</td></tr>
   </tbody>
 </table>
 </div>

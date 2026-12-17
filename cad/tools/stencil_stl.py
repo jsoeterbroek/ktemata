@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Ktemata R5 and R6-prototype paint stencils as printable STL masks (Strata by default).
+"""Ktemata R5 and R7-prototype paint stencils as printable STL masks (Strata by default).
 
-R5 retains the dimensions, paths and cover-plane notes below. `--rev r6` uses the R6 probe, moves the
+R5 retains the dimensions, paths and cover-plane notes below. `--rev r7` uses the R7 probe, moves the
 keyboard lid/deck apertures accordingly and writes explicitly provisional masks; those are
 fit/layout tools, not paint-ready production parts.
 
@@ -10,7 +10,7 @@ the part plus a 14 mm handling margin for the title, the caption and the registr
 That is right for a blade and a sheet of vinyl, and the deck's is 15.3 mm too wide for a 256 mm
 printer bed.  These files are the same masks as solid panels that land on the part with their own
 outline as the datum - no margin, no measuring, no rescaling.  The R5 deck's plate is 243.3 x 186.8
-(the host's cavity at deck height, R5_DECK_* in common.scad); the R6 deck is 227.9 x 172.5 and the
+(the host's cavity at deck height, R5_DECK_* in common.scad); the R7 deck is 227.9 x 172.5 and the
 lid 233.5 x 178.1.  All fit the bed.
 
     python3 cad/tools/stencil_stl.py                   # every pass, both parts
@@ -19,7 +19,7 @@ lid 233.5 x 178.1.  All fit the bed.
     python3 cad/tools/stencil_stl.py --thickness 2.0    # a stiffer mask (default 1.2 mm)
     python3 cad/tools/stencil_stl.py --scheme 1 --include-vinyl  # Meridian ash as loose strips
 
-Output: R5 uses stl/stencil/stencil_<part>_<pass>.stl; R6 uses stl/stencil/r6/ and marks every
+Output: R5 uses stl/stencil/stencil_<part>_<pass>.stl; R7 uses stl/stencil/r7/ and marks every
 mask as a non-production prototype.
 
 WHY THE GEOMETRY COMES FROM paint.py, NOT FROM THE SVG
@@ -156,8 +156,8 @@ def mask_source(m: "paint.Model", cover: bool, group: str,
 
 
     desc = f"{scheme_name} {paint.part_name(m, cover, short=True)} - {group} pass, {thickness} mm mask"
-    if m.rev == "r6":
-        desc = "R6 PROTOTYPE / NOT PAINT-READY - " + desc
+    if m.rev == "r7":
+        desc = "R7 PROTOTYPE / NOT PAINT-READY - " + desc
     return body, desc
 
 
@@ -189,8 +189,8 @@ def main() -> None:
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     all_groups = tuple(dict.fromkeys(g for _n, _fn, passes in paint.STENCIL_SCHEMES.values()
                                      for g, _title, _blurb in passes))
-    ap.add_argument("--rev", choices=("r5", "r6"), default="r5",
-                    help="R5 uses the existing output directory; R6 writes prototype masks in r6/")
+    ap.add_argument("--rev", choices=("r5", "r7"), default="r5",
+                    help="R5 uses the existing output directory; R7 writes prototype masks in r7/")
     ap.add_argument("--scheme", type=int, choices=tuple(sorted(paint.STENCIL_SCHEMES)),
                     default=paint.SELECTED_SCHEME, help="1 = Meridian, 2 = Strata (default)")
     ap.add_argument("--part", choices=("deck", "cover", "both"), default="both")
@@ -205,12 +205,12 @@ def main() -> None:
         ap.error(f"{scheme_name} has no {args.group} pass")
 
     m = paint.Model(paint.probe(args.rev), args.rev)
-    out_dir = OUT / "r6" if args.rev == "r6" else OUT
+    out_dir = OUT / "r7" if args.rev == "r7" else OUT
     dx0, dy0, dw, dl, dr = m.deck
     print(f"{scheme_name}: cassette {m.w} x {m.l} mm, lower plate {dw} x {dl} mm (R{dr}), "
           f"cover R{m.cover_r}, mask {args.thickness} mm")
-    if args.rev == "r6":
-        print("R6 PROTOTYPE: rigid masks are fit/layout tools, not paint-ready production parts")
+    if args.rev == "r7":
+        print("R7 PROTOTYPE: rigid masks are fit/layout tools, not paint-ready production parts")
     out_dir.mkdir(parents=True, exist_ok=True)
     made = []
     for cover, side in ((False, "deck"), (True, "cover")):

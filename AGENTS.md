@@ -10,9 +10,9 @@ Be direct, ultra-concise, and straight to the point. Skip all pleasantries, intr
 
 Parametric OpenSCAD case for the **Ktemata** handheld: a rugged offline library device — Wikipedia, maps, Gutenberg — that keeps its content when power and networking are gone. The name is Greek κτήματα, "possessions".
 
-**R6 is the default build.** Two variants:
-- **R6**: perfboard variant with DC5521 charge management
-- **R6 PCH**: custom power/charge carrier board
+**R7 is the default build.** Two variants:
+- **R7**: perfboard variant with DC5521 charge management
+- **R7 PCH**: custom power/charge carrier board
 
 Both keep Wikipedia, maps and Gutenberg when power and networking are gone. Github repository history tracks both variants.
 
@@ -36,9 +36,9 @@ Git repository tracks both variants. Earlier revisions are historical and availa
 **KISS principle**. Hardware, design and build stay simple.
 
 - Core: Pi 5, 7" DSI display, K06 keyboard, NVMe SSD, UPS Module 3S
-- R6 variant uses simple perfboard for cost-effectiveness and rapid iteration
-- R6 PCH variant provides a power/charge carrier
-- Charging managed by DC5521 (R6) or the PCH carrier
+- R7 variant uses simple perfboard for cost-effectiveness and rapid iteration
+- R7 PCH variant provides a power/charge carrier
+- Charging managed by DC5521 (R7) or the PCH carrier
 - Everything else is complexity. A nice-to-have is a point of failure.
 
 ## Tools
@@ -51,19 +51,24 @@ For development phase use:
 ## Commands
 
 ```bash
-# Export R6 variants (perfboard or PCH)
-python3 cad/tools/export.py --variant R6_PERFBOARD
-python3 cad/tools/export.py --variant R6_PCH
+# Export the default R7 set to stl/r7 (tray, deck halves, one-piece deck, lid plate)
+python3 cad/tools/export.py
 
 # Export specific parts
-python3 cad/tools/export.py r6_lid_plate        # keyboard lid prototype
-python3 cad/tools/export.py r6_tray             # cassette tray with UPS 3S
-python3 cad/tools/export.py r6_deck             # full-face deck with panel
+python3 cad/tools/export.py r7_tray             # cassette tray, 55 mm rim
+python3 cad/tools/export.py r7_deck_lower r7_deck_upper
+python3 cad/tools/export.py r7_lid_plate        # host-lid keyboard plate
+
+# Optional decks and the legacy R5 parts are opt-in
+python3 cad/tools/export.py r7_deck_td2_5in
+python3 cad/tools/export.py r5_tray r5_deck
+python3 cad/tools/export.py r7_deck             # full-face deck with panel
 
 # Render and validate
-openscad -o out.png --render --imgsize=1400,1100 cad/assembly.scad
-bash scripts/check_r6.sh                   # interference check (HOST defaults to 1200)
-python3 cad/tools/paint.py --rev R6             # paint patterns and masks
+openscad -o out.png --render --imgsize=1400,1100 cad/assembly_r5.scad   # R5 assembly
+bash scripts/check_r5.sh                   # R5 interference check (HOST defaults to 1200)
+python3 cad/tools/paint.py --rev r7             # paint patterns and masks
+python3 cad/tools/stencil_stl.py --rev r7       # rigid stencil masks
 ```
 
 ## Architecture
@@ -71,12 +76,13 @@ python3 cad/tools/paint.py --rev R6             # paint patterns and masks
 ### Parametric Design
 
 - `cad/common.scad` holds all shared parameters. No switches or hardcoded values.
-- **Coordinate convention**: x = left→right, y = top→bottom, z = 0 at back surface rising to screen. Use `at(x, y, z)` for placement.
+- **Coordinate convention**: x = left→right, y = 0 at the hinge end, z = 0 at the part's underside (R5 uses the host back surface). Use `at()` / `r5_at()` for placement.
 - Component positions derive from each other through the parameter system.
+- **R7 heights are host-relative**: `R7_TRAY_H` 55 + `R7_PAD` 8 puts the deck top at 68.92, under the 74.4 base rim. Keep the pad in every height guard.
 
 ### Part Structure
 
-Each part file models itself in assembly position with pattern: `difference() { union() { solids } difference() { cuts } }`. Parts render only when `ASSEMBLY` is undefined. Assembly uses `EXPLODE`, `SECTION`, `CHECK` stand-ins for interference checks.
+Each part file models itself with `difference() { union() { solids } difference() { cuts } }`. R7 parts are rendered by `cad/export.scad` through `-D PART=…`; the deck also exports as lower/upper halves. R5 keeps `assembly_r5.scad` with `EXPLODE`, `SECTION` and `CHECK` stand-ins for the interference script.
 
 ### Tooling Usage
 
@@ -95,7 +101,7 @@ Each part file models itself in assembly position with pattern: `difference() { 
 
 ## Git Strategy
 
-Commit before large changes. `git push` to repository history preserves both R6 variants for future reference. Github is the source of truth — no local-only branches without commits. Older revisions remain in history for archival and debugging purposes.
+Commit before large changes. `git push` to repository history preserves both R7 variants for future reference. Github is the source of truth — no local-only branches without commits. Older revisions remain in history for archival and debugging purposes.
 
 ## Audible ping
 

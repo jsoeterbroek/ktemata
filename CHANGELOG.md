@@ -3,7 +3,41 @@
 Notable changes to the Ktemata case, CAD and device image. Dates are ISO 8601.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] — 2026-12-12
+## [R7] — 2026-12-17
+
+### Fixed
+
+- **Cassette does not fit the closed Peli 1200.** The tray was 65 mm tall, the deck sat 12 mm
+  below its rim, and the default 7" deck is 17.92 mm thick. With the 8 mm foam pad the display
+  glass therefore finished at 78.92 mm — 4.5 mm **above** the 74.4 mm base rim — so the lid
+  landed on the deck instead of the seal. The tray is now **55 mm** (`R7_TRAY_H`); the deck
+  underside is 43 mm and the glass 68.92 mm above the host floor, 5.48 mm under the rim.
+- **Height guards ignored the pad.** `R7_BASE_GLASS_Z` counted only the tray and deck, and the
+  deck's `HOST_BOT` assert used the same datum. Both now include `R7_PAD`; a new assert fails the
+  build if the deck top reaches the base rim again.
+- **Tray stack guard double-counted the panel.** `R7T_STACK` added the 14.92 mm panel to a Pi
+  plane already measured from the glass, making the guard fail at the corrected height. The stack
+  is now Pi plane + Duo standoffs + pcb + drive (46.6 mm).
+
+### Changed
+
+- **Revision R6 → R7.** The current CAD, parts, STLs, docs, paint sheets and site move to R7:
+  `cad/r7_*.scad`, `stl/r7/ktemata_r7_*.stl`, `docs/R7.md`, `docs/paint/r7/`,
+  `stl/stencil/r7/`. R6 remains in the Git history; R5 stays in the tree as the last bench-verified
+  build. The stale slicer project was removed; re-create it from the new STLs.
+- `cad/tools/export.py` now builds the **R7 set by default** (tray, deck halves, one-piece deck,
+  lid plate). R5 parts and the 5"/Waveshare decks are opt-in.
+- Removed the dead KiCad review workflow: no KiCad sources remain after the R6 KiCad retirement.
+
+### Documentation
+
+- README and AGENTS build commands now match the tools (`export.py` has no `--variant` flag).
+- R7 heights, the closed-lid clearance (20.7 mm), the display/Pi/Duo stack and the deck
+  alternatives are updated across R7.md, BOM.md and the site.
+- Airflow: R7 provides the deck opening, tray vent grid and fan curve; the cooler and fan remain
+  optional hardware, not part of the default build.
+
+## [R6] — 2026-12-12
 
 ### Fixed
 

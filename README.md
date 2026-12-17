@@ -1,93 +1,89 @@
-## Ktemata (R6 — Default Build)
+## Ktemata (R7 — Default Build)
 
-R6 is the default build. Two variants: **R6** uses a perfboard with DC5521 charge management, and **R6 PCH** uses a custom power/charge carrier board. Both keep Wikipedia, maps and Gutenberg when power and networking are gone.
+Parametric OpenSCAD case for a rugged offline library: a Peli 1200 holding a Raspberry Pi 5, a 7"
+Touch Display 2, a Rii K06 keyboard, an NVMe Base Duo and a Waveshare UPS Module 3S with three
+18650 cells. Wikipedia, maps and Gutenberg stay available when power and networking are gone.
+
+**R7 is the current revision.** It is R6 with a cassette tray 10 mm shorter (65 → 55 mm): the deck
+now finishes 5.48 mm under the Peli base rim instead of 4.5 mm above it, so the lid closes on its
+seal. The electronics, display, keyboard and power architecture are unchanged from R6. R6 remains
+in the Git history; R5 is still in the tree as the last bench-verified build.
+
+Two power builds share the same printed parts:
+
+- **R7**: perfboard with DC5521 charge management.
+- **R7 PCH**: custom 63 × 66 mm two-layer power/charge carrier.
 
 ---
 
-### R6 Perfboard Variant
-
-The base R6 variant uses a flat perfboard for cost-effectiveness and rapid iteration. The DC5521 charge path feeds the Waveshare UPS Module 3S directly, eliminating the need for a separate carrier board while maintaining the rugged Peli 1200 enclosure design.
-
-#### Target Hardware
+### Target Hardware
 
 - **Host Case:** Peli 1200 (rugged, IP67-rated)
 - **Computer:** Raspberry Pi 5 (4 GB)
 - **Display:** Raspberry Pi Touch Display 2, 7"
 - **Keyboard:** Rii K06 Touch Keyboard
-- **Storage:** NVMe SSD
+- **Storage:** Pimoroni NVMe Base Duo + NVMe SSD
 - **Power:** Waveshare UPS Module 3S with three 18650 cells in 3S
 
-#### Features
+### Features
 
 - Built-in Ktemata Admin at `:8081` for storage, library, power and AI
 - Fullscreen arrow-only Ktemata Reader for local ZIM archives
 - Ktemata Library desktop icon opening the local kiwix-serve on `:8080` in Firefox kiosk mode
-- UPS INA219 telemetry read by the Pi
-- Wikipedia, maps, and Gutenberg content preservation
+- UPS INA219 telemetry read by the Pi (`scripts/UPS_3S/`)
+- Wikipedia, maps and Gutenberg content preservation
 - Offline library access without networking
 
 ---
 
-### R6 PCH Variant
+### Printed Parts
 
-The R6 PCH (Power/Charge Hub) variant uses a custom 63 × 66 mm two-layer carrier board for the UPS Module 3S, charge input and sense routing. It does not carry a separate microcontroller or display.
+The R7 set lives in [`stl/r7/`](stl/r7) and is generated from [`cad/`](cad) by
+[`cad/tools/export.py`](cad/tools/export.py):
 
-#### Target Hardware
+| STL | Part |
+|---|---|
+| `ktemata_r7_tray.stl` | cassette floor and walls, 233.5 × 178.1 × 55 mm |
+| `ktemata_r7_deck_lower.stl` | deck lower half, cut face down |
+| `ktemata_r7_deck_upper.stl` | deck upper half, cut face down |
+| `ktemata_r7_lid_plate.stl` | host-lid keyboard plate |
+| `ktemata_r7_deck.stl` | one-piece deck, assembly reference only |
 
-- **Host Case:** Peli 1200 (rugged, IP67-rated)
-- **Computer:** Raspberry Pi 5 (4 GB)
-- **Display:** Raspberry Pi Touch Display 2, 7"
-- **Keyboard:** Rii K06 Touch Keyboard
-- **Storage:** NVMe SSD
-- **Power:** UPS Module 3S with three 18650 cells
+Print the two deck halves, not the one-piece model: the lower half is pre-flipped for the bed, the
+upper prints on its cut face, and the M3/M2.5 holes align them. Glue the cut faces with the panel
+seat kept clean.
 
-#### Features
-
-- UPS Module 3S (3S 2×4 configuration) with integrated protection
-- Charge-input routing and 12.6 V / 2 A input
-- I²C routing for the UPS INA219
-- Modular carrier for power and charge connections
-
-#### Design Highlights
-
-- **Power Management:** 12.6 V charge input and UPS carrier
-- **I²C Integration:** INA219 routed to the Pi
-- **Modular Design:** the carrier is serviceable without opening the case
-
----
-
-### Build Instructions
-
-#### Basic Setup
+### Build
 
 ```bash
-git clone https://github.com/jsoeterbroek/ktemata.git
-cd ktemata
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r packages.txt
+python3 cad/tools/export.py            # default R7 set -> stl/r7
+python3 cad/tools/export.py r7_tray    # one part
 ```
 
-#### Build Variants
-
-1. **R6 (Perfboard)** — lower cost, faster iteration
-2. **R6 PCH** — custom power/charge carrier
+Optional decks use the same tray and export on request:
 
 ```bash
-python3 cad/tools/export.py --variant R6_PERFBOARD
-python3 cad/tools/export.py --variant R6_PCH
+python3 cad/tools/export.py r7_deck_td2_5in         # Touch Display 2, 5"
+python3 cad/tools/export.py r7_deck_waveshare_7in   # Waveshare 7inch DSI LCD (C)
 ```
+
+The earlier R5 parts (`r5_tray`, `r5_deck`, `r5_lid_cover`) are still in `cad/` and export only when
+named. Every export is binary, centred on x/y, dropped to z=0 and checked for directed-edge
+manifoldness. OpenSCAD `assert()`s guard the host envelope, the deck/tray interface and the closed
+lid clearance at compile time.
 
 ---
 
 ### Documentation
 
-- [`docs/R6.md`](docs/R6.md) — R6 hardware and CAD specifications
-- [`docs/wiring/WIRING.md`](docs/wiring/WIRING.md) — R6 wiring rules
-- [`scripts/check_r6.sh`](scripts/check_r6.sh) — interference check script for R6 variants
-
----
+- [`docs/R7.md`](docs/R7.md) — R7 hardware, CAD and vertical-envelope specification
+- [`docs/wiring/WIRING.md`](docs/wiring/WIRING.md) — R7 assembly and wiring rules
+- [`docs/BOM.md`](docs/BOM.md) — parts list and ordering notes
+- [`docs/AIRFLOW.md`](docs/AIRFLOW.md) — optional Active Cooler and 40 mm deck fan
+- [`docs/PAINT.md`](docs/PAINT.md) — paint schemes, stencils and stickers
+- [`CHANGELOG.md`](CHANGELOG.md) — changes by revision
 
 ### License
 
-[Add license information here]
+Hardware, CAD and documentation: **CC BY-SA 4.0** — see [`LICENSE`](LICENSE). Bundled book
+content and third-party material follow [`LICENSE-CONTENT`](LICENSE-CONTENT).

@@ -96,9 +96,9 @@ WITH_NOCAMERA=false     # opt-in: only edit config.txt when asked
 # The Pi 5 RTC cell is a rechargeable ML-2020 on J5. Enable the PMIC trickle charge so it
 # stays topped up; --no-rtc-charge skips this (and must be used with a non-rechargeable cell).
 WITH_RTC_CHARGE=true
-# The R6 has an Active Cooler and a 40 mm deck fan on the Pi 5's single 4-pin header through a
-# splitter. The firmware curve is written to config.txt; --no-fan-curve keeps a custom curve or
-# covers a build with no fan.
+# The R7 cooling set puts an Active Cooler and a 40 mm deck fan on the Pi 5's single 4-pin header
+# through a splitter. The firmware curve is written to config.txt; --no-fan-curve keeps a custom
+# curve or covers a build with no fan.
 WITH_FAN_CURVE=true
 # The DS18B20 case sensor is on the Pi's 1-Wire bus, GPIO4. The overlay is enabled by default;
 # --no-case-temp skips it for a build without the sensor.
@@ -1180,7 +1180,7 @@ autologin_gdm() {
 }
 
 
-# Apply the Pi 5 firmware fan curve for the R6 cooling pair. The Active Cooler and the 40 mm
+# Apply the Pi 5 firmware fan curve for the R7 cooling pair. The Active Cooler and the 40 mm
 # deck fan share the single 4-pin header through a splitter, so one curve drives both. The
 # firmware reads the SoC temperature; the splitter passes only the Active Cooler's tach.
 # Replaces any live dtparam=fan_temp* lines; --no-fan-curve keeps a custom curve.

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Power model for docs/POWER.md: Ktemata R6 vs Project NOMAD, all running 24/7.
+"""Power model for docs/POWER.md: Ktemata R7 vs Project NOMAD, all running 24/7.
 
 Single source of truth for the numbers in that page. It prints the markdown tables and
 writes the two charts, so the prose, the tables and the images cannot drift apart.
@@ -32,11 +32,12 @@ GRID = 0.30         # EUR/kWh, for the cost row
 PACK_WH = 3 * 3.7 * 3.0     # 3x18650 3.0 Ah in 3S = 33.3 Wh
 PACK_WH_35 = 3 * 3.7 * 3.5  # 3.5 Ah cells = 38.9 Wh
 
-# ---------------- Ktemata R6, at the 5 V rail ----------------
+# ---------------- Ktemata R7, at the 5 V rail ----------------
 # Pi 5 4 GB: 3.0 W headless idle, 8.8 W all-core (raspberry.tips measurements, Oct 2026);
 # Waveshare 7inch DSI LCD (C): 5 V / 0.5 A = 2.5 W with backlight; SN740 NVMe: 0.5 W idle /
 # 4.7 W max. The 7-inch panel is ~1.1 W above R5's 5-inch panel.
-# R6 fits no fan; the R7 cooling design is in docs/AIRFLOW.md and is not part of this budget.
+# R7 ships without a fan; the optional cooling design is in docs/AIRFLOW.md and is not part of
+# this budget (the 0.3 W fan allowance stays in the profile as headroom for it).
 K = {
     "screen off, Pi up":  (4.0, "Pi 3.0 + NVMe 0.5 + panel logic 0.3 + 0.2 W margin"),
     "idle, screen on":    (6.2, "Pi 3.0 + NVMe 0.5 + 2.5 W backlight + 0.2 W margin"),
@@ -45,7 +46,7 @@ K = {
     "heavy (video/CPU)":  (13.6, "~8.8 W CPU-bound + 7-inch display; thermally capped"),
 }
 
-# Ktemata's Pi 5 has the same 2.4/5 GHz radio on board. R6 ships with it DISABLED by policy
+# Ktemata's Pi 5 has the same 2.4/5 GHz radio on board. R7 ships with it DISABLED by policy
 # (dtoverlay=disable-wifi), not because the hardware cannot do it; hostapd + dnsmasq make it an
 # access point in one config change. AP_EXTRA_W is the estimate for that mode - same order as the
 # Prepper Disk's figure, and explicitly not measured on a Pi 5.
@@ -56,13 +57,13 @@ AP_EXTRA_W = 0.40
 # a realistic profile; NOMAD is headless and serves over the LAN, so 100 % of its time is idle
 # or loaded with no display of its own.
 PROFILES = {   # values are energy per day at the 5 V rail (Wh), not watts
-    "Ktemata R6 — screen off 24 h": (24 * K["screen off, Pi up"][0],
+    "Ktemata R7 — screen off 24 h": (24 * K["screen off, Pi up"][0],
                                      "server role, display never lit"),
-    "Ktemata R6 — 4 h reading + 20 h off": (20 * K["screen off, Pi up"][0] + 4 * K["reading / Kiwix"][0],
+    "Ktemata R7 — 4 h reading + 20 h off": (20 * K["screen off, Pi up"][0] + 4 * K["reading / Kiwix"][0],
                                             "4 h reading, display off otherwise"),
-    "Ktemata R6 — kiosk, display on 24 h": (24 * K["idle, screen on"][0],
-                                            "display always lit; the worst case for R6"),
-    "Ktemata R6 — Wi-Fi hotspot (est. +0.4 W)": (24 * (K["screen off, Pi up"][0] + AP_EXTRA_W),
+    "Ktemata R7 — kiosk, display on 24 h": (24 * K["idle, screen on"][0],
+                                            "display always lit; the worst case for R7"),
+    "Ktemata R7 — Wi-Fi hotspot (est. +0.4 W)": (24 * (K["screen off, Pi up"][0] + AP_EXTRA_W),
                                             "radio enabled by config, screen off"),
 }
 
@@ -136,7 +137,7 @@ def table_247():
 
 
 def table_ktemata():
-    print("| State (R6) | 5 V rail | at pack | runtime, 33.3 Wh | runtime, 38.9 Wh |")
+    print("| State (R7) | 5 V rail | at pack | runtime, 33.3 Wh | runtime, 38.9 Wh |")
     print("|---|---|---|---|---|")
     for name, (w, note) in K.items():
         r30 = PACK_WH * ETA * DOD / w
@@ -148,7 +149,7 @@ def table_ktemata():
 def table_profile_power():
     print("| Platform | Idle | Load | Ratio load/idle |")
     print("|---|---|---|---|")
-    print(f"| Ktemata R6 | {K['idle, screen on'][0]:.1f} W (5 V) | "
+    print(f"| Ktemata R7 | {K['idle, screen on'][0]:.1f} W (5 V) | "
           f"{K['heavy (video/CPU)'][0]:.1f} W (5 V) | {K['heavy (video/CPU)'][0] / K['idle, screen on'][0]:.1f}x |")
     for name, (idle, load, note) in NOMAD.items():
         print(f"| {name} | {idle:.1f} W | {load} W | {load / idle:.1f}x |")
@@ -183,7 +184,7 @@ def chart_247(path):
 
 def chart_profile(path):
     fig, ax = plt.subplots(figsize=(9, 3.9))
-    groups = [("Ktemata R6\n(5 V rail)", K["idle, screen on"][0], K["heavy (video/CPU)"][0])]
+    groups = [("Ktemata R7\n(5 V rail)", K["idle, screen on"][0], K["heavy (video/CPU)"][0])]
     for name, (idle, load, note) in NOMAD.items():
         groups.append((name.replace(" (", "\n("), idle, load))
     x = range(len(groups))
@@ -269,13 +270,13 @@ def prepper_tables():
     print("|---|---|---|---|---|---|---|")
     rows_pd = [
         ("Prepper Disk (Pi 4B, 512 GB)", PREPPER["draw"], PREPPER["devices"]),
-        ("Ktemata R6 (Pi 5, screen off)", K["screen off, Pi up"][0], 1),
-        ("Ktemata R6 as a Wi-Fi hotspot", K["screen off, Pi up"][0] + AP_EXTRA_W, PREPPER["devices"]),
-        ("Ktemata R6 (4 h reading)", None, 1),
+        ("Ktemata R7 (Pi 5, screen off)", K["screen off, Pi up"][0], 1),
+        ("Ktemata R7 as a Wi-Fi hotspot", K["screen off, Pi up"][0] + AP_EXTRA_W, PREPPER["devices"]),
+        ("Ktemata R7 (4 h reading)", None, 1),
     ]
     for name, w, n in rows_pd:
         if w is None:
-            wh = PROFILES["Ktemata R6 — 4 h reading + 20 h off"][0]
+            wh = PROFILES["Ktemata R7 — 4 h reading + 20 h off"][0]
             w = wh / 24.0
         else:
             wh = wh_day_5v(w)
@@ -290,9 +291,9 @@ def prepper_tables():
         wh = mah * 3.7 / 1000.0
         print(f"| {mah // 1000} Ah ({wh:.0f} Wh) | {wh * DOD * ETA / PREPPER['draw']:.1f} h |")
     print()
-    # cost: docs/BOM.md's indicative build total (parts + the R6 Peli case) against the vendor price
+    # cost: docs/BOM.md's indicative build total (parts + the R7 Peli case) against the vendor price
     kt, pd, pds = 605.0, PREPPER["price_eur"], PREPPER["price_sw_eur"]
-    print("| | Ktemata R6 (built) | Prepper Disk Premium | Prepper Disk, software only |")
+    print("| | Ktemata R7 (built) | Prepper Disk Premium | Prepper Disk, software only |")
     print("|---|---|---|---|")
     print(f"| Price | ≈ €{kt:.0f} (docs/BOM.md) | €{pd:.2f} | €{pds:.2f} |")
     print(f"| Ratio to Ktemata | 1.0x | {pd / kt:.2f}x | {pds / kt:.2f}x |")
@@ -304,8 +305,8 @@ def prepper_tables():
 def chart_prepper(path):
     fig, ax = plt.subplots(figsize=(8.8, 3.8))
     names = ["Prepper Disk\nper connected device (of 20)",
-             "Ktemata R6 as a hotspot\nper connected device (of 20)",
-             "Ktemata R6\nper reader (the device itself)"]
+             "Ktemata R7 as a hotspot\nper connected device (of 20)",
+             "Ktemata R7\nper reader (the device itself)"]
     vals = [PREPPER["draw"] / PREPPER["devices"] * 1000,
             (K["screen off, Pi up"][0] + AP_EXTRA_W) / PREPPER["devices"] * 1000,
             K["idle, screen on"][0] * 1000]
@@ -334,7 +335,7 @@ def chart_autonomy(path):
     # interchangeable and are not plotted against each other on a bank.
     fig, ax = plt.subplots(figsize=(7.6, 3.2))
     names = ["Prepper Disk\nships without a battery",
-             "Ktemata R6\nown 33.3 Wh pack"]
+             "Ktemata R7\nown 33.3 Wh pack"]
     hrs = [0.0, PACK_WH * ETA * DOD / K["idle, screen on"][0]]
     bars = ax.barh(names, hrs, color=["#4a72b0", "#c4622d"], height=0.5)
     for b, h in zip(bars, hrs):
@@ -380,10 +381,10 @@ def site_style(fig, ax):
 def chart_site_247(path):
     """Daily energy, 24/7: the four Ktemata duty profiles and the three NOMAD tiers."""
     data = rows()
-    short = {"Ktemata R6 — screen off 24 h": "Ktemata R6 · screen off 24 h",
-             "Ktemata R6 — 4 h reading + 20 h off": "Ktemata R6 · 4 h reading",
-             "Ktemata R6 — kiosk, display on 24 h": "Ktemata R6 · kiosk, display on",
-             "Ktemata R6 — Wi-Fi hotspot (est. +0.4 W)": "Ktemata R6 · Wi-Fi hotspot",
+    short = {"Ktemata R7 — screen off 24 h": "Ktemata R7 · screen off 24 h",
+             "Ktemata R7 — 4 h reading + 20 h off": "Ktemata R7 · 4 h reading",
+             "Ktemata R7 — kiosk, display on 24 h": "Ktemata R7 · kiosk, display on",
+             "Ktemata R7 — Wi-Fi hotspot (est. +0.4 W)": "Ktemata R7 · Wi-Fi hotspot",
              "NOMAD budget (refurb SFF)": "NOMAD budget (refurb SFF)",
              "NOMAD recommended (UM890 class)": "NOMAD recommended",
              "NOMAD power (+RTX 3060)": "NOMAD power (+RTX 3060)"}
@@ -410,7 +411,7 @@ def chart_site_247(path):
 
 def chart_site_profile(path):
     fig, ax = plt.subplots(figsize=(7.0, 3.2))
-    groups = [("Ktemata R6", K["idle, screen on"][0], K["heavy (video/CPU)"][0])]
+    groups = [("Ktemata R7", K["idle, screen on"][0], K["heavy (video/CPU)"][0])]
     for name, (idle, load, note) in NOMAD.items():
         groups.append((name.replace(" (", "\n("), idle, load))
     x = list(range(len(groups)))
@@ -466,9 +467,9 @@ def chart_site_energy(path):
     or battery has to supply. The Prepper Disk has no conversion of its own, so it is at its
     5 V input. Same basis as table_247(); the caption says so."""
     items = [("Prepper Disk (Pi 4B, headless)", PREPPER["draw"] * 24, SC["second"]),
-             ("Ktemata R6 · Wi-Fi hotspot", pack(K["screen off, Pi up"][0] + AP_EXTRA_W) * 24,
+             ("Ktemata R7 · Wi-Fi hotspot", pack(K["screen off, Pi up"][0] + AP_EXTRA_W) * 24,
               SC["accent"]),
-             ("Ktemata R6 · kiosk, 24 h on", pack(K["idle, screen on"][0]) * 24, SC["accent"]),
+             ("Ktemata R7 · kiosk, 24 h on", pack(K["idle, screen on"][0]) * 24, SC["accent"]),
              ("NOMAD recommended", NOMAD["NOMAD recommended (UM890 class)"][0] * 24, SC["second"]),
              ("NOMAD budget", NOMAD["NOMAD budget (refurb SFF)"][0] * 24, SC["second"]),
              ("NOMAD power (+RTX 3060)", NOMAD["NOMAD power (+RTX 3060)"][0] * 24, SC["second"])]
@@ -491,8 +492,8 @@ def chart_site_energy(path):
 
 def chart_site_readers(path):
     fig, ax = plt.subplots(figsize=(7.0, 2.7))
-    names = ["Prepper Disk\nper connected device", "Ktemata R6 hotspot\nper connected device",
-             "Ktemata R6\nper reader (the device)"]
+    names = ["Prepper Disk\nper connected device", "Ktemata R7 hotspot\nper connected device",
+             "Ktemata R7\nper reader (the device)"]
     vals = [PREPPER["draw"] / PREPPER["devices"] * 1000,
             (K["screen off, Pi up"][0] + AP_EXTRA_W) / PREPPER["devices"] * 1000,
             K["idle, screen on"][0] * 1000]
@@ -513,7 +514,7 @@ def chart_site_readers(path):
 
 def chart_site_autonomy(path):
     fig, ax = plt.subplots(figsize=(7.0, 2.3))
-    names = ["Prepper Disk — ships without a cell", "Ktemata R6 — own 33.3 Wh pack"]
+    names = ["Prepper Disk — ships without a cell", "Ktemata R7 — own 33.3 Wh pack"]
     hrs = [0.0, PACK_WH * ETA * DOD / K["idle, screen on"][0]]
     bars = ax.barh(names, hrs, color=[SC["second"], SC["accent"]], height=0.5)
     for b, h in zip(bars, hrs):

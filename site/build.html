@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build guide — Ktemata</title>
-<meta name="description" content="Ktemata R6 build guide: placeholders for the step-by-step photo and video record of the cassette, 7-inch display and UPS Module 3S build.">
+<meta name="description" content="Ktemata R7 build guide: placeholders for the step-by-step photo and video record of the cassette, 7-inch display and UPS Module 3S build.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -24,44 +24,46 @@
 
 <h1>Build guide</h1>
 <p class="deck">
-  A step-by-step record of the R6 cassette build, with photographs and short video of each stage.
+  A step-by-step record of the R7 cassette build, with photographs and short video of each stage.
   Steps 01–04 and 10 are written; the middle steps follow as the build progresses.
 </p>
 
 <p class="note">
   <b>Status: steps 01–04 and 10 written; 05–09 pending.</b> The measurements, print settings and fit
-  checks live in <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R6.md">docs/R6.md</a>,
+  checks live in <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R7.md">docs/R7.md</a>,
   and the STLs in the <a href="https://github.com/jsoeterbroek/ktemata">repository</a>.
 </p>
 
-<h2>R6 deck revision</h2>
+<h2>R7 deck revision</h2>
 <p>
-  The full-face deck now has a rounded display pocket and a large central opening. The Waveshare
-  panel sits in a <b>193.66 × 111.46 × 10.5&nbsp;mm</b> pocket with <b>R8.35</b> corners: R8 on the
-  panel plus 0.35&nbsp;mm clearance. The glass still lands at 66.5&nbsp;mm above the host floor,
-  flush with the deck top.
+  R7 is R6 with the cassette tray <b>10&nbsp;mm shorter</b> (65 → <b>55&nbsp;mm</b>). With the
+  8&nbsp;mm foam pad the display glass now finishes at <b>68.92&nbsp;mm</b> above the host floor,
+  5.48&nbsp;mm under the Peli 1200 base rim, so the lid closes on its seal. R6 put the glass at
+  78.92&nbsp;mm, 4.5&nbsp;mm <i>above</i> the rim.
 </p>
 <ul>
-  <li><b>Through-opening:</b> <b>107.9 × 102.5&nbsp;mm</b> through the pocket floor at deck-local
-  <code>x 60–167.9</code>, <code>y 60–162.5</code>. Measured from the deck outline, that leaves
-  <b>60&nbsp;mm side rails</b>, a <b>60&nbsp;mm fan/connector strip</b> and a <b>10&nbsp;mm far edge</b>.
-  The display bridges the opening.</li>
-  <li><b>Deck fixing:</b> six M3 screws through Ø10&nbsp;mm support pads into heat-set inserts in
-  six wall gussets. Five use M3 × 25; the bottom-right x&nbsp;200 screw sits under the display
-  pocket and uses a low-head M3 driven before the panel is fitted. The gusset tops are 17&nbsp;mm
-  below the tray rim.</li>
-  <li><b>Panel fixing:</b> four outer M3 inserts on the remaining floor ring, outside the
-  192.96 × 110.76&nbsp;mm panel outline. Remove the deck first, then the panel.</li>
-  <li><b>Pi/Duo mounting:</b> the display’s four inner M2.5 standoffs now hang inside the opening.
-  There are no Ø6.5&nbsp;mm floor passages to clear.</li>
-  <li><b>Leads:</b> the 34 × 6&nbsp;mm slot at the hinge edge merges into the opening; the DSI and
-  touch tails drop straight into the tray.</li>
-  <li><b>Air flow:</b> the Ø38 fan opening is between the jack and switch at deck-local
-  <code>(80, 28.5)</code>. It pairs with the tray's Ø4 grid.</li>
+  <li><b>Display:</b> Raspberry Pi Touch Display 2, 7" (189.32 × 120.24) in a <b>190.02 × 120.94 ×
+  14.92&nbsp;mm</b> pocket with <b>R5.35</b> corners, on its own four M2.5 bosses at a
+  <b>70.71 × 140</b> pattern. The Waveshare 7inch DSI LCD (C) deck remains an opt-in part.</li>
+  <li><b>Deck fixing:</b> six M3 screws through Ø10&nbsp;mm support pads into heat-set inserts in six
+  wall gussets. Five use <b>M3 × 30</b>; the x&nbsp;200 screw under the display pocket uses a
+  low-head <b>M3 × 16</b> driven from the seat ring before the panel is fitted. The gusset tops are
+  17&nbsp;mm below the 55&nbsp;mm tray rim.</li>
+  <li><b>Print:</b> the deck exports as lower and upper halves, each on a flat cut face; glue them
+  with the panel seat kept clean.</li>
+  <li><b>Pi/Duo mounting:</b> the display’s four inner M2.5 standoffs carry the Pi 5 and NVMe Base
+  Duo; both hang through the seat opening into the tray.</li>
+  <li><b>UPS:</b> Waveshare UPS Module 3S upside down on three M3 bosses under the hinge strip.</li>
+  <li><b>Air flow:</b> guarded Ø38 fan opening at deck-local <code>(80, 25)</code> and the tray's
+  Ø4 floor grid. The cooler and fan are optional hardware — see
+  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/AIRFLOW.md">AIRFLOW.md</a>.</li>
 </ul>
 <p class="note">
-  Source and dimensions: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R6.md">docs/R6.md</a>.
-  STL: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r6/ktemata_r6_deck.stl">ktemata_r6_deck.stl</a>.
+  Source and dimensions: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R7.md">docs/R7.md</a>.
+  STLs: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_tray.stl">tray</a>,
+  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_deck_lower.stl">deck lower</a>,
+  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_deck_upper.stl">deck upper</a>,
+  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_lid_plate.stl">lid plate</a>.
 </p>
 
 <h2>Build steps</h2>
@@ -69,20 +71,20 @@
 <h3>01–02 — Parts check and cassette print</h3>
 <p>
   Lay out the complete parts set first: Pi&nbsp;5, NVMe Base Duo and drives, UPS Module 3S with three
-  matched 18650 cells, 7inch DSI LCD (C), Rii K06 keyboard, Peli 1200, Active Cooler,
-  40&nbsp;mm fan and splitter. Check the printed tray, full-face deck and lid plate against the
-  display and board outlines before assembly.
+  matched 18650 cells, Touch Display 2 7", Rii K06 keyboard, Peli 1200, and — for the optional
+  cooling set — the Active Cooler, 40&nbsp;mm fan and splitter. Check the printed tray, deck halves
+  and lid plate against the display and board outlines before assembly.
 </p>
 <p>
-  Print the cassette floor-down as modelled. The deck uses the current R8.35 display pocket, central
-  opening and six wall-gusset screw pads; print it with the support pads on the bed. The lid plate
-  prints visible-face down. Deburr the screw holes and test-fit the heat-set inserts before assembly.
+  Print the cassette floor-down as modelled. Print the deck as its two halves, each on a flat cut
+  face, and glue them with the panel seat kept clean. The lid plate prints visible-face down.
+  Deburr the screw holes and test-fit the heat-set inserts before assembly.
 </p>
 
 <figure>
   <img src="img/start.jpg" width="444" height="402" loading="lazy"
-       alt="Prototype R6 parts laid out on a table: yellow Peli case, prototype printed tray and deck, display, keyboard, UPS Module 3S with three cells, NVMe Base Duo, PCH board, tools and fasteners.">
-  <figcaption><b>Prototype R6 parts, not the final R6.</b> This is the starting layout for the
+       alt="Prototype parts (R6 hardware) laid out on a table: yellow Peli case, prototype printed tray and deck, display, keyboard, UPS Module 3S with three cells, NVMe Base Duo, PCH board, tools and fasteners.">
+  <figcaption><b>Prototype parts (R6 hardware), not the final R7.</b> This is the starting layout for the
   prototype build; the final deck, UPS mounting and some printed parts differ. Use it as a parts
   check, not as a dimensioned assembly drawing.</figcaption>
 </figure>
@@ -107,17 +109,19 @@
   assembly goes into the cassette.</figcaption>
 </figure>
 
-<h3>04 — Cooling and deck fan</h3>
+<h3>04 — Cooling and deck fan (optional)</h3>
 <p>
-  The tray's Ø4 floor grid sits over the 8&nbsp;mm foam pad on the Peli floor. Check that the pad
-  does not block the grid, and do not assume a flow rate without measuring the cavity temperature.
+  The R7 build ships without the cooler, deck fan and case sensor; the openings, vent grid and fan
+  curve are in place. Fit them for sustained load. The tray's Ø4 floor grid sits over the 8&nbsp;mm
+  foam pad on the Peli floor; check that the pad does not block the grid, and do not assume a flow
+  rate without measuring the cavity temperature.
 </p>
 <p>
   Fit the <b>Active Cooler</b> (BOM&nbsp;27) to the Pi's component side. Mount the <b>40&nbsp;mm
   4010 fan</b> (BOM&nbsp;28) under the deck's Ø38 opening, between the jack and switch at deck-local
-  <code>(80, 28.5)</code>, with its airflow arrow pointing out through the grille. Its 32&nbsp;mm
+  <code>(80, 25)</code>, with its airflow arrow pointing out through the grille. Its 32&nbsp;mm
   hole pattern matches the deck's four Ø3.4&nbsp;mm holes; use M3&nbsp;×&nbsp;30 pan-head screws and
-  nyloc nuts if the supplied screws do not span the 13.5&nbsp;mm deck and 10&nbsp;mm fan. Plug both
+  nyloc nuts if the supplied screws do not span the 17.9&nbsp;mm deck and 10&nbsp;mm fan. Plug both
   fans into the <b>2-way JST-SH splitter</b> (BOM&nbsp;29): the Active Cooler takes the tach socket,
   and the deck fan uses 5&nbsp;V, PWM and GND with its tach open (cut it if the splitter commons all
   four pins). Route the lead inside the cassette — never across the hinge.
@@ -134,7 +138,7 @@
   1-Wire; the admin Power box shows the case temperature.
 </p>
 <p class="note">
-  Deck: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r6/ktemata_r6_deck.stl">ktemata_r6_deck.stl</a>.
+  Deck: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_deck.stl">ktemata_r7_deck.stl</a>.
   Parts: BOM&nbsp;27–30.
 </p>
 

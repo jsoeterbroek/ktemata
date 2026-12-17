@@ -1,41 +1,39 @@
 #!/usr/bin/env python3
-"""Export R5 parts to ../stl/r5 and named R6 prototypes to ../stl/r6.
+"""Export the shipped R7 set to ../stl/r7; R5 and the optional decks export on request.
 
-  python3 cad/tools/export.py                                  # the shipped R5 set
-  python3 cad/tools/export.py r5_deck                          # only some R5 parts
-  python3 cad/tools/export.py r5_lid_cover_test_dimensions     # an R5 alternative, by name
-  python3 cad/tools/export.py r6_lid_plate                     # the R6 keyboard lid prototype
-  python3 cad/tools/export.py r6_tray                          # the R6 cassette tray
-  python3 cad/tools/export.py r6_deck                          # the R6 deck, Touch Display 2 7" (default)
-  python3 cad/tools/export.py r6_deck_lower r6_deck_upper      # its two flat-printing halves
-  python3 cad/tools/export.py r6_deck_td2_5in                  # R6 deck, Touch Display 2 5"
-  python3 cad/tools/export.py r6_deck_td2_5in_lower r6_deck_td2_5in_upper  # its two halves
-  python3 cad/tools/export.py r6_deck_waveshare_7in            # the superseded Waveshare 7" deck
+  python3 cad/tools/export.py                                  # the R7 set (tray, decks, lid)
+  python3 cad/tools/export.py r7_tray                          # only some R7 parts
+  python3 cad/tools/export.py r7_deck_lower r7_deck_upper      # the two flat-printing halves
+  python3 cad/tools/export.py r7_deck_td2_5in                  # R7 deck, Touch Display 2 5"
+  python3 cad/tools/export.py r7_deck_td2_5in_lower r7_deck_td2_5in_upper  # its two halves
+  python3 cad/tools/export.py r7_deck_waveshare_7in            # the superseded Waveshare 7" deck
+  python3 cad/tools/export.py r5_deck                          # the legacy R5 parts
 
-The R5 fit template and 7" lid cover, and all R6 parts, are skipped unless named. Every export is
-binary, centred on x/y, dropped to z=0 and checked for directed-edge manifoldness.
+The optional decks and every R5 part are skipped unless named. Every export is binary, centred on
+x/y, dropped to z=0 and checked for directed-edge manifoldness.
 """
 import subprocess, struct, sys, os, tempfile
 HERE = os.path.dirname(os.path.abspath(__file__)); CAD = os.path.dirname(HERE)
 OUT_R5 = os.path.join(os.path.dirname(CAD), 'stl', 'r5')
-OUT_R6 = os.path.join(os.path.dirname(CAD), 'stl', 'r6')
+OUT_R7 = os.path.join(os.path.dirname(CAD), 'stl', 'r7')
 PARTS = {'r5_tray':'ktemata_r5_tray', 'r5_deck':'ktemata_r5_deck',
          'r5_lid_plate':'ktemata_r5_lid_plate', 'r5_lid_cover':'ktemata_r5_lid_cover',
          'r5_lid_cover_test_dimensions':'ktemata_r5_lid_cover_test_dimensions',
          'r5_lid_cover_waveshare_7in':'ktemata_r5_lid_cover_waveshare_7in',
-         'r6_lid_plate':'ktemata_r6_lid_plate',
-         'r6_tray':'ktemata_r6_tray',
-         'r6_deck':'ktemata_r6_deck',
-         'r6_deck_lower':'ktemata_r6_deck_lower',
-         'r6_deck_upper':'ktemata_r6_deck_upper',
-         'r6_deck_td2_5in':'ktemata_r6_deck_td2_5in',
-         'r6_deck_td2_5in_lower':'ktemata_r6_deck_td2_5in_lower',
-         'r6_deck_td2_5in_upper':'ktemata_r6_deck_td2_5in_upper',
-         'r6_deck_waveshare_7in':'ktemata_r6_deck_waveshare_7in'}
-# Alternatives are skipped unless named; R6 prototypes are never in the default R5 export.
-ALTERNATIVES = {'r5_lid_cover_test_dimensions', 'r5_lid_cover_waveshare_7in', 'r6_lid_plate',
-                'r6_tray', 'r6_deck', 'r6_deck_lower', 'r6_deck_upper', 'r6_deck_td2_5in',
-                'r6_deck_td2_5in_lower', 'r6_deck_td2_5in_upper', 'r6_deck_waveshare_7in'}
+         'r7_lid_plate':'ktemata_r7_lid_plate',
+         'r7_tray':'ktemata_r7_tray',
+         'r7_deck':'ktemata_r7_deck',
+         'r7_deck_lower':'ktemata_r7_deck_lower',
+         'r7_deck_upper':'ktemata_r7_deck_upper',
+         'r7_deck_td2_5in':'ktemata_r7_deck_td2_5in',
+         'r7_deck_td2_5in_lower':'ktemata_r7_deck_td2_5in_lower',
+         'r7_deck_td2_5in_upper':'ktemata_r7_deck_td2_5in_upper',
+         'r7_deck_waveshare_7in':'ktemata_r7_deck_waveshare_7in'}
+# Skipped unless named: the legacy R5 set and the optional R7 decks.
+ALTERNATIVES = {'r5_tray', 'r5_deck', 'r5_lid_plate', 'r5_lid_cover',
+                'r5_lid_cover_test_dimensions', 'r5_lid_cover_waveshare_7in',
+                'r7_deck_td2_5in', 'r7_deck_td2_5in_lower', 'r7_deck_td2_5in_upper',
+                'r7_deck_waveshare_7in'}
 
 def read_ascii(path):
     tris, cur = [], []
@@ -72,7 +70,7 @@ if unknown:
 for part, fname in PARTS.items():
     if not args and part in ALTERNATIVES: continue
     if args and part not in args: continue
-    out_dir = OUT_R6 if part.startswith('r6_') else OUT_R5
+    out_dir = OUT_R7 if part.startswith('r7_') else OUT_R5
     os.makedirs(out_dir, exist_ok=True)
     with tempfile.TemporaryDirectory() as td:
         tmp = os.path.join(td, 'p.stl')

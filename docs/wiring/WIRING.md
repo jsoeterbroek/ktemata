@@ -1,12 +1,12 @@
-# Ktemata wiring — R6
+# Ktemata wiring — R7
 
-The R6 build is a 3S pack, 12.6 V charging, the **Waveshare UPS Module 3S**, a Pi 5 and the
+The R7 build is a 3S pack, 12.6 V charging, the **Waveshare UPS Module 3S**, a Pi 5 and the
 **Raspberry Pi Touch Display 2, 7"**. This page is the assembly record; verify pinouts against the
 parts and the hardware as received before connecting or powering anything.
 
-## R6 assembly rules
+## R7 assembly rules
 
-Build the R6 system on the prototyping board with the Dupont jumpers (BOM 20). The custom PCH is a
+Build the R7 system on the prototyping board with the Dupont jumpers (BOM 20). The custom PCH is a
 separate build with its own rules below.
 
 1. **Pack and charging.** Three matched cells in 3S, with 12.6 V / 2 A charge equipment. Keep the
@@ -26,17 +26,18 @@ separate build with its own rules below.
    32/33) plus a ground pin; the header's 3.3 V and 5 V pins stay open. Enable
    `dtoverlay=i2c2-pi5,pins_12_13`, confirm the INA219 answers at `0x41` with `sudo i2cdetect -y 2`,
    then install the tray monitor with `sudo ./scripts/UPS_3S/install.sh --i2c-bus 2`.
-6. **Display software.** The Waveshare panel is not the automatically configured Touch Display 2.
-   Validate the R6 overlay and touch operation on the intended Ubuntu release before final assembly.
+6. **Display software.** The default Touch Display 2 7" is auto-detected; only the Waveshare deck
+   variant needs its overlay (`dtoverlay=vc4-kms-dsi-waveshare-panel,7_0_inchC,i2c1`). Validate the
+   overlay and touch operation on the intended Ubuntu release before final assembly.
 7. **First power-up.** With the Pi disconnected, verify the pack and regulated outputs, then confirm
    the UPS gauge at `0x41` once the Pi is connected. Repeat the undervoltage check under load.
 8. **Proposal gate.** The UPS, display, spacer stack and thermal design still require the bench and fit
-   gates in [`R6.md`](../R6.md).
+   gates in [`R7.md`](../R7.md).
 
-Cooling and case sensing are not part of R6. The R7 design and its installer setup are in
-[`AIRFLOW.md`](../AIRFLOW.md).
+Cooling and case sensing are optional in R7: the deck opening, tray vent grid and fan curve exist,
+the hardware does not. The design and its installer setup are in [`AIRFLOW.md`](../AIRFLOW.md).
 
-## R6 PCH assembly rules
+## R7 PCH assembly rules
 
 The PCH is a passive carrier — no conversion, no fuse, no protection, no monitoring of its own. The
 practice is here; confirm the header pinout against the built board.

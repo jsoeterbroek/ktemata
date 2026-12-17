@@ -92,7 +92,7 @@ module r5_box(x0, y0, x1, y1, z, h) translate([x0, R5_L - y1, z]) cube([x1 - x0,
 // (https://www.pelican.com/us/en/product/cases/<model>), not estimates:
 //   1200   9.31 x 7.13 x 4.12 in, lid 1.19, bottom 2.93   (236.5 x 181.1 / 30.2 / 74.4 mm)
 //   1400  11.81 x 8.87 x 5.18 in, lid 1.18, bottom 4.00   (300.0 x 225.3 / 30.0 / 101.6 mm)
-// The R40/R60 Ruck cases cannot host this build: their whole interior is ~48 / 75 mm, so the
+// The R40/R70 Ruck cases cannot host this build: their whole interior is ~48 / 75 mm, so the
 // lid is shallower than the 14.92 mm display plus plate and the base is shallower than the cell
 // stack. See docs/R5.md. r5 has no air-quality sensor.
 HOST = is_undef(HOST) ? "1200" : HOST;
@@ -669,26 +669,37 @@ assert(sqrt((R5_BTN_X-R5_CHG_X)^2 + (R5_BTN_Y-R5_CHG_Y)^2)
 
 module rrect(w, h, r) offset(r=r) offset(delta=-r) square([w, h]);
 
-// ---------------- r6 prototype: keyboard lid plate ----------------
-// R6 moves the main display into the cassette; this plate carries only the K06. Drawing coordinates
+// ---------------- r7 prototype: keyboard lid plate ----------------
+// R7 moves the main display into the cassette; this plate carries only the K06. Drawing coordinates
 // and the measured keyboard position stay shared with the R5 deck so the paint probe and this plate
 // cannot drift apart. z = 0 is the rear/tape face, z = 15 the visible front. Print visible-front
 // down; export.scad performs that flip.
-R6_LID_W = COVER_W;
-R6_LID_L = COVER_L;
-R6_LID_R = COVER_R;
-R6_LID_T = 15.0;                       // 4 mm behind the K06 + its 11 mm body, keys flush
-R6_LID_KB_SEAT_Z = 4.0;                // K06 underside above the rear/tape datum
-// R6's default full-face deck sits on the tray bosses at z 53 and is 17.92 mm thick (Touch Display 2,
-// 7" boss depth plus the 3 mm seat), so the glass and the deck's top face are 5.92 mm proud of the
-// tray's 65 mm rim: 70.92 mm above the host floor.
-R6_BASE_GLASS_Z = 70.92;
-R6_CLOSED_CLEAR = HOST_BOT + HOST_LID - R6_LID_T - R6_BASE_GLASS_Z;
-assert(R6_LID_KB_SEAT_Z + KB_BODY[2] == R6_LID_T,
-       "R6 keyboard seat + 11 mm body must equal the plate's visible front");
-assert(R6_LID_T + 4 <= HOST_LID,
-       str("host ", HOST, ": R6 lid plate + service clearance needs ", R6_LID_T + 4,
+R7_LID_W = COVER_W;
+R7_LID_L = COVER_L;
+R7_LID_R = COVER_R;
+R7_LID_T = 15.0;                       // 4 mm behind the K06 + its 11 mm body, keys flush
+R7_LID_KB_SEAT_Z = 4.0;                // K06 underside above the rear/tape datum
+// R7's default full-face deck sits on the tray bosses 12 mm under the rim and is 17.92 mm thick
+// (Touch Display 2, 7" boss depth plus the 3 mm seat), so the glass and the deck's top face finish
+// 5.92 mm proud of the rim. Height is measured from the host floor, which is why the 8 mm foam pad
+// counts: the tray underside is R7_PAD above the floor, not on it.
+// Was 65 (glass at 8 + 65 + 5.92 = 78.92): the deck 4.5 mm PROUD of the 74.4 mm base rim is what
+// stopped the lid from closing. The rim now finishes at 63, the deck at 68.92, 5.48 mm under the rim.
+R7_TRAY_H = 55;                        // tray underside -> rim (r7_tray.scad's R7T_H)
+R7_PAD = 8;                            // closed-cell foam under the tray
+R7_DECK_Z = R7_TRAY_H - 12;            // 43, deck underside, tray coordinates
+R7_BASE_GLASS_Z = R7_DECK_Z + 17.92;   // 60.92 above the tray underside, 68.92 above the host floor
+R7_GLASS_HOST_Z = R7_PAD + R7_BASE_GLASS_Z;
+R7_CLOSED_CLEAR = HOST_BOT + HOST_LID - R7_LID_T - R7_GLASS_HOST_Z;
+// The deck has to pass under the base rim, or the lid lands on the display instead of the seal.
+assert(R7_GLASS_HOST_Z <= HOST_BOT - 1,
+       str("host ", HOST, ": R7 deck top at ", R7_GLASS_HOST_Z,
+           " mm is above the ", HOST_BOT, " mm base interior: shorten the tray"));
+assert(R7_LID_KB_SEAT_Z + KB_BODY[2] == R7_LID_T,
+       "R7 keyboard seat + 11 mm body must equal the plate's visible front");
+assert(R7_LID_T + 4 <= HOST_LID,
+       str("host ", HOST, ": R7 lid plate + service clearance needs ", R7_LID_T + 4,
            " mm, lid is ", HOST_LID));
-assert(R6_CLOSED_CLEAR >= 5,
-       str("host ", HOST, ": only ", R6_CLOSED_CLEAR,
-           " mm between the R6 keyboard face and cassette display glass"));
+assert(R7_CLOSED_CLEAR >= 5,
+       str("host ", HOST, ": only ", R7_CLOSED_CLEAR,
+           " mm between the R7 keyboard face and cassette display glass"));
