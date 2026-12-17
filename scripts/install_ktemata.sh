@@ -258,7 +258,7 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
   2. checks the Pi, display, UPS Module 3S gauge, RTC, storage and network
   3. updates the system (apt update + full-upgrade) unless --no-update
   4. installs ktemata-reader unless --no-gui, plus a Ktemata Library Firefox icon on
-     :$SERVICE_PORT, and the desktop admin icon if the ktemata-kiwix admin is installed
+     :
   5. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
   8. adds the Waveshare 7inch DSI LCD (C) overlay only with --display-overlay
   8b. sets the Pi 5 fan curve unless --no-fan-curve
