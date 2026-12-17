@@ -296,9 +296,17 @@ R5_OLED_PCB = [R5_OLED_BOARD[0] + 2*R5_OLED_PCB_CLR,   // 38.3
 R5_OLED_GLASS_Y = (R5_OLED_BOARD[1] - R5_OLED_GLASS[1])/2; // 5.35, centred on the pcb
 R5_OLED_WIN = [R5_OLED_GLASS[0] + 2*R5_OLED_WIN_CLR,   // 36.8
                R5_OLED_GLASS[1] + 2*R5_OLED_WIN_CLR];  // 25.3
+// The button's centre is pinned to the HAT (B)/Pi channel (see the button block below), so it does
+// not move with the host. The OLED is centred on the deck only while that still leaves the spot
+// face clear; on a wider host the centred pocket would run under the button, so the pocket is
+// pulled left until its edge stops 0.5 mm short of the spot face. On the 1200 the centred value is
+// the smaller one, so the layout is unchanged.
+R5_OLED_BTN_X    = 144.5;              // centre, in the HAT/Pi channel
+R5_OLED_BTN_CB_D = 16;                 // spot face that takes the nut, on the underside
 // centred between the keyboard pocket and the hinge-side edge: the keyboard owns y > R5_KB_Y0,
 // so the free band is the 100 mm strip between the Pi keep-out and the pocket
-R5_OLED_X0 = (R5_W - R5_OLED_PCB[0])/2;
+R5_OLED_X0 = min((R5_W - R5_OLED_PCB[0])/2,
+                 R5_OLED_BTN_X - R5_OLED_BTN_CB_D/2 - 0.51 - R5_OLED_PCB[0]);
 R5_OLED_Y0 = (R5_KB_Y0 - R5_OLED_PCB[1])/2 + 4;        // centred in the free band, nudged to the pocket
 R5_OLED_WIN_X0 = R5_OLED_X0 + (R5_OLED_PCB[0] - R5_OLED_WIN[0])/2;
 R5_OLED_WIN_Y0 = R5_OLED_Y0 + R5_OLED_PCB_CLR + R5_OLED_GLASS_Y - R5_OLED_WIN_CLR;
@@ -437,11 +445,10 @@ assert(R5_INSET >= 1, "the deck bosses must overlap the wall by at least 1 mm");
 // are 4.5 mm lower - so it may reach over the Pi's x; what it must not touch is the OLED pcb
 // pocket in that same underside (ends x 135.9, y 37..73.5). That is what sets the 16 mm width:
 // the spot face has to contain the button's nut (measure yours; 16 mm fits the M12 nuts these
-// switches ship with) and clear the pocket by >= 0.5 mm.
-R5_OLED_BTN_X     = 144.5;             // centre, in the HAT/Pi channel
+// switches ship with) and clear the pocket by >= 0.5 mm. R5_OLED_BTN_X and R5_OLED_BTN_CB_D are
+// declared with the OLED above, because the pocket's x depends on them on a wider host.
 R5_OLED_BTN_Y     = R5_OLED_WIN_Y0 + R5_OLED_WIN[1]/2;   // centred on the OLED window
 R5_OLED_BTN_D     = 12.2;              // M12x0.75 thread + print clearance
-R5_OLED_BTN_CB_D  = 16;                // spot face that takes the nut, on the underside
 R5_OLED_BTN_CB_T  = 2.0;               // its depth: leaves 2.5 mm of plate, under the 3.0 limit
 R5_OLED_BTN_BODY  = 14;                // barrel + terminals below the nut (stand-in only)
 assert(R5_DECK_T - R5_OLED_BTN_CB_T <= 3.0,

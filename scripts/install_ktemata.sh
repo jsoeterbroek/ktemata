@@ -67,15 +67,19 @@ WITH_CUSTOM_INDEX=true
 # when run by hand from the desktop.
 WITH_ARTWORK=true
 ARTWORK_SERVICE=ktemata-artwork
-# r5 uses the Waveshare 7inch DSI LCD (C); its overlay must be in config.txt or the panel stays
-# dark. --no-display-overlay is for the r4 Touch Display 2 build (auto-detected).
-WITH_DISPLAY_OVERLAY=true
+# The Waveshare 7inch DSI LCD (C) needs its overlay in config.txt or the panel stays dark. R7's
+# default Touch Display 2 7" is auto-detected, so the overlay is OPT-IN: --display-overlay.
+# --no-display-overlay is kept as the explicit off.
+WITH_DISPLAY_OVERLAY=false
 DISPLAY_OVERLAY="dtoverlay=vc4-kms-dsi-waveshare-panel,7_0_inchC,i2c1"
 # Optional Pi 5 UPS wiring on GPIO12/13 (physical pins 32/33), exposed as Linux I2C bus 2.
 UPS_I2C_ALT_PINS=${UPS_I2C_ALT_PINS:-false}
 UPS_I2C_OVERLAY="dtoverlay=i2c2-pi5,pins_12_13"
-DISPLAY_MODE=${DISPLAY_MODE:-1024x600M}
-# The vendor Brightness app is a Qt5 GUI; --no-brightness or --no-gui skips it.
+# Console mode for --rotate. Empty follows the selected panel: 1024x600M with the Waveshare
+# overlay, 720x1280M for the Touch Display 2.
+DISPLAY_MODE=${DISPLAY_MODE:-}
+# The vendor Brightness app is a Qt5 GUI for the Waveshare panel, so it is installed only with
+# --display-overlay. --no-brightness or --no-gui skips it.
 WITH_BRIGHTNESS=true
 BRIGHTNESS_URL="https://files.waveshare.com/wiki/common/Brightness.zip"
 WITH_UPDATE=true
@@ -195,9 +199,10 @@ ${C_BOLD}OPTIONS${C_OFF}
                          $NOMAD_STORAGE_PATH/zim) and installs no host Kiwix.
       --no-service       Install the packages only; do not create/enable the service.
       --no-artwork       Do not install the wallpaper/boot-splash unit at graphical.target.
+      --display-overlay  Add the Waveshare 7inch DSI LCD (C) overlay to config.txt. Opt-in:
+                         the R7 default Touch Display 2, 7" is auto-detected.
       --no-display-overlay
-                         Do not add the Waveshare 7inch DSI LCD (C) overlay to config.txt
-                         (for the r4 Touch Display 2 build, which is auto-detected).
+                         Leave config.txt's panel overlay alone (the default).
       --ups-i2c-alt-pins Add dtoverlay=i2c2-pi5,pins_12_13 for the UPS on Pi 5 GPIO12/13
                          (physical pins 32/33, Linux bus 2). Opt-in; reboot to apply.
       --no-brightness    Do not install the Waveshare Brightness app (Qt5 GUI).
@@ -274,12 +279,12 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
   6a. writes and enables $ADMIN_SERVICE.service: the library admin on :$ADMIN_PORT,
       for uploading and deleting ZIM files and controlling kiwix-serve unless --no-admin
   7. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
-  8. adds the Waveshare 7inch DSI LCD (C) overlay unless --no-display-overlay
+  8. adds the Waveshare 7inch DSI LCD (C) overlay only with --display-overlay
   8b. sets the Pi 5 fan curve unless --no-fan-curve
   8c. enables 1-Wire for the DS18B20 case sensor unless --no-case-temp
   9. optionally enables UPS I2C on Pi 5 GPIO12/13 (--ups-i2c-alt-pins), and installs the
      numbered UPS desktop tray unless --no-gui
- 10. installs the Waveshare Brightness app unless --no-brightness / --no-gui
+ 10. installs the Waveshare Brightness app with --display-overlay unless --no-brightness / --no-gui
  11. optionally sets display rotation, autologin, kiosk, RTC charging and networking
      (including the desktop Wi-Fi mode switcher unless --no-wifi-switch)
  12. optionally installs the offline AI (--ai) — see OFFLINE_AI.md
@@ -887,10 +892,14 @@ setup_rotation() {
         return 0
     fi
 
-    # The Waveshare panel is 1024x600 natively; rotate= is clockwise degrees, console only.
-    local want="video=DSI-1:$DISPLAY_MODE@60,rotate=$deg"
+    # rotate= is clockwise degrees, console only. The mode follows the panel unless set.
+    local mode=${DISPLAY_MODE:-}
+    if [ -z "$mode" ]; then
+        if $WITH_DISPLAY_OVERLAY; then mode=1024x600M; else mode=720x1280M; fi
+    fi
+    local want="video=DSI-1:$mode@60,rotate=$deg"
     if grep -q 'video=DSI-1:' "$cmdline"; then
-        if grep -q "video=DSI-1:$DISPLAY_MODE@60,rotate=$deg\b" "$cmdline"; then
+        if grep -q "video=DSI-1:$mode@60,rotate=$deg\b" "$cmdline"; then
             log_ok "already set to $deg deg clockwise"
             return 0
         fi
@@ -2678,7 +2687,7 @@ EOF
 # Add the Waveshare DSI overlay to config.txt. The panel is not auto-detected on the Pi 5, so
 # without this it stays dark. Idempotent, one live line, backup kept once.
 setup_display_overlay() {
-    $WITH_DISPLAY_OVERLAY || { log_stage "Display overlay"; log_info "skipped (--no-display-overlay)"; return 0; }
+    $WITH_DISPLAY_OVERLAY || { log_stage "Display overlay"; log_info "skipped (Touch Display 2 is auto-detected; --display-overlay for the Waveshare panel)"; return 0; }
     log_stage "Display overlay"
 
     local cfg="${CONFIG_TXT:-/boot/firmware/config.txt}"
@@ -2741,6 +2750,11 @@ setup_display_overlay() {
 # /sys/class/backlight/*/brightness once the DSI overlay is loaded.
 install_brightness() {
     $WITH_BRIGHTNESS || { log_stage "Brightness app"; log_info "skipped (--no-brightness)"; return 0; }
+    if ! $WITH_DISPLAY_OVERLAY; then
+        log_stage "Brightness app"
+        log_info "skipped (Waveshare panel only; add --display-overlay)"
+        return 0
+    fi
     if ! $WITH_GUI; then
         log_stage "Brightness app"
         log_info "skipped (--no-gui; it is a desktop app)"
@@ -2967,6 +2981,7 @@ main() {
             --no-custom-index) CUSTOM_INDEX=""; WITH_CUSTOM_INDEX=false ;;
             --library)       LIBRARY=${2:?--library takes host or nomad}; shift ;;
             --no-artwork)    WITH_ARTWORK=false ;;
+            --display-overlay) WITH_DISPLAY_OVERLAY=true ;;
             --no-display-overlay) WITH_DISPLAY_OVERLAY=false ;;
             --ups-i2c-alt-pins) UPS_I2C_ALT_PINS=true ;;
             --no-brightness) WITH_BRIGHTNESS=false ;;

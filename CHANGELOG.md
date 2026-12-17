@@ -3,6 +3,18 @@
 Notable changes to the Ktemata case, CAD and device image. Dates are ISO 8601.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased] — 2026-12-17
+
+### Fixed
+
+- **Installer targeted the Waveshare panel by default.** R7's Touch Display 2 is auto-detected, so
+  the Waveshare overlay is now opt-in (`--display-overlay`); `--no-display-overlay` remains as the
+  explicit off. The Waveshare Brightness app follows the same flag, and `--rotate` uses the panel's
+  own console mode (720 × 1280 for the Touch Display 2, 1024 × 600 for the Waveshare).
+- **`HOST="1400"` failed on the shared OLED pocket.** The pocket was always centred on the deck,
+  so on a wider host it ran under the fixed button spot face. It is now pulled left only when the
+  centred position collides; the 1200 layout is unchanged and every R7 part builds for the 1400.
+
 ## [R7] — 2026-12-17
 
 ### Fixed
