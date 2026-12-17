@@ -9,128 +9,30 @@ password `ktemata`, ssh-server enabled**. Nothing here needs a second account, a
 existing user's password.
 
 ```bash
-sudo ./scripts/install_ktemata.sh                  # update, install Kiwix + Ktemata landing page
-sudo ./scripts/install_ktemata.sh --no-custom-index # keep the stock Kiwix landing page
+sudo ./scripts/install_ktemata.sh                  # device: OS, display, power, network, desktop
 sudo ./scripts/install_ktemata.sh --rotate left    # + turn the Touch Display 2 90° left
-sudo ./scripts/install_ktemata.sh --sample         # + fetch one small ZIM to test with
 ./scripts/install_ktemata.sh --dry-run             # show the commands, change nothing
 ```
+
+The ZIM server, admin and AI are a second project; install them after this script (see below).
 
 Inspired by [`after-effects`](https://github.com/tprasadtp/ubuntu-post-install) but deliberately small: one
 file, no YAML config, no whiptail menu. Idempotent — safe to re-run. The install confirmation is skipped when
 an existing host installation is detected; a fresh installation still asks before changing the system.
 
-## Library admin (port 8081)
+## Library, admin and AI (separate project)
 
-Kiwix is a reader, not a file manager. The installer adds a small admin page for the part you
-cannot do from the kiosk: putting archives in, taking them out, and kicking the index.
-
-```
-http://<device>:8081/          # e.g. http://10.10.10.1:8081/ on the hotspot
-```
-
-The installer also adds a **Ktemata Admin** desktop shortcut, like the Reader and Wi-Fi icons. It
-opens `http://127.0.0.1:8081/` in a new Firefox window (or the default browser via `xdg-open`);
-sign in with the credentials from `/etc/ktemata/admin.conf`. The header also has a dark/light
-theme button; the choice is kept in the browser.
-
-It lists every `*.zim` with its size, mtime and whether the current `library.xml` knows it, and
-shows a **Storage & archives** box (filesystem use plus archive count/size) and a **Power &
-display** box (on power or on battery, battery percentage, estimated runtime when discharging, and
-a **0–100 % backlight slider** for the Touch Display 2). It can:
-
-- **upload** archives by drag-and-drop. Transfers are chunked (8 MiB) and resumable: an interrupted
-  upload leaves `<name>.zim.part`, and dropping the same file again continues where it stopped.
-  The archive is renamed into place only after the last chunk, so a half file is never served.
-  The first bytes must be a ZIM header, and the free-space check runs before any data is written.
-- **delete** an archive, or discard an interrupted upload.
-- **start, stop and restart** `kiwix.service`, with its state in the header.
-- **rebuild the index**: runs `/usr/local/bin/kiwix-library` (the same helper `kiwix.service`
-  uses as `ExecStartPre`) and restarts `kiwix-serve`. The page flags a stale index — archives on
-  disk that are not in `library.xml`, or entries whose files are gone — and offers the rebuild.
-
-Uploading or deleting a file does **not** publish it by itself: kiwix-serve reads `library.xml`
-at start, so use *Rebuild index & restart*. That is deliberate — a large upload should not
-restart the library while someone is reading.
-
-### Credentials and exposure
-
-The page can destroy the library, so it is not anonymous:
+The ZIM server, the browser admin on :8081 and the optional offline AI live in
+[`ktemata-kiwix`](https://github.com/jsoeterbroek/ktemata-kiwix). This device installer no
+longer installs them. After it finishes:
 
 ```bash
-sudo cat /etc/ktemata/admin.conf     # KTEMATA_ADMIN_USER=ktemata, KTEMATA_ADMIN_PASSWORD=...
+git clone https://github.com/jsoeterbroek/ktemata-kiwix.git
+cd ktemata-kiwix && sudo ./scripts/install_kiwix.sh
 ```
 
-The password is generated once on first install (36 hex characters) and kept on re-runs. HTTP
-Basic auth protects every route. The unit runs as root because it writes `/srv/kiwix/zim`,
-rebuilds `/var/lib/kiwix/library.xml` and writes the panel backlight under
-`/sys/class/backlight`; `ProtectSystem=strict` keeps the rest of the disk read-only (only
-`ProtectKernelTunables` is off, for that backlight write), and the password file is mode 0600.
-
-There is **no TLS**. A password and ZIM payload cross the network in the clear. Keep the admin
-page on the hotspot or a trusted LAN, or bind it to loopback and use an SSH tunnel:
-
-```bash
-sudo ss -ltnp | grep 8081                                   # what is listening
-sudo ./scripts/install_ktemata.sh --admin-bind 127.0.0.1  # loopback only
-# then, on a laptop: ssh -L 8081:127.0.0.1:8081 ktemata@<device>
-# and open http://127.0.0.1:8081/
-```
-
-`--no-admin` skips the page entirely; `--admin-user` and `--admin-pass` set the login (8+
-characters). To rotate the password, edit `/etc/ktemata/admin.conf` and
-`sudo systemctl restart ktemata-admin`.
-
-The server is [`scripts/ktemata-admin.py`](../scripts/ktemata-admin.py), standard
-library only, no framework:
-
-```bash
-python3 scripts/ktemata-admin.py --zim-dir /srv/kiwix/zim \
-    --state-dir /var/lib/kiwix --auth-file /etc/ktemata/admin.conf   # foreground, :8081
-```
-
-Without a credentials file it refuses to bind beyond `127.0.0.1`.
-
-If the optional [offline AI](OFFLINE_AI.md) is installed and indexed, the page also has an
-**Ask** form that answers from the documents under `/var/lib/kiwix` and the library directories,
-or from a selected KiwixRAG-indexed ZIM.
-
-## Kiwix landing page
-
-The host install uses a Ktemata-branded library page by default. The page is self-contained: it
-reads `/catalog/v2/entries`, lists the books, and filters titles, summaries, languages,
-categories and tags in the browser. It has no external assets, so it works on the offline device.
-
-![Ktemata custom Kiwix landing page on the Pi](media/kiwix-index.png)
-
-*Live on the Pi with the 432-volume library; the page reads the device catalog through
-`/catalog/v2/entries`.*
-
-The installer copies the page to `/usr/local/share/ktemata/kiwix-index.html` and starts
-`kiwix-serve` with `--customIndex=...`; it restarts `kiwix.service` after rewriting the unit, so a
-re-run applies a changed page. Use `--no-custom-index` for the stock Kiwix page, or
-`--custom-index FILE` to install your own HTML page instead. The option is ignored with
-`--library nomad`, which serves its own Kiwix container.
-
-## Offline AI (optional)
-
-The local assistant is a separate install because it downloads models and changes the memory and
-thermal profile. See [OFFLINE_AI.md](OFFLINE_AI.md) for models, limits and the ZIM caveat.
-
-```bash
-sudo ./scripts/install_ai.sh --yes
-# or let the main installer delegate to it
-sudo ./scripts/install_ktemata.sh --ai
-```
-
-It indexes `/var/lib/kiwix` and `/srv/kiwix/zim` by default (text, Markdown, HTML, XML, PDF, EPUB,
-DOCX, ODT), answers with `ktemata-ai ask "..."`, and adds one **Ask** form with a Documents/ZIM
-source selector plus the **AI index** column to the admin page. ZIM archives are skipped by the
-normal document ingest. KiwixRAG is installed for them: build a vector index with
-`make rag ZIM=FILE` in [Alexandria](https://github.com/jsoeterbroek/alexandria), then copy the
-index directory in; the **AI index** column in the admin archive table shows which archives have one.
-Ask with `ktemata-ai zim-ask --zim FILE "..."` or select a ZIM in the admin **Ask** form. KiwixRAG
-is by [brunuff](https://github.com/brunuff/KiwixRAG); see [OFFLINE_AI.md](OFFLINE_AI.md).
+That script creates `/srv/kiwix/zim`, writes `kiwix.service` on :8080 and the admin on
+:8081, and takes `--sample` and `--ai`. The hotspot below serves that library.
 
 ## Library hotspot
 
@@ -357,10 +259,7 @@ hciconfig -a 2>/dev/null           # nothing
 | 1 | Platform check: Debian/Ubuntu derivative, warns on untested arch | — |
 | 2 | **Hardware checks** — see below; runs *before* anything is changed | `--no-hwtest`, `--hwtest-only`, `--strict` |
 | 3 | **System update**: `apt-get update` then a non-interactive `full-upgrade` (keeps existing conffiles) | `--no-update` |
-| 4 | Install `kiwix-tools`, `curl`, `ca-certificates`, Git, Python venv/pip for Ktemata Reader, Firefox for the library icon, `i2c-tools` for the hardware report and `util-linux-extra` (provides `hwclock` on Debian 12+) | `--no-gui` skips the reader prerequisites; `--library nomad` skips Kiwix packages |
-| 5 | Create `/srv/kiwix/zim` and the `kiwix` system user | `--library nomad` skips this |
-| 6 | Write and enable `kiwix.service` (`kiwix-serve` on :8080) with the Ktemata welcome page | `--no-service`; `--no-custom-index`; `--custom-index FILE`; `--library nomad` skips it |
-| 6a | Write and enable `ktemata-admin.service` — the library admin on :8081, plus a **Ktemata Admin** desktop shortcut — see above | `--no-admin`; `--library nomad` and `--no-service` skip it |
+| 4 | Install `curl`, `ca-certificates`, Git, Python venv/pip for Ktemata Reader, Firefox for the library icon, `i2c-tools` for the hardware report and `util-linux-extra` (provides `hwclock` on Debian 12+) | `--no-gui` skips the reader prerequisites |
 | 6b | Clone/update **Ktemata Reader** and install it in the desktop user's environment; then write the **Ktemata Library** icon (`firefox --kiosk http://127.0.0.1:8080/`) — after the reader, which deletes an older copy of that shortcut | `--no-gui` skips it; works with host and NOMAD libraries; no icon when Firefox is absent |
 | 6c | **Write and enable `ktemata-artwork.service`**: wallpaper + boot splash at `graphical.target` — see [ARTWORK.md](ARTWORK.md) | `--no-artwork` |
 | 6d | **Optionally add the Waveshare 7inch DSI LCD (C) overlay** (`vc4-kms-dsi-waveshare-panel,7_0_inchC,i2c1`) and ensure `vc4-kms-v3d`. The R7 default Touch Display 2 is auto-detected and needs no overlay | `--display-overlay` (opt-in); the default leaves `config.txt` alone |
@@ -373,7 +272,7 @@ hciconfig -a 2>/dev/null           # nothing
 | 12b | **Optionally disables the Wi-Fi and Bluetooth radios in the firmware** — see below | `--no-radio` |
 | 13 | **Optionally serves the library over its own Wi-Fi AP**, with a captive portal on :80 that sends clients to `kiwix-serve` on :8080 — see below | `--hotspot` |
 | 13b | **Install the desktop Wi-Fi mode switch** (`ktemata-wifi-mode`: client / access point / off) — see above | `--no-wifi-switch`, `--no-gui`, `--no-radio`; skipped without NetworkManager |
-| 14 | Optionally download a sample ZIM and confirm the server answers | `--sample` |
+| 14 | Confirm the library answers if one is installed | — |
 
 The wallpaper and the early boot splash are installed as a **one-shot unit at `graphical.target`**
 (runlevel 5), not executed here: applying the wallpaper needs the desktop user's session bus, and doing that
@@ -381,10 +280,9 @@ from a text console is what used to hang this script. `ktemata-artwork.service` 
 waits for the session, or apply it immediately from the desktop with
 [`scripts/desktop-artwork.sh`](../scripts/desktop-artwork.sh) — see [ARTWORK.md](ARTWORK.md).
 
-With **`--library nomad`** the Kiwix packages, `/srv/kiwix/zim`, `kiwix.service` and `--sample` are
-skipped: the library belongs to the Project NOMAD stack. The hardware report follows the active
-library directory (`${NOMAD_STORAGE_PATH}/zim` in that mode). See
-[Host Kiwix or NOMAD](#host-kiwix-or-nomad).
+With **`--library nomad`** the reader and kiosk point at the Project NOMAD stack
+(`${NOMAD_STORAGE_PATH}/zim`); this installer never starts a host library either way.
+The hardware report follows the active library directory.
 
 The update runs **first** so the later package install needs no second upgrade pass, and a fresh image does
 not get a Kiwix build that is already superseded.
@@ -697,112 +595,14 @@ What it does on start:
 A missing server is **not** fatal: the browser shows an error page and the log says why, which beats a
 window that never appears.
 
-## Host Kiwix or NOMAD
-
-Choose **one** library front end:
-
-| `--library` | What runs | Library path | Ports |
-|---|---|---|---|
-| `host` (default) | `kiwix.service` on the Pi; `kiwix-tools` + desktop app installed | `/srv/kiwix/zim` | `8080` |
-| `nomad` | nothing on the host; the NOMAD stack serves it | `${NOMAD_STORAGE_PATH}/zim` (default `/opt/project-nomad/storage/zim`) | NOMAD admin `8080`, Kiwix `8090` |
-
-Facts about the NOMAD side (checked against the fork's service seeder): `nomad_admin` publishes
-**:8080**; NOMAD's Kiwix service is the container `ghcr.io/kiwix/kiwix-serve:3.8.1`, publishes
-**:8090**, binds `${NOMAD_STORAGE_PATH}/zim` as `/data`, and serves `/data/kiwix-library.xml` with
-`--monitorLibrary`. The NOMAD **installer** installs only the Command Center; Kiwix is added from
-the Command Center after setup.
-
-Install NOMAD with its own installer first — see [Project NOMAD](#project-nomad-optional). This
-script never writes to `/opt/project-nomad`.
-
-Consequences:
-
-- The host `kiwix-serve` must not run together with NOMAD: both want **:8080**. `--library nomad`
-  avoids the clash by not installing the host stack at all.
-- The two ZIM directories are different. `--library nomad` makes the hardware check read
-  `${NOMAD_STORAGE_PATH}/zim`, not `/srv/kiwix/zim`.
-- `--sample` is skipped in `nomad` mode; add content in the NOMAD Command Center.
-- The kiosk still opens `http://localhost:8080`, which is the NOMAD admin in this mode (the
-  Information Library is a page inside it; the raw Kiwix UI is on :8090).
-
-```bash
-sudo ./scripts/install_ktemata.sh --library nomad
-```
-
-## kiwix-serve
-
-Only installed with `--library host` (the default). The unit runs as the unprivileged `kiwix` user
-and is hardened (`NoNewPrivileges`, `ProtectSystem=strict`, read-only library).
-
-It serves through a **library XML**, not a glob:
-
-```ini
-ConditionPathExists=/srv/kiwix/zim
-StateDirectory=kiwix
-TimeoutStartSec=1800
-ExecStartPre=/usr/local/bin/kiwix-library "/srv/kiwix/zim" "/var/lib/kiwix/library.xml"
-ExecStart=/bin/sh -c 'if [ -f "/var/lib/kiwix/library.xml" ]; then exec kiwix-serve --library …; fi; exit 0'
-```
-
-Why: **systemd does not run `ExecStart` through a shell**, so a bare `/srv/kiwix/zim/*.zim` arrives at
-kiwix-serve as the literal string and it exits 1:
-
-```
-Unable to add the ZIM file '/srv/kiwix/zim/*.zim' to the internal library.
-```
-
-`--library` takes an XML listing instead. `kiwix-library` (installed to `/usr/local/bin`) rebuilds that XML
-when needed; dropping in an archive and restarting is enough. It stores a SHA-256 fingerprint of every
-ZIM's path, size and modification time in `/var/lib/kiwix/library.xml.inputs.sha256`. If that fingerprint
-and the existing XML are intact, the service skips re-indexing. Full content hashes are deliberately not
-used because they would read every multi-gigabyte archive on each start. Removing all ZIMs clears the XML.
-
-`kiwix-manage` does the listing when the inputs change. The XML is written to `/var/lib/kiwix/library.xml`;
-systemd's `StateDirectory=kiwix` keeps that path writable while `/srv/kiwix/zim` remains read-only to the
-service. Indexing hundreds of archives can take several minutes; `TimeoutStartSec=1800` prevents systemd
-from repeatedly killing and restarting that work. While the unit is `activating (start-pre)`, port 8080 is
-not expected to be listening.
-
-The condition is on the **directory**, not the XML: a `ConditionPathExists` on the XML would also suppress
-`ExecStartPre`, so the library could never be created. With no archives at all the start command prints
-`no ZIM files yet` and exits 0, so an idle card produces an idle unit rather than a restart loop.
-
-The service user must be able to read the archives, so the script sets the library group to `kiwix` with
-`g+rX` — and repeats that after the `--sample` download, which otherwise lands `root:root` and is invisible
-to the service.
-
-```bash
-systemctl status kiwix
-journalctl -u kiwix -f
-curl -sI http://localhost:8080/ | head -1
-```
-
-Override the location with `--zim-dir` and the port with `--port`; both are also honoured in the unit.
-The service listens on every available address because `kiwix-serve` gets no `--address`. Do not add
-`--address=0.0.0.0`: kiwix-serve treats it as a literal interface address and exits with
-`ERROR: IP address is not available on this system: 0.0.0.0` (reproduced with 3.7.0). Omitting the option
-is the wildcard. Local shortcuts use `http://127.0.0.1:8080/` because `localhost` may resolve to IPv6 `::1`
-and older builds served IPv4 only. If the connection still fails, check that at least one ZIM is installed
-and inspect `systemctl status kiwix`; the service intentionally exits when `library.xml` cannot be created.
-
-## Where the ZIMs come from
-
-<https://download.kiwix.org/zim/> — the same library the device itself carries.
-The `--sample` download is `wikiciv_en_all_maxi_2025-11.zim` (4.4 MB, civil-defence wiki), small enough to
-fetch on a metered link. Override with `SAMPLE_ZIM=…`.
-
-Mind the disk: the full English Wikipedia `maxi` archive is ~119 GB, Gutenberg `mul_all` ~254 GB.
-
 ## Options and environment
 
 ```text
 -y, --yes              no confirmation prompt
 -n, --dry-run          print commands, run nothing (no root needed)
-    --sample           download one small ZIM
-    --zim-dir DIR      library directory (default /srv/kiwix/zim)
-    --port PORT        kiwix-serve port (default 8080)
+    --zim-dir DIR      library directory the reader/kiosk point at (default /srv/kiwix/zim)
+    --port PORT        library port for the reader/kiosk/portal (default 8080)
     --library WHAT     host (default) or nomad
-    --no-service       packages only
     --no-artwork       skip the graphical.target wallpaper/splash unit
     --display-overlay  add the Waveshare DSI overlay (opt-in; the Touch Display 2
                        is auto-detected)
@@ -815,8 +615,6 @@ Mind the disk: the full English Wikipedia `maxi` archive is ~119 GB, Gutenberg `
     --rotate WHAT      normal | left | right | inverted (or 0|90|180|270 clockwise)
     --kiosk            install the kiosk launcher + autostart
     --kiosk-user NAME  desktop user to autostart it for (default: the sudo user)
-    --ai               install the offline AI (Ollama + ktemata-ai + KiwixRAG);
-                       see OFFLINE_AI.md
     --no-hwtest        skip the hardware checks
     --hwtest-only      run the hardware checks and exit
     --strict           non-zero exit when a hardware check fails (not on warnings)
@@ -829,7 +627,7 @@ Mind the disk: the full English Wikipedia `maxi` archive is ~119 GB, Gutenberg `
 -h, --help / -V, --version
 ```
 
-`ZIM_DIR`, `SERVICE_PORT`, `SERVICE_USER`, `LIBRARY`, `NOMAD_STORAGE_PATH`, `SAMPLE_ZIM`, `ROTATE`,
+`ZIM_DIR`, `SERVICE_PORT`, `SERVICE_USER`, `LIBRARY`, `NOMAD_STORAGE_PATH`, `ROTATE`,
 `DISPLAY_MODE`, `NO_COLOR`, `POWER_SOURCE`, `UPS_I2C_ALT_PINS` and `CMDLINE_FILE` (test hook) can be set in the environment.
 
 ## Verified

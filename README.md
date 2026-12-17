@@ -27,11 +27,11 @@ Two power builds share the same printed parts:
 
 ### Features
 
-- Built-in Ktemata Admin at `:8081` for storage, library, power and AI
+- Kiwix library stack in a separate project, [`ktemata-kiwix`](https://github.com/jsoeterbroek/ktemata-kiwix): ZIM server on `:8080`, admin on `:8081`, optional offline AI
 - Fullscreen arrow-only Ktemata Reader for local ZIM archives
 - Ktemata Library desktop icon opening the local kiwix-serve on `:8080` in Firefox kiosk mode
 - UPS INA219 telemetry read by the Pi (`scripts/UPS_3S/`)
-- Display brightness (0–100 %) from the admin page
+- Display brightness (0–100 %) from the ktemata-kiwix admin page
 - Wikipedia, maps and Gutenberg content preservation
 - Offline library access without networking
 
