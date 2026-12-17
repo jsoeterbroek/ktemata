@@ -31,6 +31,7 @@ Two power builds share the same printed parts:
 - Fullscreen arrow-only Ktemata Reader for local ZIM archives
 - Ktemata Library desktop icon opening the local kiwix-serve on `:8080` in Firefox kiosk mode
 - UPS INA219 telemetry read by the Pi (`scripts/UPS_3S/`)
+- Display brightness (0–100 %) from the admin page
 - Wikipedia, maps and Gutenberg content preservation
 - Offline library access without networking
 

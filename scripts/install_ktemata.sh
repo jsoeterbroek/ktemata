@@ -2209,7 +2209,9 @@ ReadWritePaths=$ZIM_DIR $STATE_DIR
 ProtectHome=true
 PrivateTmp=true
 # The UPS INA219 is a character device on /dev/i2c; PrivateDevices would hide it.
-ProtectKernelTunables=true
+# The admin writes the DSI backlight under /sys/class/backlight. ProtectSystem=strict leaves the
+# /sys API tree writable, but ProtectKernelTunables would make it read-only, so it stays off.
+ProtectKernelTunables=false
 ProtectKernelModules=true
 ProtectControlGroups=true
 RestrictSUIDSGID=true

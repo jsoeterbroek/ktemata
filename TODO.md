@@ -9,7 +9,7 @@
 - [ ] Fit the Active Cooler and 40 mm deck fan (hardware; the openings and fan curve are in place — see `docs/AIRFLOW.md`).
 - [ ] Re-save the slicer project `stl/r7/ktemata_r7_cass.3mf` from the rebuilt STLs (the R6 project was removed as stale).
 - [x] Default the installer to the R7 Touch Display 2: no Waveshare overlay, no Brightness app; `--display-overlay` opts into the Waveshare panel and its 1024 × 600 rotation mode.
-- [ ] Give the Touch Display 2 brightness control: the Waveshare Brightness app does not work on it. Drive the TD2 backlight directly (verify the `/sys/class/backlight/*/brightness` range, 0–255) and expose it in the admin page or a small desktop control; keep the Waveshare app behind `--display-overlay`.
+- [x] Give the Touch Display 2 brightness control: the admin's **Power & display** box writes `/sys/class/backlight/<device>/brightness` (0–100 %, scaled to `max_brightness`; device auto-selected, `KTEMATA_BACKLIGHT` override). The Waveshare app stays behind `--display-overlay`.
 - [x] Make `HOST="1400"` build: the shared OLED pocket now clears the button, so all R7 parts compile for the 1400.
 - [ ] Create a proper build guide at https://ktemata.org/build.html (steps 05–09 are still placeholders).
 - [ ] Create a YouTube video.

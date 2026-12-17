@@ -5,6 +5,14 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased] — 2026-12-17
 
+### Added
+
+- **Touch Display 2 brightness control.** The admin's *Power & display* box has a 0–100 % slider
+  that writes `/sys/class/backlight/<device>/brightness`, scaled to that device's
+  `max_brightness`. The device is auto-selected (DSI/panel names first) and can be pinned with
+  `KTEMATA_BACKLIGHT`; a missing or unreadable device disables the slider. The admin unit keeps
+  `ProtectSystem=strict` but turns off `ProtectKernelTunables` so the sysfs write is allowed.
+
 ### Fixed
 
 - **Installer targeted the Waveshare panel by default.** R7's Touch Display 2 is auto-detected, so
