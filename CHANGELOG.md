@@ -3,6 +3,14 @@
 Notable changes to the Ktemata case, CAD and device image. Dates are ISO 8601.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
+## [Unreleased]
+
+### Added
+
+- **Offline knowledge systems comparison.** `docs/COMPARISONS.md` compares Ktemata R7 with the
+  ACID Laptop V2 and a typical Project NOMAD build: hardware, power and runtime, content, openness,
+  cost, DIY effort, and "if you are X, choose Y" recommendations.
+
 ## [R7.1] — 2026-12-17
 
 ### Added

@@ -81,6 +81,7 @@ lid clearance at compile time.
 - [`docs/wiring/WIRING.md`](docs/wiring/WIRING.md) — R7 assembly and wiring rules
 - [`docs/BOM.md`](docs/BOM.md) — parts list and ordering notes
 - [`docs/RELEASING.md`](docs/RELEASING.md) — Gitflow branches, tags and release checklist
+- [`docs/COMPARISONS.md`](docs/COMPARISONS.md) — Ktemata R7 vs ACID Laptop V2 vs Project NOMAD
 - [`docs/AIRFLOW.md`](docs/AIRFLOW.md) — optional Active Cooler and 40 mm deck fan
 - [`docs/PAINT.md`](docs/PAINT.md) — paint schemes, stencils and stickers
 - [`CHANGELOG.md`](CHANGELOG.md) — changes by revision
