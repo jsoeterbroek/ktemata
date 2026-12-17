@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Changed
+
+- **Split the Kiwix library stack into `ktemata-kiwix`.** The ZIM server, browser admin, AI and
+  ZIM tooling moved to <https://github.com/jsoeterbroek/ktemata-kiwix> with their history and a
+  standalone `install_kiwix.sh`. Ktemata keeps the device: CAD, hardware docs, OS, display, power,
+  network, reader/kiosk launchers and the device installer.
+- `docs/POST_INSTALL.md` is now the device guide; the library/admin/AI sections moved to the new
+  repository. The device installer no longer installs kiwix-tools, the admin or the AI.
+
 ### Added
 
 - **Offline knowledge systems comparison.** `docs/COMPARISONS.md` compares Ktemata R7 with the
