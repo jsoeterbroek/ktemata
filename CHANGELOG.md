@@ -3,7 +3,7 @@
 Notable changes to the Ktemata case, CAD and device image. Dates are ISO 8601.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
-## [Unreleased] — 2026-12-17
+## [R7.1] — 2026-12-17
 
 ### Added
 
