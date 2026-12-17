@@ -7,6 +7,8 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Release strategy.** `docs/RELEASING.md` documents Gitflow for hardware revisions: branch roles,
+  when to tag `main` (`R<n>`, `R<n>.<m>`), and the release checklist. AGENTS.md links it.
 - **Touch Display 2 brightness control.** The admin's *Power & display* box has a 0–100 % slider
   that writes `/sys/class/backlight/<device>/brightness`, scaled to that device's
   `max_brightness`. The device is auto-selected (DSI/panel names first) and can be pinned with

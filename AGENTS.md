@@ -101,7 +101,17 @@ Each part file models itself with `difference() { union() { solids } difference(
 
 ## Git Strategy
 
-Commit before large changes. `git push` to repository history preserves both R7 variants for future reference. Github is the source of truth — no local-only branches without commits. Older revisions remain in history for archival and debugging purposes.
+Commit before large changes. GitHub is the source of truth — no local-only branches without commits. Older revisions (R6, R5) remain in history for archival and debugging.
+
+Releases follow **Gitflow**:
+
+- `main` is released history; only `release/*` and `hotfix/*` merges land there.
+- `develop` integrates the next revision; `feature/<slug>` branches from it and merges back with `--no-ff`.
+- `release/R<n>` freezes a hardware revision: fixes, documentation and exports only; it merges into **both** `main` and `develop`, then is deleted.
+- `hotfix/R<n>.<m>` forks from `main` for a build-blocking fix and merges into both; geometry changes are a new revision, not a patch.
+- Tag **only `main`** with production tags, annotated: `R<n>` after a release merge, `R<n>.<m>` after a hotfix. Only an optional `R<n>-rc<k>` may sit on a release branch; never tag a feature branch, and never move or delete a pushed tag.
+
+Full rules, commands and the release checklist: [`docs/RELEASING.md`](docs/RELEASING.md).
 
 ## Audible ping
 
