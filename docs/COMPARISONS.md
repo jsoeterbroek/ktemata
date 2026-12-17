@@ -1,5 +1,8 @@
 # Offline knowledge systems compared
 
+> **ACID for a turnkey rugged appliance; NOMAD for AI/multi-user/server duty; Ktemata for an
+> open, low-power, repairable build you own.**
+
 **Ktemata R7 vs ACID Laptop V2 vs a typical Project NOMAD build.**
 
 Three answers to the same question — how do you keep a useful library when the network is gone —
