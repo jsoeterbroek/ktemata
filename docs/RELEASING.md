@@ -32,19 +32,15 @@ flowchart LR
   H --> D
 ```
 
-### One-time adoption
+### Branch setup
 
-The repository currently has `main` only (tags: `pre-simplified`, `R7`). Create the integration
-branch once, then branch from it:
+Both long-lived branches exist on `origin`. `develop` was created from `main` at the R7 release
+(tags: `pre-simplified`, `R7`) and tracks `origin/develop`; start every feature from it:
 
 ```bash
-git checkout main
+git checkout develop
 git pull --ff-only
-git branch develop
-git push -u origin develop
 ```
-
-Until `develop` exists, `main` plays both roles; do not start a release branch from it.
 
 ## Version tags
 
