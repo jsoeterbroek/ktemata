@@ -176,7 +176,7 @@ die()         { log_error "$*"; exit 1; }
 
 usage() {
     cat <<EOF
-${C_BOLD}$SCRIPT $SCRIPT_VERSION${C_OFF} — Ktemata installer (Ubuntu / Debian derivatives)
+${C_BOLD}$SCRIPT $SCRIPT_VERSION${C_OFF} — Ktemata device installer (Ubuntu / Debian derivatives)
 
 ${C_BOLD}USAGE${C_OFF}
   [sudo] ./$SCRIPT [OPTION]...
@@ -184,20 +184,11 @@ ${C_BOLD}USAGE${C_OFF}
 ${C_BOLD}OPTIONS${C_OFF}
   -y, --yes              Do not ask for confirmation.
   -n, --dry-run          Print the commands instead of running them (no root needed).
-      --sample           Download one small ZIM so the host Kiwix has something to serve
-                         (host library only).
-      --zim-dir DIR      Library directory (default: $ZIM_DIR).
-      --port PORT        kiwix-serve port (default: $SERVICE_PORT).
-      --custom-index FILE
-                         Install FILE as the kiwix-serve welcome page and start it with
-                         --customIndex. The file is copied to
-                         /usr/local/share/ktemata/kiwix-index.html.
-                         Default: scripts/kiwix-index.html.
-      --no-custom-index  Use the stock Kiwix welcome page instead of the Ktemata page.
-      --library WHAT     host (default) installs kiwix-serve here; nomad leaves the
-                         library to Project NOMAD (admin :8080, Kiwix :8090, ZIMs in
-                         $NOMAD_STORAGE_PATH/zim) and installs no host Kiwix.
-      --no-service       Install the packages only; do not create/enable the service.
+      --zim-dir DIR      Library directory the reader/kiosk point at (default: $ZIM_DIR).
+      --port PORT        Library port for the reader, kiosk and captive portal
+                         (default: $SERVICE_PORT).
+      --library WHAT     host (default) or nomad; nomad points the reader at Project
+                         NOMAD's library ($NOMAD_STORAGE_PATH/zim).
       --no-artwork       Do not install the wallpaper/boot-splash unit at graphical.target.
       --display-overlay  Add the Waveshare 7inch DSI LCD (C) overlay to config.txt. Opt-in:
                          the R7 default Touch Display 2, 7" is auto-detected.
@@ -213,8 +204,6 @@ ${C_BOLD}OPTIONS${C_OFF}
                          'left' = 90 deg counter-clockwise.
       --kiosk            Install the kiosk launcher and autostart it in the desktop session.
       --kiosk-user NAME  Whose session autostarts it (default: the user running sudo).
-      --ai               Install the offline AI (Ollama + ktemata-ai + KiwixRAG) after
-                         the base install. Downloads models and is opt-in; see docs/OFFLINE_AI.md.
       --no-hwtest        Skip the hardware checks.
       --hwtest-only      Run the hardware checks and exit (implies --dry-run).
       --strict           Exit non-zero if a hardware check fails.
@@ -249,36 +238,28 @@ ${C_BOLD}OPTIONS${C_OFF}
       --no-wifi-switch   Do not install the desktop Wi-Fi mode switcher (client / access
                          point / radio off). Skipped automatically with --no-radio, and when
                          NetworkManager is absent.
-      --no-admin         Do not install the browser library admin on :$ADMIN_PORT.
-      --admin-port N     Port for the library admin (default 8081).
-      --admin-bind A     Address the admin listens on (default 0.0.0.0). Use 127.0.0.1 and
-                         an SSH tunnel when the LAN is not trusted.
-      --admin-user N     Login name for the library admin (default ktemata).
-      --admin-pass P     Password for the library admin (8+ characters). Default: keep the
-                         existing one, or generate a random password on first install.
       --autologin-user N Account to log in automatically (default: ktemata).
   -h, --help             This message.
   -V, --version          Print the version.
 
 ${C_BOLD}ENVIRONMENT${C_OFF}
   ZIM_DIR, SERVICE_PORT, SERVICE_USER, LIBRARY, NOMAD_STORAGE_PATH, DISPLAY_MODE, NO_COLOR,
-  UPS_I2C_ALT_PINS, POWER_SOURCE, CUSTOM_INDEX,
-  HOTSPOT_SSID, HOTSPOT_PASS, HOTSPOT_ADDR, HOTSPOT_CIDR, HOTSPOT_BAND,
-  CAPTIVE_PORT, ADMIN_PORT, ADMIN_BIND, ADMIN_USER, ADMIN_PASS
+  UPS_I2C_ALT_PINS, POWER_SOURCE,
+  HOTSPOT_SSID, HOTSPOT_PASS, HOTSPOT_ADDR, HOTSPOT_CIDR, HOTSPOT_BAND, CAPTIVE_PORT
+
+${C_BOLD}LIBRARY${C_OFF}
+  This script installs the device only. The ZIM server, its admin on :8081 and the optional
+  AI live in https://github.com/jsoeterbroek/ktemata-kiwix:
+    sudo ./scripts/install_kiwix.sh
+  Run it after this installer (order matters only for the desktop launchers).
 
 ${C_BOLD}WHAT IT DOES${C_OFF}
   1. checks it is running as root on a Debian derivative
   2. checks the Pi, display, UPS Module 3S gauge, RTC, storage and network
   3. updates the system (apt update + full-upgrade) unless --no-update
-  4. installs kiwix-tools                                               [--library host]
-  5. creates the ZIM library directory                            [--library host]
-  6. writes and enables $SERVICE_NAME.service (kiwix-serve on :$SERVICE_PORT)  [--library host]
-     and installs ktemata-reader with a desktop launcher unless --no-gui, plus a
-     Ktemata Library Firefox icon on :$SERVICE_PORT.
-     The Ktemata welcome page is installed unless --no-custom-index.
-  6a. writes and enables $ADMIN_SERVICE.service: the library admin on :$ADMIN_PORT,
-      for uploading and deleting ZIM files and controlling kiwix-serve unless --no-admin
-  7. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
+  4. installs ktemata-reader unless --no-gui, plus a Ktemata Library Firefox icon on
+     :$SERVICE_PORT, and the desktop admin icon if the ktemata-kiwix admin is installed
+  5. writes and enables $ARTWORK_SERVICE.service: wallpaper + boot splash at graphical.target
   8. adds the Waveshare 7inch DSI LCD (C) overlay only with --display-overlay
   8b. sets the Pi 5 fan curve unless --no-fan-curve
   8c. enables 1-Wire for the DS18B20 case sensor unless --no-case-temp
@@ -287,9 +268,8 @@ ${C_BOLD}WHAT IT DOES${C_OFF}
  10. installs the Waveshare Brightness app with --display-overlay unless --no-brightness / --no-gui
  11. optionally sets display rotation, autologin, kiosk, RTC charging and networking
      (including the desktop Wi-Fi mode switcher unless --no-wifi-switch)
- 12. optionally installs the offline AI (--ai) — see OFFLINE_AI.md
- 13. optionally downloads a sample ZIM (--sample)
- 14. verifies the server answers (or the NOMAD containers with --library nomad)
+ 12. verifies the library answers if one is installed (or the NOMAD containers with
+     --library nomad)
 
 The artwork itself runs in $ARTWORK_SERVICE.service at the next boot, once the desktop user's
 session bus exists; to apply it immediately, run ./desktop-artwork.sh from the desktop.
@@ -958,7 +938,6 @@ install_packages() {
     log_stage "Packages"
 
     local pkgs=(curl ca-certificates)
-    $HOST_LIBRARY && pkgs+=(kiwix-tools)
     # Ktemata Reader is cloned and installed into the desktop user's own virtual environment.
     if $WITH_GUI; then
         pkgs+=(git python3-venv python3-pip)
@@ -1035,36 +1014,6 @@ install_packages() {
         has_command kiwix-serve || die "kiwix-serve is still missing after install"
         log_ok "$(kiwix-serve --version 2>&1 | head -1)"
     fi
-}
-
-setup_library() {
-    if ! $HOST_LIBRARY; then
-        log_stage "Library"
-        log_info "skipped (--library nomad; NOMAD serves $LIBRARY_DIR)"
-        return 0
-    fi
-    log_stage "Library"
-    log_info "ZIM directory: $ZIM_DIR"
-
-    if [ -d "$ZIM_DIR" ]; then
-        log_ok "already exists"
-    else
-        run install -d -m 0755 -o root -g root "$ZIM_DIR"
-        log_ok "created"
-    fi
-
-    if ! $WITH_SERVICE; then
-        return 0
-    fi
-
-    if id -u "$SERVICE_USER" >/dev/null 2>&1; then
-        log_ok "service user $SERVICE_USER exists"
-    else
-        run useradd --system --no-create-home --shell /usr/sbin/nologin "$SERVICE_USER"
-        log_ok "created service user $SERVICE_USER"
-    fi
-    # the unit runs as this user, so it must be able to read the archives
-    grant_library_access
 }
 
 # Install the kiosk launcher and an autostart entry for the desktop session.
@@ -1986,21 +1935,6 @@ EOF
 
 # The offline AI is a separate installer: it downloads models and has its own config. Keep it
 # opt-in so a plain install does not turn a Pi into a slow model host.
-install_offline_ai() {
-    $WITH_AI || return 0
-    log_stage "Offline AI"
-    local dir script
-    dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-    script="$dir/install_ai.sh"
-    [ -x "$script" ] || die "cannot find install_ai.sh next to this script"
-    if $DRY_RUN; then
-        printf '%s  [dry-run]%s %s --yes --dry-run --zim-home %s\n' \
-            "$C_YELLOW" "$C_OFF" "$script" "$LIBRARY_DIR"
-        return 0
-    fi
-    "$script" --yes --zim-home "$LIBRARY_DIR"
-}
-
 install_kiosk() {
     $WITH_KIOSK || { log_stage "Kiosk"; log_info "skipped (pass --kiosk to enable)"; return 0; }
     log_stage "Kiosk"
@@ -2067,195 +2001,6 @@ EOF
 
 # Desktop shortcut for the management page, matching the Ktemata Reader icon. The page is
 # protected by HTTP Basic auth, so the browser prompts for /etc/ktemata/admin.conf credentials.
-install_admin_icon() {
-    $WITH_GUI || return 0
-    local user=${KIOSK_USER:-$AUTOLOGIN_USER}
-    if ! id -u "$user" >/dev/null 2>&1; then
-        log_warn "no desktop user '$user'; no Ktemata Admin icon"
-        return 0
-    fi
-    local home group desktop entry launcher host
-    home=$(getent passwd "$user" | cut -d: -f6)
-    group=$(id -gn "$user")
-    if [ ! -d "$home" ]; then
-        log_warn "home directory not found for $user; no Ktemata Admin icon"
-        return 0
-    fi
-    host=$ADMIN_BIND
-    case $host in
-        0.0.0.0|'') host=127.0.0.1 ;;
-        ::)        host='[::1]' ;;
-    esac
-    if has_command firefox; then
-        launcher="$(command -v firefox) --new-window http://$host:$ADMIN_PORT/"
-    elif has_command xdg-open; then
-        launcher="xdg-open http://$host:$ADMIN_PORT/"
-    else
-        log_warn "no browser launcher; no Ktemata Admin icon"
-        return 0
-    fi
-    desktop="$home/Desktop"
-    entry="$desktop/ktemata-admin.desktop"
-    if $DRY_RUN; then
-        printf '%s  [dry-run]%s write %s (Ktemata Admin on %s:%s)\n' \
-            "$C_YELLOW" "$C_OFF" "$entry" "$host" "$ADMIN_PORT"
-        return 0
-    fi
-    install -d -m 0755 -o "$user" -g "$group" "$desktop"
-    cat >"$entry" <<EOF
-[Desktop Entry]
-Type=Application
-Name=Ktemata Admin
-Comment=Manage archives, Kiwix and the offline AI
-Exec=$launcher
-Icon=preferences-system-network
-Terminal=false
-Categories=System;Settings;Network;
-EOF
-    chown "$user":"$group" "$entry"
-    chmod 0755 "$entry"
-    enable_desktop_quick_exec "$user" "$home"
-    log_ok "$entry"
-}
-
-install_admin() {
-    if ! $HOST_LIBRARY || ! $WITH_SERVICE; then
-        log_stage "Library admin"
-        log_info "skipped (needs the host library and its $SERVICE_NAME service)"
-        ADMIN_STATE="skipped"
-        return 0
-    fi
-    if ! $WITH_ADMIN; then
-        log_stage "Library admin"
-        log_info "skipped (--no-admin)"
-        ADMIN_STATE="skipped"
-        return 0
-    fi
-    log_stage "Library admin"
-
-    local dir src assets unit
-    dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-    src="$dir/ktemata-admin.py"
-    assets="$dir/ktemata-admin"
-    unit="/etc/systemd/system/$ADMIN_SERVICE.service"
-    [ -r "$src" ] || die "cannot find ktemata-admin.py next to this script"
-    [ -r "$assets/index.html" ] || die "cannot find the ktemata-admin assets next to this script"
-
-    run install -d -m 0755 "$ADMIN_ASSETS"
-    local f
-    for f in index.html style.css app.js theme.js favicon.svg; do
-        run install -m 0644 "$assets/$f" "$ADMIN_ASSETS/$f"
-    done
-    run install -m 0755 -o root -g root "$src" /usr/local/bin/ktemata-admin
-    # library.xml lives here. kiwix.service creates it via StateDirectory, but the admin unit
-    # may be started first and needs a writable directory straight away.
-    run install -d -m 0755 -o "$SERVICE_USER" -g "$SERVICE_USER" "$STATE_DIR"
-    log_ok "/usr/local/bin/ktemata-admin + $ADMIN_ASSETS"
-
-    # Credentials: generated once and then left alone, so re-running the installer never resets
-    # a password someone wrote down. --admin-pass or ADMIN_PASS overrides it deliberately.
-    if [ -z "$ADMIN_PASS" ] && [ -s "$ADMIN_CONFIG" ]; then
-        log_ok "credentials kept in $ADMIN_CONFIG"
-    else
-        if [ -z "$ADMIN_PASS" ]; then
-            ADMIN_PASS=$(od -An -N18 -tx1 /dev/urandom | tr -d ' \n')
-        fi
-        run install -d -m 0755 /etc/ktemata
-        if $DRY_RUN; then
-            printf '%s  [dry-run]%s write %s (user %s, generated password)\n' \
-                "$C_YELLOW" "$C_OFF" "$ADMIN_CONFIG" "$ADMIN_USER"
-        else
-            local tmp
-            tmp=$(mktemp)
-            chmod 0600 "$tmp"
-            {
-                printf '# Ktemata library admin credentials. Root-only: the service writes the library.\n'
-                printf '# Change the password here and restart %s.service to apply.\n' "$ADMIN_SERVICE"
-                printf 'KTEMATA_ADMIN_USER=%s\n' "$ADMIN_USER"
-                printf 'KTEMATA_ADMIN_PASSWORD=%s\n' "$ADMIN_PASS"
-            } >"$tmp"
-            install -m 0600 -o root -g root "$tmp" "$ADMIN_CONFIG"
-            rm -f "$tmp"
-            log_ok "credentials written to $ADMIN_CONFIG (user $ADMIN_USER)"
-        fi
-    fi
-
-    log_info "writing $unit"
-    if $DRY_RUN; then
-        printf '%s  [dry-run]%s write %s (admin on :%s)\n' \
-            "$C_YELLOW" "$C_OFF" "$unit" "$ADMIN_PORT"
-    else
-        cat >"$unit" <<EOF
-[Unit]
-Description=Ktemata library admin (ZIM uploads and Kiwix control)
-Documentation=file:$ADMIN_ASSETS
-After=network.target
-ConditionPathExists=$ZIM_DIR
-
-[Service]
-Type=simple
-# The page deletes and writes ZIM files and rebuilds library.xml. Basic auth and a root-only
-# password file are the gate; ProtectSystem keeps the rest of the disk read-only.
-User=root
-ExecStart=/usr/local/bin/ktemata-admin --zim-dir $ZIM_DIR --state-dir $STATE_DIR \
-    --bind $ADMIN_BIND --port $ADMIN_PORT --library-port $SERVICE_PORT --service $SERVICE_NAME \
-    --auth-file $ADMIN_CONFIG --assets $ADMIN_ASSETS
-Restart=on-failure
-RestartSec=3
-# A chunk is 8 MiB; do not kill the unit mid-write on a restart.
-TimeoutStopSec=20
-ProtectSystem=strict
-ReadWritePaths=$ZIM_DIR $STATE_DIR
-ProtectHome=true
-PrivateTmp=true
-# The UPS INA219 is a character device on /dev/i2c; PrivateDevices would hide it.
-# The admin writes the DSI backlight under /sys/class/backlight. ProtectSystem=strict leaves the
-# /sys API tree writable, but ProtectKernelTunables would make it read-only, so it stays off.
-ProtectKernelTunables=false
-ProtectKernelModules=true
-ProtectControlGroups=true
-RestrictSUIDSGID=true
-LockPersonality=true
-
-[Install]
-WantedBy=multi-user.target
-EOF
-        chmod 0644 "$unit"
-        log_ok "unit written"
-    fi
-
-    if have_systemd; then
-        run systemctl daemon-reload
-        run systemctl enable --now "$ADMIN_SERVICE.service"
-        ADMIN_STATE="enabled"
-        if ! $DRY_RUN; then
-            local check_user check_pass i
-            check_user=$(sed -n 's/^KTEMATA_ADMIN_USER=//p' "$ADMIN_CONFIG" 2>/dev/null | head -1)
-            check_pass=$(sed -n 's/^KTEMATA_ADMIN_PASSWORD=//p' "$ADMIN_CONFIG" 2>/dev/null | head -1)
-            for i in $(seq 1 20); do
-                if curl -fsS -o /dev/null --max-time 2 -u "$check_user:$check_pass" \
-                        "http://127.0.0.1:$ADMIN_PORT/healthz" 2>/dev/null; then
-                    ADMIN_STATE="active"
-                    break
-                fi
-                sleep 0.5
-            done
-            if [ "$ADMIN_STATE" = active ]; then
-                log_ok "answering on http://$ADMIN_BIND:$ADMIN_PORT"
-            else
-                log_warn "$ADMIN_SERVICE.service is not answering yet: journalctl -u $ADMIN_SERVICE"
-                ADMIN_STATE="installed (not answering)"
-            fi
-        fi
-    else
-        log_warn "systemd not running here: start it later with"
-        log_warn "  sudo systemctl enable --now $ADMIN_SERVICE.service"
-        ADMIN_STATE="written (systemd not running)"
-    fi
-
-    install_admin_icon
-}
-
 # PCManFM/libfm shows "Execute / Execute in Terminal / Open" for an executable .desktop file
 # unless quick_exec is set. The Ktemata icons are meant to launch on a double-click.
 DESKTOP_QUICK_EXEC_USER=""
@@ -2398,112 +2143,6 @@ grant_library_access() {
 
 # Build $LIBRARY_XML only when the ZIM paths, sizes or mtimes change. The installed helper is
 # shared with ExecStartPre, so the installer and systemd use exactly the same cache and error paths.
-rebuild_library() {
-    $DRY_RUN && { printf '%s  [dry-run]%s build %s\n' "$C_YELLOW" "$C_OFF" "$LIBRARY_XML"; return 0; }
-    install -d -m 0755 -o "$SERVICE_USER" -g "$SERVICE_USER" "$STATE_DIR"
-    /usr/local/bin/kiwix-library "$ZIM_DIR" "$LIBRARY_XML"
-}
-
-install_service() {
-    if ! $HOST_LIBRARY; then
-        log_stage "Service"
-        log_info "skipped (--library nomad; NOMAD's Kiwix container serves the library)"
-        return 0
-    fi
-    $WITH_SERVICE || { log_stage "Service"; log_info "skipped (--no-service)"; return 0; }
-    log_stage "Service"
-
-    local dir helper_src custom_arg
-    dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-    helper_src="$dir/kiwix-library.sh"
-    [ -r "$helper_src" ] || die "cannot find kiwix-library.sh next to this script"
-    local unit="/etc/systemd/system/$SERVICE_NAME.service"
-    custom_arg=""
-    if $WITH_CUSTOM_INDEX; then
-        [ -n "$CUSTOM_INDEX" ] || CUSTOM_INDEX="$dir/kiwix-index.html"
-        [ -r "$CUSTOM_INDEX" ] || die "cannot find the custom Kiwix page: $CUSTOM_INDEX"
-        custom_arg="--customIndex=$CUSTOM_INDEX_DST"
-        if $DRY_RUN; then
-            printf '%s  [dry-run]%s install %s -> %s\n' \
-                "$C_YELLOW" "$C_OFF" "$CUSTOM_INDEX" "$CUSTOM_INDEX_DST"
-        else
-            install -d -m 0755 -o root -g root "$(dirname "$CUSTOM_INDEX_DST")"
-            install -m 0644 -o root -g root "$CUSTOM_INDEX" "$CUSTOM_INDEX_DST"
-            log_ok "$CUSTOM_INDEX_DST"
-        fi
-    fi
-    log_info "writing $unit"
-
-    if $DRY_RUN; then
-        printf '%s  [dry-run]%s write %s (kiwix-serve on :%s)\n' "$C_YELLOW" "$C_OFF" "$unit" "$SERVICE_PORT"
-    else
-        cat >"$unit" <<EOF
-[Unit]
-Description=Kiwix offline library server
-Documentation=https://wiki.kiwix.org/wiki/Kiwix-serve
-After=network.target
-# Gate on the directory, not the XML: ExecStartPre rebuilds the XML from the ZIM files, and
-# a Condition on the XML would suppress ExecStartPre as well, so the library could never be
-# created. An empty directory still leaves nothing to serve, but that is a normal idle unit.
-ConditionPathExists=$ZIM_DIR
-
-[Service]
-Type=simple
-User=$SERVICE_USER
-Group=$SERVICE_USER
-# StateDirectory gives ExecStartPre a writable /var/lib/kiwix while the ZIMs stay read-only.
-StateDirectory=$SERVICE_NAME
-StateDirectoryMode=0755
-# Hundreds of ZIMs can take several minutes to index; do not kill and restart start-pre every 90 s.
-TimeoutStartSec=1800
-# Regenerate the XML on every start so dropping in a new ZIM and restarting is enough.
-ExecStartPre=/usr/local/bin/kiwix-library "$ZIM_DIR" "$LIBRARY_XML"
-# No ZIMs -> the XML is absent -> would exit 1 and restart. sh -c lets us exit 0 instead and
-# wait for a restart, so an idle card does not produce a restart loop.
-# No --address: kiwix-serve then listens on every available address. Do not pass 0.0.0.0 —
-# it treats that as a literal interface address and exits with "IP address is not available".
-# Local launchers use 127.0.0.1 explicitly, so they do not depend on the IPv6/IPv4 choice.
-ExecStart=/bin/sh -c 'if [ -f "$LIBRARY_XML" ]; then exec /usr/bin/kiwix-serve --port=$SERVICE_PORT $custom_arg --library "$LIBRARY_XML"; fi; echo "no ZIM files yet in $ZIM_DIR"; exit 0'
-Restart=on-failure
-RestartSec=3
-# the library is read-only; keep the service boxed in
-NoNewPrivileges=true
-PrivateTmp=true
-ProtectSystem=strict
-ProtectHome=true
-ReadOnlyPaths=$ZIM_DIR
-
-[Install]
-WantedBy=multi-user.target
-EOF
-        chmod 0644 "$unit"
-        log_ok "unit written"
-    fi
-
-    if $DRY_RUN; then
-        printf '%s  [dry-run]%s install %s -> /usr/local/bin/kiwix-library\n' \
-            "$C_YELLOW" "$C_OFF" "$helper_src"
-    else
-        install -m 0755 "$helper_src" /usr/local/bin/kiwix-library
-        log_ok "/usr/local/bin/kiwix-library"
-    fi
-
-    rebuild_library
-
-    if have_systemd; then
-        run systemctl daemon-reload
-        run systemctl enable --now "$SERVICE_NAME.service"
-        # Re-running the installer rewrites the unit (for example to add or remove
-        # --customIndex). enable --now does not restart an already-active service, so restart
-        # here to make the new ExecStart take effect.
-        run systemctl restart "$SERVICE_NAME.service"
-        log_ok "enabled; serving locally on http://127.0.0.1:$SERVICE_PORT"
-    else
-        log_warn "systemd not running here: start it later with"
-        log_warn "  sudo systemctl enable --now $SERVICE_NAME.service"
-    fi
-}
-
 install_artwork_unit() {
     $WITH_ARTWORK || { log_stage "Artwork unit"; log_info "skipped (--no-artwork)"; return 0; }
     log_stage "Artwork unit"
@@ -2804,31 +2443,6 @@ install_brightness() {
     log_ok "installed (Start Menu -> Accessories -> Brightness)"
 }
 
-download_sample() {
-    if ! $HOST_LIBRARY; then
-        log_stage "Sample ZIM"
-        log_info "skipped (--library nomad; add content in the NOMAD Command Center)"
-        return 0
-    fi
-    log_stage "Sample ZIM"
-    local dest="$ZIM_DIR/$SAMPLE_ZIM"
-
-    if [ -e "$dest" ]; then
-        log_ok "$SAMPLE_ZIM already present"
-        return 0
-    fi
-
-    log_info "$SAMPLE_ZIM (~4 MB) -> $dest"
-    # progress bar only on a terminal; otherwise keep the log clean
-    local progress=(--progress-bar)
-    [ -t 2 ] || progress=(-sS)
-    run curl -fL --retry 3 "${progress[@]}" -o "$dest.part" "$SAMPLE_URL"
-    run mv "$dest.part" "$dest"
-    run_sh "chmod 0644 '$dest'"
-    grant_library_access          # the file is root-owned; the service user must read it
-    log_ok "downloaded"
-}
-
 verify() {
     log_stage "Verify"
 
@@ -2931,9 +2545,6 @@ summary() {
     if $WITH_GUI; then
         printf '  ups tray  numbered battery icon (next desktop login)\n'
     fi
-    if $WITH_AI; then
-        printf '  ai        ktemata-ai ask "..." (see docs/OFFLINE_AI.md)\n'
-    fi
     if $WITH_NO_RADIO; then
         printf '  radios    %s\n' "$RADIO_STATE"
     elif $WITH_WIFI_SWITCH; then
@@ -2977,10 +2588,6 @@ main() {
         case $1 in
             -y|--yes)        ASSUME_YES=true ;;
             -n|--dry-run)    DRY_RUN=true ;;
-            --sample)        WITH_SAMPLE=true ;;
-            --no-service)    WITH_SERVICE=false ;;
-            --custom-index)  CUSTOM_INDEX=${2:?--custom-index needs an HTML file}; WITH_CUSTOM_INDEX=true; shift ;;
-            --no-custom-index) CUSTOM_INDEX=""; WITH_CUSTOM_INDEX=false ;;
             --library)       LIBRARY=${2:?--library takes host or nomad}; shift ;;
             --no-artwork)    WITH_ARTWORK=false ;;
             --display-overlay) WITH_DISPLAY_OVERLAY=true ;;
@@ -2990,7 +2597,6 @@ main() {
             --no-gui)        WITH_GUI=false ;;
             --no-update)     WITH_UPDATE=false ;;
             --kiosk)         WITH_KIOSK=true ;;
-            --ai)            WITH_AI=true ;;
             --no-hwtest)     WITH_HWTEST=false ;;
             --hwtest-only)   HWTEST_ONLY=true; DRY_RUN=true; WITH_HWTEST=true ;;
             --strict)        STRICT=true ;;
@@ -3009,11 +2615,6 @@ main() {
             --hotspot-band)  HOTSPOT_BAND=${2:?--hotspot-band takes auto, 2.4 or 5}; shift ;;
             --hotspot-addr)  HOTSPOT_ADDR=${2:?--hotspot-addr needs an address}; shift ;;
             --no-wifi-switch) WITH_WIFI_SWITCH=false ;;
-            --no-admin)      WITH_ADMIN=false ;;
-            --admin-port)    ADMIN_PORT=${2:?--admin-port needs a number}; shift ;;
-            --admin-bind)    ADMIN_BIND=${2:?--admin-bind needs an address}; shift ;;
-            --admin-user)    ADMIN_USER=${2:?--admin-user needs a name}; shift ;;
-            --admin-pass)    ADMIN_PASS=${2:?--admin-pass needs a password}; shift ;;
             --autologin-user) AUTOLOGIN_USER=${2:?--autologin-user needs a name}; shift ;;
             --kiosk-user)    KIOSK_USER=${2:?--kiosk-user needs a name}; shift ;;
             --rotate)        ROTATE=${2:?--rotate needs normal|left|right|inverted}; shift ;;
@@ -3096,9 +2697,6 @@ main() {
     fi
     update_system
     install_packages
-    setup_library
-    install_service
-    install_admin
     install_artwork_unit
     setup_display_overlay
     setup_fan_curve
@@ -3116,8 +2714,6 @@ main() {
     setup_hotspot
     install_wifi_switch
     install_kiosk
-    install_offline_ai
-    $WITH_SAMPLE && download_sample
     verify
     summary
 
