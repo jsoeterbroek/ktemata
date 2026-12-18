@@ -32,8 +32,8 @@
 </p>
 
 <ul class="kpis">
-  <li><b>476</b><span>books on the shelf</span></li>
-  <li><b>16,038</b><span>chapters and sections</span></li>
+  <li><b>479</b><span>books on the shelf</span></li>
+  <li><b>16,199</b><span>chapters and sections</span></li>
   <li><b>15</b><span>courses and course sites</span></li>
   <li><b>40 GiB</b><span>of lecture video</span></li>
 </ul>
@@ -89,18 +89,18 @@
 
 <div class="table-wrap">
 <table>
-  <caption>My collection as built: 476 archives, 16,038 articles in total</caption>
+  <caption>My collection as built: 479 archives, 16,199 articles in total</caption>
   <thead>
     <tr><th>Category</th><th class="num">Books</th><th>Examples from my shelf</th></tr>
   </thead>
   <tbody>
     <tr><td><code>philosophy</code></td><td class="num">119</td><td>Epictetus, Marcus Aurelius, Aristotle and the Analects, Nietzsche, Wittgenstein</td></tr>
     <tr><td><code>classical_literature</code></td><td class="num">71</td><td>Homer, Virgil, Caesar, Plato, Plutarch's essays, Cicero's letters</td></tr>
-    <tr class="hl"><td><code>english_literature</code></td><td class="num">64</td><td>Dickens, Austen, the Brontës, Conrad, Joyce, Shakespeare, Conan Doyle</td></tr>
+    <tr class="hl"><td><code>english_literature</code></td><td class="num">65</td><td>Dickens, Austen, the Brontës, Conrad, Joyce, Shakespeare, Conan Doyle, Carlyle</td></tr>
     <tr><td><code>history</code></td><td class="num">52</td><td>Gibbon, Herodotus, Thucydides, Tacitus, Pepys, Procopius, Sun Tzu, Suetonius in 13 volumes</td></tr>
     <tr><td><code>science</code></td><td class="num">29</td><td>Newton's <em>Principia</em>, Darwin, Faraday, Lavoisier, Einstein, Euclid, Kepler, Bacon's <em>Gardens</em>, <em>Calculus Made Easy</em></td></tr>
     <tr><td><code>american_literature</code></td><td class="num">24</td><td>Melville, Poe, London, Hemingway, Lovecraft, Thoreau</td></tr>
-    <tr><td><code>romance_literature</code></td><td class="num">23</td><td>Cervantes, Dumas, Hugo, Dante, Boccaccio, Voltaire</td></tr>
+    <tr><td><code>romance_literature</code></td><td class="num">25</td><td>Cervantes, Dumas, Hugo, Dante, Boccaccio, Voltaire, Leblanc</td></tr>
     <tr><td><code>political_science</code></td><td class="num">13</td><td>Hobbes's <em>Leviathan</em>, <em>The Prince</em>, <em>On Liberty</em>, <em>The Republic</em></td></tr>
     <tr><td><code>religion</code></td><td class="num">12</td><td>Aquinas, Augustine, the <em>Imitation of Christ</em></td></tr>
     <tr><td><code>middle_eastern_literature</code></td><td class="num">12</td><td>Burton's <em>Thousand Nights and a Night</em>, all ten volumes</td></tr>
@@ -122,7 +122,7 @@
 <p>
   Size is dominated by illustrations, not text. <em>The Count of Monte Cristo</em> is 102 MiB with
   124 chapters, <em>Don Quixote</em> 60 MiB with 138; the median book is under a megabyte. The whole
-  shelf is 728 MiB — small enough to sit beside Wikipedia and the maps without competing for the
+  shelf is 731 MiB — small enough to sit beside Wikipedia and the maps without competing for the
   drive.
 </p>
 
@@ -165,7 +165,7 @@
 
 <p>
   Media is the expensive part: one lecture is roughly 40 to 120 MB at 480p, so the ten courses
-  cost 39 GiB where the whole book shelf costs 728 MiB. Downloads are cached per video id, so an
+   cost 39 GiB where the whole book shelf costs 731 MiB. Downloads are cached per video id, so an
   interrupted run resumes and a rebuild never touches the network; video and JPEG payloads are
   stored uncompressed because YouTube already compressed them.
 </p>
@@ -175,7 +175,7 @@
   timings and the rolling repeats of auto-captions, and embeds the text: 33,927 searchable chunks
   across the ten course archives, so a question is answered from what the lecturer actually said
   rather than from the one-paragraph description on the page. The whole collection now carries
-  1,801,590 chunks across 529 indexed archives; the eight multi-gigabyte reference sets are left
+  1,811,682 chunks across 536 indexed archives; the eight multi-gigabyte reference sets are left
   out by <code>input/rag-skip.txt</code> and rebuild only on explicit request.
 </p>
 
@@ -324,7 +324,7 @@ make serve LIBRARY=literature</code></pre>
 <div class="win">
   <p><strong>A curated shelf is the difference between a library and a warehouse.</strong> The
   device has a 512 GB drive and room for roughly 477 GiB of content. Filling it with everything
-  downloadable would spend that budget on books nobody opens; 476 books spend 728 MiB, fifteen
+  downloadable would spend that budget on books nobody opens; 479 books spend 731 MiB, fifteen
   courses spend 40 GiB, and Wikipedia, the maps and the reference works still get the space they
   need.</p>
 </div>
