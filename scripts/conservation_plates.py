@@ -1,6 +1,6 @@
 """Export the seventeen conservation plates for the site.
 
-The plates are the 16:9 frames in docs/media/youtube/A..Q.png, used by
+The plates are the 16:9 frames in docs/media/youtube/timeline/A..Q.png, used by
 site/conservation.html. A..P are the timeline steps; Q is the closing device
 plate, placed at the end of the page in "Where Ktemata sits". site/img is
 generated and untracked, so this runs from site/build.sh before deploy. Plate L
@@ -14,7 +14,7 @@ import statistics
 from PIL import Image, ImageFilter
 
 ROOT = Path(__file__).resolve().parent.parent
-SRC = ROOT / "docs/media/youtube"
+SRC = ROOT / "docs/media/youtube/timeline"
 OUT = ROOT / "site/img/conservation"
 WIDTH = 1400
 QUALITY = 82
