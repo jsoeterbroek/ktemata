@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Build the 3-5 minute Ktemata overview video (see OVERVIEW.md for the script and shot list).
+"""Build the ~10 minute Ktemata overview video (see OVERVIEW.md for the script and shot list).
 
-Sections run in order. Each has a planned length and a list of weighted shots: a still (slow
+Sections run in order, one per chapter in plates.CHAPTERS; all but the cold open start on a
+chapter card. Each has a planned length and a list of weighted shots: a still (slow
 Ken Burns push, letterboxed on the plates' background), the R7 CAD reel, or a video clip. Two
 optional drop-ins per section id:
 
@@ -23,6 +24,9 @@ import subprocess
 import sys
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from plates import CHAPTERS  # noqa: E402
+
 HERE = Path(__file__).resolve().parent
 YT = HERE.parent                      # docs/media/youtube: plates A..Q, screens/
 MEDIA = YT.parent                     # docs/media: admin and bench photos
@@ -43,22 +47,29 @@ NARR_PAD = 1.0                        # silence added around a section's narrati
 TAIL = 2.0
 
 REEL_SHOT = "reel"
-PLATES = [YT / f"{c}.png" for c in "ABCDEFGHIJKLMNOP"]
+CARD_S = 2.5                          # chapter card at the head of each section but the first
+PL = HERE / "plates"                  # written by plates.py; regenerated when any is missing
+AI_SCREENS = sorted((YT / "screens").glob("ktemata_admin_ai_*.png"))
 
-# id, planned seconds, [(source, weight)]
+# id, planned seconds, [(source, weight)]. Ids and order follow plates.CHAPTERS.
 SECTIONS: list[tuple[str, float, list[tuple[object, float]]]] = [
-    ("open",     20, [(YT / "ktemata_proto_r6.png", 1)]),
-    ("timeline", 60, [(p, 1) for p in PLATES]),
-    ("ktemata",  10, [(YT / "Q.png", 1)]),
-    ("hardware", 40, [(REEL_SHOT, REEL_S), (MEDIA / "ups.jpg", 10), (MEDIA / "step3.jpg", 10)]),
-    ("kiss",     20, [(MEDIA / "fan_temp_pcb.png", 1), (SITE / "site_r5_showcase_realistic.png", 1)]),
-    ("nomad",    20, [(HERE / "nomad_plate.png", 1)]),
-    ("library",  40, [(MEDIA / "kiwix-index.png", 1)]),
-    ("admin",    25, [(MEDIA / f"admin_{i}.png", 1) for i in (1, 2, 3)]),
-    ("power",    20, [(SITE / "site_runtime.png", 1), (SITE / "site_profile.png", 1)]),
-    ("ai",       15, [(p, 1) for p in sorted((YT / "screens").glob("ktemata_admin_ai_*.png"))]),
-    ("close",    25, [(YT / "Q.png", 1)]),
+    ("open",    35, [(YT / "ktemata_proto_r6.png", 1), (SITE / "site_r5_showcase_realistic.png", 1)]),
+    ("what",    40, [(YT / "Q.png", 1), (SITE / "site_r5_showcase_rendered.png", 1)]),
+    ("parts",   70, [(PL / "bom.png", 25), (REEL_SHOT, REEL_S), (MEDIA / "ups.jpg", 10),
+                     (MEDIA / "step3.jpg", 10)]),
+    ("case",    45, [(REEL_SHOT, REEL_S), (SITE / "site_r5_exploded.png", 10),
+                     (MEDIA / "fan_temp_pcb.png", 10)]),
+    ("library", 50, [(PL / "zim.png", 2), (MEDIA / "kiwix-index.png", 1)]),
+    ("shelf",   35, [(MEDIA / "kiwix-index.png", 1), (MEDIA / "start.jpg", 1)]),
+    ("ai",      45, [(PL / "ai.png", 2)] + [(p, 1) for p in AI_SCREENS[:3]]),
+    ("power",   75, [(PL / "runtime.png", 2), (PL / "nomad.png", 2), (SITE / "site_profile.png", 1)]),
+    ("solar",   45, [(PL / "solar.png", 2), (SITE / "site_energy.png", 1)]),
+    ("share",   40, [(MEDIA / "kiwix-index.png", 1), (SITE / "site_readers.png", 1)]),
+    ("install", 45, [(MEDIA / f"admin_{i}.png", 1) for i in (1, 2, 3)]),
+    ("honest",  25, [(SITE / "site_r5_showcase_realistic.png", 1)]),
+    ("recap",   30, [(PL / "recap.png", 1)]),
 ]
+assert [s[0] for s in SECTIONS] == [c[0] for c in CHAPTERS], "sections must follow plates.CHAPTERS"
 
 
 def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
@@ -142,6 +153,10 @@ def clip(src: Path, length: float, idx: int) -> Path:
 # ---------------------------------------------------------------- plan
 def plan() -> list[dict]:
     """Section lengths (planned, or grown to the narration) and their shots."""
+    if not all((PL / f"{n}.png").exists() for n in
+               ["bom", "zim", "ai", "runtime", "nomad", "solar", "recap"]
+               + [f"card_{c}" for c, _ in CHAPTERS]):
+        run([sys.executable, str(HERE / "plates.py")])
     out, t = [], 0.0
     for sid, planned, shots in SECTIONS:
         vo = HERE / "voice_over" / f"{sid}.m4a"
@@ -154,9 +169,12 @@ def plan() -> list[dict]:
         if missing:
             sys.exit(f"{sid}: missing {', '.join(map(str, missing))}")
         total_w = sum(w for _, w in shots)
+        card = PL / f"card_{sid}.png"
+        head = [(card, CARD_S)] if out else []           # the cold open has no card
+        body = length - sum(d for _, d in head)
         out.append(dict(id=sid, start=t, length=length,
                         vo=vo if vo_len else None, vo_len=vo_len,
-                        shots=[(s, length * w / total_w) for s, w in shots]))
+                        shots=head + [(s, body * w / total_w) for s, w in shots]))
         t += length
     return out
 
