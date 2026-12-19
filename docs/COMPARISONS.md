@@ -184,7 +184,7 @@ Two honest notes:
 | **Updates** | Upload ZIMs through the admin; rebuild the index | **No easy path**; storage is full and the format is rendered | Checks for newer content when online; Docker services update |
 | **Reader** | Kiwix on :8080, Ktemata Reader for arrow-only reading, admin on :8081 | Vendor interface | Web dashboard for any device on the LAN |
 | **Multi-device** | Wi-Fi AP/captive portal; phones and laptops can use the library | Wi-Fi hotspot | Yes — the whole point; every device gets a browser |
-| **AI** | Optional: Ollama + KiwixRAG, `llama3.2:3b` Q4, **a few tokens/s on the Pi**; last-resort quality | None documented | `llama3.1:8b` at 12–17 tok/s on a 780M; 40–270 tok/s with a GPU |
+| **AI** | Optional: Ollama + KiwixRAG, `qwen2.5:3b` Q4, **a few tokens/s on the Pi**; last-resort quality | None documented | `llama3.1:8b` at 12–17 tok/s on a 780M; 40–270 tok/s with a GPU |
 | **Admin / telemetry** | Storage, upload, reindex, power/UPS, case temperature, brightness, AI index | None documented | Dashboard, services, benchmarks, updates |
 | **Other services** | Library, reader, admin, UPS telemetry | Library only | Jellyfin, Vaultwarden, IT tools, mesh radios, arbitrary Docker containers |
 

@@ -8,6 +8,7 @@ optional drop-ins per section id:
 
     voice_over/<id>.m4a   narration; the section grows to fit it (plus a short pad)
     footage/<id>.mp4      filmed footage; it replaces the section's shots
+    screens/*.mov         screen captures, cut into sections as Cap excerpts (see SECTIONS)
 
     python3 docs/media/youtube/overview/build_overview.py            # ktemata_overview.mp4
     python3 docs/media/youtube/overview/build_overview.py --dry-run  # timeline only
@@ -22,14 +23,16 @@ import argparse
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from plates import CHAPTERS  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-YT = HERE.parent                      # docs/media/youtube: plates A..Q, screens/
-MEDIA = YT.parent                     # docs/media: admin and bench photos
+TL = HERE.parent / "timeline"         # docs/media/youtube/timeline: plates A..Q
+SCREENS = HERE / "screens"            # screen captures and screenshots
+MEDIA = HERE.parents[1]               # docs/media: admin and bench photos
 REPO = HERE.parents[3]
 SITE = REPO / "site" / "img"
 WORK = HERE / "build"
@@ -49,23 +52,51 @@ TAIL = 2.0
 REEL_SHOT = "reel"
 CARD_S = 2.5                          # chapter card at the head of each section but the first
 PL = HERE / "plates"                  # written by plates.py; regenerated when any is missing
-AI_SCREENS = sorted((YT / "screens").glob("ktemata_admin_ai_*.png"))
+AI_SCREENS = sorted(SCREENS.glob("ktemata_admin_ai_*.png"))
+BROWSER_BAR = 86                      # px of tabs and address bar atop every screen grab: cut,
+PAGE_CROP = f"1035:872:0:{BROWSER_BAR}"  # as they show private tabs; w:h:x:y of the page
+
+
+@dataclass(frozen=True)
+class Cap:
+    """An excerpt of a screen capture, cropped to the page. It plays at its own length."""
+    name: str
+    start: float
+    end: float
+
+    @property
+    def path(self) -> Path:
+        return SCREENS / self.name
+
+    @property
+    def length(self) -> float:
+        return self.end - self.start
+
+
+READER, ADMIN = "ktemata_reader.mov", "ktemata_admin.mov"
 
 # id, planned seconds, [(source, weight)]. Ids and order follow plates.CHAPTERS.
+# A Cap takes its own length first (trimmed in proportion if the section is short); stills
+# share the rest by weight. Capture timings (s):
+#   reader  0 home · 3 "Heming" → Hemingway · 15 "Niet" → Nietzsche, scroll · 31 MIT OCW
+#           course · 39 back · 43 The Antichrist · 54 "History" · 64 scroll · 71 De Bello
+#           Gallico, contents · 75 Book VI · 79 back · 91 "Jane Aus" → Austen · 107 all volumes
+#   admin   0 dashboard · 5 stop Kiwix, confirm · 9 stopped · 13 started · 22 filter "sun"
+#           · 30 cleared · 34 scroll the archive list
 SECTIONS: list[tuple[str, float, list[tuple[object, float]]]] = [
-    ("open",    35, [(YT / "ktemata_proto_r6.png", 1), (SITE / "site_r5_showcase_realistic.png", 1)]),
-    ("what",    40, [(YT / "Q.png", 1), (SITE / "site_r5_showcase_rendered.png", 1)]),
+    ("open",    35, [(TL / "ktemata_proto_r6.png", 1), (SITE / "site_r5_showcase_realistic.png", 1)]),
+    ("what",    40, [(TL / "Q.png", 1), (SITE / "site_r5_showcase_rendered.png", 1)]),
     ("parts",   70, [(PL / "bom.png", 25), (REEL_SHOT, REEL_S), (MEDIA / "ups.jpg", 10),
                      (MEDIA / "step3.jpg", 10)]),
     ("case",    45, [(REEL_SHOT, REEL_S), (SITE / "site_r5_exploded.png", 10),
                      (MEDIA / "fan_temp_pcb.png", 10)]),
-    ("library", 50, [(PL / "zim.png", 2), (MEDIA / "kiwix-index.png", 1)]),
-    ("shelf",   35, [(MEDIA / "kiwix-index.png", 1), (MEDIA / "start.jpg", 1)]),
+    ("library", 50, [(PL / "zim.png", 1), (Cap(READER, 0, 34), 0)]),
+    ("shelf",   35, [(Cap(READER, 54, 79), 0), (Cap(READER, 91, 104), 0)]),
     ("ai",      45, [(PL / "ai.png", 2)] + [(p, 1) for p in AI_SCREENS[:3]]),
     ("power",   75, [(PL / "runtime.png", 2), (PL / "nomad.png", 2), (SITE / "site_profile.png", 1)]),
     ("solar",   45, [(PL / "solar.png", 2), (SITE / "site_energy.png", 1)]),
-    ("share",   40, [(MEDIA / "kiwix-index.png", 1), (SITE / "site_readers.png", 1)]),
-    ("install", 45, [(MEDIA / f"admin_{i}.png", 1) for i in (1, 2, 3)]),
+    ("share",   40, [(Cap(READER, 106, 117.5), 0), (SITE / "site_readers.png", 1)]),
+    ("install", 45, [(Cap(ADMIN, 0, 45.3), 0)]),
     ("honest",  25, [(SITE / "site_r5_showcase_realistic.png", 1)]),
     ("recap",   30, [(PL / "recap.png", 1)]),
 ]
@@ -126,8 +157,9 @@ def still(src: Path, length: float, idx: int) -> Path:
                              str(src)]).stdout.strip().split(","))
         wide = abs(w / h - W / H) < 0.05
         bw, bh = (W, H) if wide else (round(W * 0.86), round(H * 0.86))
+        chrome = f"crop=iw:ih-{BROWSER_BAR}:0:{BROWSER_BAR}," if src.parent == SCREENS else ""
         run(["ffmpeg", "-y", "-v", "error", "-i", str(src), "-frames:v", "1", "-vf",
-             f"scale={bw}:{bh}:force_original_aspect_ratio=decrease:flags=lanczos,"
+             f"{chrome}scale={bw}:{bh}:force_original_aspect_ratio=decrease:flags=lanczos,"
              f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color={BG},"
              f"scale={round(W * 1.25)}:{round(H * 1.25)}:flags=lanczos", str(frame)])
     seg = WORK / f"seg{idx:03d}.mp4"
@@ -150,6 +182,32 @@ def clip(src: Path, length: float, idx: int) -> Path:
     return seg
 
 
+def capture(cap: Cap, length: float, idx: int) -> Path:
+    """A capture excerpt cropped to the page and fitted to the frame; holds its last frame
+    if the shot is longer than the excerpt."""
+    seg = WORK / f"seg{idx:03d}.mp4"
+    hold = max(0.0, length - cap.length)
+    vf = (f"crop={PAGE_CROP},scale={W}:{H}:force_original_aspect_ratio=decrease:flags=lanczos,"
+          f"pad={W}:{H}:(ow-iw)/2:(oh-ih)/2:color={BG},fps={FPS},"
+          f"tpad=stop_mode=clone:stop_duration={hold:.3f}," + fades(length))
+    run(["ffmpeg", "-y", "-v", "error", "-ss", f"{cap.start:.3f}", "-i", str(cap.path),
+         "-t", f"{length:.3f}", "-vf", vf, *X264, str(seg)])
+    return seg
+
+
+def share(shots: list[tuple[object, float]], body: float) -> list[tuple[object, float]]:
+    """Captures take their own length (scaled down to fit); stills share the rest by weight."""
+    fixed = sum(s.length for s, _ in shots if isinstance(s, Cap))
+    scale = min(1.0, body / fixed) if fixed else 1.0
+    rest = body - fixed * scale
+    weights = sum(w for s, w in shots if not isinstance(s, Cap))
+    if not weights:                                      # captures only: the last one holds
+        out = [(s, s.length * scale) for s, _ in shots]
+        return out[:-1] + [(out[-1][0], out[-1][1] + rest)]
+    return [(s, s.length * scale) if isinstance(s, Cap) else (s, rest * w / weights)
+            for s, w in shots]
+
+
 # ---------------------------------------------------------------- plan
 def plan() -> list[dict]:
     """Section lengths (planned, or grown to the narration) and their shots."""
@@ -165,16 +223,16 @@ def plan() -> list[dict]:
         length = max(planned, vo_len + 2 * NARR_PAD) if vo_len else planned
         if film.exists():
             shots = [(film, 1.0)]
-        missing = [s for s, _ in shots if s != REEL_SHOT and not Path(s).exists()]
+        missing = [s for s, _ in shots
+                   if s != REEL_SHOT and not (s.path if isinstance(s, Cap) else Path(s)).exists()]
         if missing:
             sys.exit(f"{sid}: missing {', '.join(map(str, missing))}")
-        total_w = sum(w for _, w in shots)
         card = PL / f"card_{sid}.png"
         head = [(card, CARD_S)] if out else []           # the cold open has no card
         body = length - sum(d for _, d in head)
         out.append(dict(id=sid, start=t, length=length,
                         vo=vo if vo_len else None, vo_len=vo_len,
-                        shots=head + [(s, body * w / total_w) for s, w in shots]))
+                        shots=head + share(shots, body)))
         t += length
     return out
 
@@ -210,7 +268,9 @@ def main() -> int:
         for k, (src, length) in enumerate(s["shots"]):
             if si == len(sections) - 1 and k == len(s["shots"]) - 1:
                 length += TAIL
-            if src == REEL_SHOT:
+            if isinstance(src, Cap):
+                segs.append(capture(src, length, idx))
+            elif src == REEL_SHOT:
                 segs.append(clip(REEL, length, idx))
             elif Path(src).suffix.lower() in (".mp4", ".mov", ".mkv"):
                 segs.append(clip(Path(src), length, idx))

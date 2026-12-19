@@ -48,5 +48,5 @@ _autosave-*
 fp-info-cache
 
 DELETEME.md
-docs/media/youtube/timeline/voice_over*/*.m4a
+docs/media/youtube/*/voice_over*/*.m4a
 

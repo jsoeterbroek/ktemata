@@ -1,0 +1,3 @@
+The electronics sit in a printed cassette that drops into the case. A tray, 55 millimetres tall, stands on an 8-millimetre pad. The deck on top carries the display in a pocket, flush with its face, just under the case rim — so the lid still closes, with about 20 millimetres left for the keyboard.
+
+The UPS hangs under the deck; the Pi and the drives are bolted to the back of the display. Six screws, and the whole top lifts out. Every part is parametric OpenSCAD and the STLs are published. Expect twenty to forty hours of printing.

@@ -1,0 +1,3 @@
+Switch on the hotspot and Ktemata makes its own Wi-Fi network. Any phone, tablet or laptop that joins it lands on the library: the captive portal opens Kiwix by itself. No app to install, and no uplink — the library never phones home. Give the network a passphrase if you want one. The hotspot costs about half a watt.
+
+The person with the flat phone and no signal can still look things up.

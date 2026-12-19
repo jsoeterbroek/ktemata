@@ -1,0 +1,3 @@
+To recap. A Raspberry Pi 5 in a Peli case, about 550 to 660 euros in parts, all of it open. Wikipedia from 13 to 119 GB, and two drives for the whole library. Under 8 watts to read, three to four hours on its cells. One 12.6-volt input for mains or sun, and its own Wi-Fi for every phone in the room.
+
+Ktemata is Greek for "possessions". A library you keep, like the torch in the drawer. The build guide is at ktemata dot org.

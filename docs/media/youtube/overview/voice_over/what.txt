@@ -1,0 +1,3 @@
+It is called Ktemata — Greek for "possessions". It is an open hardware project: a Raspberry Pi 5 in a Peli twelve hundred case, with printed parts, open CAD and install scripts. The software is MIT; the CAD and documentation are Creative Commons share-alike.
+
+If you know Project NOMAD, this is the same idea from the other end. NOMAD is free software for an x eighty-six mini PC, and it is very good at AI and at serving a whole household. It does not run on a Raspberry Pi. Ktemata is the Pi route: smaller, slower, on a fraction of the power — and it brings its own screen, keyboard and battery.
