@@ -8,7 +8,9 @@ It uses the adjacent vendor-derived `INA219.py` without changing its calibration
 - **Yellow** at low charge/runtime, **red** plus a matching desktop notification icon at critical charge/runtime.
 - Blue while charging; red crossed battery and one notification when the sensor disappears.
 - Notifications on escalation; critical reminders every five minutes. No notification spam while yellow.
-- No automatic shutdown and no UPS writes except normal INA219 calibration/configuration registers.
+- The tray never shuts down. The separate `ktemata-ups-guard` service does: see
+  [Low-battery shutdown](#low-battery-shutdown). Neither writes to the UPS beyond the normal INA219
+  calibration/configuration registers.
   Numbered SVG icons are cached in a private temporary directory.
 
 ## Install
@@ -109,7 +111,35 @@ ktemata-ups-tray --i2c-bus 2 --capacity-wh 38.9 \
 ```
 
 The monitor deliberately does **not** power off the Pi. Safe shutdown needs separate sustained
-voltage thresholds and must not be triggered by a voltage-derived percentage alone.
+voltage thresholds and must not be triggered by a voltage-derived percentage alone; that is the
+guard's job.
+
+## Low-battery shutdown
+
+`ups_guard.py`, installed as `/usr/local/bin/ktemata-ups-guard` and the root service
+`ktemata-ups-guard.service` by both `install.sh` and the main installer, powers the Pi off before
+the pack protection cuts the output:
+
+| Condition | Action |
+|---|---|
+| Charge current > +20 mA (mains or solar) | Never shuts down; resets the count |
+| Pack ≥ threshold (default **9.9 V**, 3.3 V a cell) | Normal; resets the count |
+| Pack < threshold, not charging | Countdown starts; `wall` message and journal line |
+| Below the threshold for **60 s** without a break | `systemctl poweroff` |
+| INA219 read error | Logged once; never shuts down |
+
+```bash
+sudo ./install.sh --i2c-bus 1 --threshold-v 9.9    # tray + guard; --no-guard for the tray only
+ktemata-ups-guard --i2c-bus 1 --once               # one reading and the decision
+ktemata-ups-guard --i2c-bus 1 --dry-run            # watch it decide, never power off
+journalctl -u ktemata-ups-guard
+python3 -m unittest test_ups_guard                 # decision logic, no hardware needed
+```
+
+Voltage only: the current reading is used just to recognise charging, so a saturated INA219
+current (about 3.2 A) does not matter. Set `POWER_OFF_ON_HALT=1` in the Pi EEPROM so the halted Pi
+stops drawing from the pack; see [`docs/POST_INSTALL.md`](../../docs/POST_INSTALL.md#low-battery-shutdown).
+Bench-test the pack's real cutoff and keep the threshold above it.
 
 ## Troubleshooting
 

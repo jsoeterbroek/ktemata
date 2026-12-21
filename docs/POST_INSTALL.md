@@ -346,6 +346,7 @@ sudo ./scripts/install_ktemata.sh --strict        # exit 1 if any check failed
 | **DSI display** | a `card*-DSI-*` connector with `status=connected` | reports the connector (`DSI-1`) and active mode (`1024x600` for the r5 Waveshare, `720x1280` for the TD2) |
 | **I2C devices** | names the UPS Module 3S INA219 at `0x41` | Unknown addresses are only **counted**, not listed. Buses that answer for nearly every address are **ignored** and named |
 | **UPS gauge** | INA219 at `0x41` on bus `1`, a unique auto-detected bus, or bus `2` with `--ups-i2c-alt-pins` | FAIL when no gauge answers or several buses are ambiguous; SKIP when tools or an explicitly required bus are unavailable |
+| **Halt power** | Pi 5 bootloader `POWER_OFF_ON_HALT=1` (`rpi-eeprom-config`, else `vcgencmd bootloader_config`) | **WARN** when it is not `1` and the low-battery shutdown is installed: a halted Pi keeps drawing ~1 W from the pack. Report only; the EEPROM is never changed. SKIP when the config cannot be read |
 | **Pi RTC** | `/dev/rtc0` with a sane epoch | FAIL if the cell is flat/unset; the install step enables `dtparam=rtc_bbat_vchg=3000000` for the ML-2020 |
 | **Storage** | ≥ 2 GB free on `/`, and the active ZIM library not empty | `$ZIM_DIR` with `--library host`, `${NOMAD_STORAGE_PATH}/zim` with `nomad` |
 | **Network** | any interface `up` | SKIP when none — normal, Wi-Fi/LAN are off |
@@ -433,6 +434,46 @@ verify with `sudo i2cdetect -y 2`. An existing, differently configured `i2c2-pi5
 unchanged rather than loading a conflicting second instance. Standard GPIO2/GPIO3 wiring needs
 neither this flag nor the overlay. The tray app and its bus selection are documented in
 [`scripts/UPS_3S/README.md`](../scripts/UPS_3S/README.md).
+
+## Low-battery shutdown
+
+On battery nothing used to stop the pack running flat: the UPS's over-discharge protection cut the
+5 V output and the Pi lost power mid-write. The installer now adds **`ktemata-ups-guard`**, a root
+systemd service, with or without a desktop. It reads the pack voltage from the INA219 every 5 s
+and runs `systemctl poweroff` when the pack is **not charging** and stays **below 9.9 V** (3.3 V a
+cell under load) **for 60 s**. A desktop broadcast (`wall`) and the journal announce it when the
+countdown starts. One reading at or above the threshold, or any charge current from mains or solar,
+resets the count; a sensor error is logged and never shuts down. It uses voltage only, so it stays
+valid when the gauge's current reading saturates.
+
+```bash
+ktemata-ups-guard --i2c-bus 1 --once      # one reading and the decision (bus 2 for GPIO12/13)
+journalctl -u ktemata-ups-guard           # what it saw and did
+sudo ./scripts/install_ktemata.sh --ups-guard-threshold 10.2   # a more cautious cutoff
+sudo ./scripts/install_ktemata.sh --no-ups-guard               # do not install it
+```
+
+To test without powering off, add `--dry-run` to `ExecStart` in
+`/etc/systemd/system/ktemata-ups-guard.service`, then `sudo systemctl daemon-reload` and
+`sudo systemctl restart ktemata-ups-guard`. The 9.9 V default is a starting point: the pack's
+discharge cutoff is still a bench test ([`R7.md`](R7.md)). Discharge to the cutoff once on the bench
+and set the threshold comfortably above the voltage where the UPS output dropped.
+
+**Keep a halted Pi off.** By default a halted Pi 5 keeps its power circuitry running and slowly
+drains the pack further (about 1–1.4 W; with the option, about 0.01 W). The hardware check
+**Halt power** warns until it is set. Set the EEPROM option once:
+
+```bash
+sudo rpi-eeprom-config --edit     # under [all], add or change:  POWER_OFF_ON_HALT=1
+sudo reboot                       # the change is staged and written at the next boot
+rpi-eeprom-config | grep POWER_OFF_ON_HALT   # expect POWER_OFF_ON_HALT=1
+```
+
+The power button and the RTC keep working; the red LED stays lit while the Pi is off.
+
+After a low-battery shutdown the Pi then stays off until it is started again with its power button
+or by switching the UPS off and on. With solar that is deliberate: a pack that has only just
+recovered would otherwise boot, drain and cut out again.
 
 ## Cooling (R7)
 
@@ -610,6 +651,9 @@ window that never appears.
                        leave the panel overlay alone (default)
     --no-brightness    skip the Waveshare Brightness app (Waveshare panel only)
     --no-gui           skip the desktop app
+    --no-ups-guard     do not install the low-battery shutdown service
+    --ups-guard-threshold V
+                       power off below this pack voltage, 9.0-11.5 (default 9.9)
     --no-wifi-switch   skip the desktop Wi-Fi mode switcher (client / AP / off)
     --no-update        skip the system upgrade
     --rotate WHAT      normal | left | right | inverted (or 0|90|180|270 clockwise)
@@ -628,7 +672,7 @@ window that never appears.
 ```
 
 `ZIM_DIR`, `SERVICE_PORT`, `SERVICE_USER`, `LIBRARY`, `NOMAD_STORAGE_PATH`, `ROTATE`,
-`DISPLAY_MODE`, `NO_COLOR`, `POWER_SOURCE`, `UPS_I2C_ALT_PINS` and `CMDLINE_FILE` (test hook) can be set in the environment.
+`DISPLAY_MODE`, `NO_COLOR`, `POWER_SOURCE`, `UPS_I2C_ALT_PINS`, `UPS_GUARD_THRESHOLD` and `CMDLINE_FILE` (test hook) can be set in the environment.
 
 ## Verified
 
