@@ -1,8 +1,7 @@
 // Ktemata R7 - cassette tray (the base's floor, display well and power band)
 //
 // The tray is the R7 cassette floor. The deck carries the display, Pi/Duo, and the upside-down
-// Waveshare UPS Module 3S; the tray carries the PCH carrier footprint and is otherwise a clear
-// floor. The Pi 5 and NVMe Base Duo are bolted to the back of the display, so they hang inside the
+// Waveshare UPS Module 3S; the tray is a clear floor. The Pi 5 and NVMe Base Duo are bolted to the back of the display, so they hang inside the
 // display well and the tray never touches them.
 //
 // Coordinates: x left->right, drawing y = 0 at the hinge end, z = 0 at the underside, rising.
@@ -70,12 +69,6 @@ R7T_STACK     = R7T_PI_PLANE + R7T_DUO_STAND + R7T_DUO_PCB + R7T_DRIVE;
 // R7T_SUPPORT_TOP_Z. The power band is not a separate pocket: it is the free floor from the hinge
 // wall to the well. The UPS now hangs from the deck underside, so the tray has no UPS keep-out.
 
-// PCH carrier footprint, from the built PCH board outline:
-// 63.05 x 66.05 mm outline (100..163 x 100..166). The tray no longer prints the four short posts;
-// the board must be mounted on external standoffs or an insulating carrier.
-R7T_PCH_W     = 63.05;
-R7T_PCH_X0    = R7T_W - R7T_WALL - R7T_PCH_W;             // 167.95
-
 // Vent grid under the Pi/Duo so the Active Cooler is not breathing against a sealed floor.
 R7T_VENT_D   = 4;
 R7T_VENT_P   = 11;
@@ -94,10 +87,7 @@ assert(R7T_STACK + R7T_FLOOR + 4 <= R7_BASE_GLASS_Z,
        str("display + Pi + Duo stack is ", R7T_STACK, " mm below the glass at ",
            R7_BASE_GLASS_Z, " mm; that leaves under 4 mm over the ", R7T_FLOOR,
            " mm tray floor - lengthen the extensions' keep-out or lower the deck"));
-assert(R7T_PCH_X0 + R7T_PCH_W <= R7T_W - R7T_WALL + 0.05,
-       str("PCH is ", R7T_PCH_W, " mm wide; the inner floor is ", R7T_W - 2*R7T_WALL));
-// The gussets must fit the 12 mm wall run, hold the insert with plastic around it, and stay clear
-// of the PCH footprint.
+// The gussets must fit the 12 mm wall run and hold the insert with plastic around it.
 assert(R7T_SUPPORT_INSET + M3_INS_D/2 + 1 <= R7T_SUPPORT_DEPTH,
        "the M3 insert needs more flat top depth");
 assert(R7T_SUPPORT_W >= M3_INS_D + 4,

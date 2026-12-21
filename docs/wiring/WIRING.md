@@ -6,13 +6,13 @@ parts and the hardware as received before connecting or powering anything.
 
 ## R7 assembly rules
 
-Build the R7 system on the prototyping board with the Dupont jumpers (BOM 20). The custom PCH is a
-separate build with its own rules below.
+Wire the R7 system with the Dupont jumpers (BOM 12): the UPS header connects straight to the Pi,
+with no carrier or prototyping board in between.
 
 1. **Pack and charging.** Three matched cells in 3S, with 12.6 V / 2 A charge equipment. Keep the
    insulating panels fitted and verify pack-fuse placement with the factory holders before assembly.
-   The supplied DC5521 lead connects directly to the UPS charge input; the PCH adds no sense or charge
-   path. The supplied self-lock button plugs directly into the UPS switch input.
+   The supplied DC5521 lead connects directly to the UPS charge input, and the supplied self-lock
+   button plugs directly into the UPS switch input.
 2. **Pi power.** Use the UPS manufacturer's Pi power lead. Never connect the bench USB-C supply and the
    UPS to the Pi simultaneously. No USB-PD capability is documented; verify loaded voltage,
    peripheral-current behaviour and `vcgencmd get_throttled` rather than relying on the desktop
@@ -37,30 +37,3 @@ separate build with its own rules below.
 Cooling and case sensing are optional in R7: the deck opening, tray vent grid and fan curve exist,
 the hardware does not. The design and its installer setup are in [`AIRFLOW.md`](../AIRFLOW.md).
 
-## R7 PCH assembly rules
-
-The PCH is a passive carrier — no conversion, no fuse, no protection, no monitoring of its own. The
-practice is here; confirm the header pinout against the built board.
-
-1. **Match pin 1.** Mate the PCH's 2×4 UPS header J5 one-to-one with the module's header and mark pin 1
-   on the cable. A reversed ribbon puts 5 V on an I²C line and 3.3 V on ground; use a keyed connector or
-   a shrouded header if you can.
-2. **No 5 V distribution.** J5 breaks out the UPS header's SDA, SCL and GND; its 3.3 V and 5 V pins are
-   left open. The Pi 5 and 7-inch display stay on the UPS Module 3S's USB-C lead; do not route the Pi's
-   5 A through this board.
-3. **Direct supplied harnesses.** The red/black self-lock button plugs directly into the UPS switch
-   input; the supplied DC5521 lead plugs directly into the UPS charge input. The pack charges with the
-   output switch off.
-4. **No fuse on the PCH.** The Module 3S's protection covers the in-module 3S pack; the PCH only carries
-   post-protection 2 A branches. Do not fit the 5 A cartridge here. If a pack is built outside the
-   module, its fuse belongs in the pack's positive lead, upstream of the module.
-5. **Ground and mounting.** GND is a filled zone on both copper layers (F.Cu coplanar with the routing,
-   B.Cu solid underneath); re-check both fills after any layout change. Mount on the four M2.5 holes
-   with nylon standoffs so the JST shells cannot touch the tray or shielding.
-6. **First power-up.** With the UPS output off, check the 12.6 V branches for shorts. Then connect the
-   charge source and the UPS and confirm the charge branch and the UPS gauge at `0x41`; connect the Pi
-   last.
-7. **PCH↔UPS cables.** J5 is the 2×4 UPS header and J7/J8 the 12.6 V branch. The supplied charge and
-   switch leads connect directly at the UPS, not the PCH. Nothing else connects: there is no sense tap,
-   the UPS header's 3.3 V pins are left open because there is no second 3.3 V source, and the J8 12.6 V
-   aux remains unused.

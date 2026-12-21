@@ -17,7 +17,7 @@ sense line anywhere in the R7 harness.
 | 7 | 5V | — | not connected | — |
 | 8 | 5V | — | not connected | — |
 
-Pin 1 is marked on the module and on the PCH's J5 header; mate them one-to-one. The 3.3 V and 5 V pins
+Pin 1 is marked on the module; mark it on the jumper set too. The 3.3 V and 5 V pins
 of the UPS header stay open — the Pi and the display are powered from the UPS's USB-C lead, and
 nothing else in the case needs those rails.
 
@@ -59,14 +59,12 @@ bus 1 and the overlay is not needed; both cases use the same tray monitor, selec
 
 ## Harness reference
 
-The PCH is a power/charge carrier: it routes the 12.6 V charge branch and the UPS header, and it
-carries no gauge chip, display driver or microcontroller. The UPS header's SDA, SCL and GND pins are
-the whole telemetry interface.
+There is no carrier board: the UPS header connects straight to the Pi. Its SDA, SCL and GND pins
+are the whole telemetry interface.
 
 | Item | Carries |
 |---|---|
-| UPS 2×4 header (PCH J5) | SDA, SCL, GND; 3.3 V and 5 V open |
-| PCH J7 / J8 | 12.6 V charge branch (J8 auxiliary output unused) |
+| UPS 2×4 header | SDA, SCL, GND to Pi pins 32/33 and ground; 3.3 V and 5 V open |
 | Supplied DC5521 lead | charge input, directly at the UPS |
 | Supplied self-lock button | UPS switch input, directly at the UPS |
 | UPS USB-C output lead | Pi 5 power |

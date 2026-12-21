@@ -5,6 +5,15 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Removed
+
+- **Perfboard and PCH carrier from R7.** R7 is one build: off-the-shelf electronics with the UPS
+  Module 3S charged through its DC5521 input and its gauge wired straight to Pi GPIO12/13 with
+  Dupont jumpers. `docs/INSTALL_Simplified_PCH.md` and the PCH rules in `docs/wiring/WIRING.md` are
+  gone; README, AGENTS.md, R7.md, the pinout, POST_INSTALL.md, COMPARISONS.md and the UPS README no
+  longer mention either. `r7_tray.scad` drops the unused PCH footprint values and their check; the
+  exported tray is byte-identical.
+
 ### Changed
 
 - **Split the Kiwix library stack into `ktemata-kiwix`.** The ZIM server, browser admin, AI and

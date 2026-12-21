@@ -10,11 +10,7 @@ Be direct, ultra-concise, and straight to the point. Skip all pleasantries, intr
 
 Parametric OpenSCAD case for the **Ktemata** handheld: a rugged offline library device — Wikipedia, maps, Gutenberg — that keeps its content when power and networking are gone. The name is Greek κτήματα, "possessions".
 
-**R7 is the default build.** Two variants:
-- **R7**: perfboard variant with DC5521 charge management
-- **R7 PCH**: custom power/charge carrier board
-
-Both keep Wikipedia, maps and Gutenberg when power and networking are gone. Github repository history tracks both variants.
+**R7 is the default build**: off-the-shelf electronics, charged through the UPS Module 3S's DC5521 input. It keeps Wikipedia, maps and Gutenberg when power and networking are gone.
 
 ## Hardware Architecture
 
@@ -29,16 +25,14 @@ Both keep Wikipedia, maps and Gutenberg when power and networking are gone. Gith
 
 ### Build Strategy
 
-Git repository tracks both variants. Earlier revisions are historical and available in the repo history — no need to maintain older builds separately. GitHub history preserves the evolution from prototyping through production-ready designs.
+The Git repository tracks R7. Earlier revisions are historical and available in the repo history — no need to maintain older builds separately. GitHub history preserves the evolution from prototyping through production-ready designs.
 
 ## Design Philosophy
 
 **KISS principle**. Hardware, design and build stay simple.
 
 - Core: Pi 5, 7" DSI display, K06 keyboard, NVMe SSD, UPS Module 3S
-- R7 variant uses simple perfboard for cost-effectiveness and rapid iteration
-- R7 PCH variant provides a power/charge carrier
-- Charging managed by DC5521 (R7) or the PCH carrier
+- Charging managed by DC5521
 - Everything else is complexity. A nice-to-have is a point of failure.
 
 ## Tools
@@ -94,10 +88,9 @@ Each part file models itself with `difference() { union() { solids } difference(
 ## KISS Principles Applied
 
 - The Pi 5 is the only computer; there is no separate status MCU
-- Charging managed cleanly by DC5521 or PCH without parallel sources
+- Charging managed cleanly by DC5521 without parallel sources
 - I²C carries the UPS gauge
-- Both variants share the same rugged case envelope
-- Neither variant adds unnecessary radios, sensors, or network stacks
+- No unnecessary radios, sensors, or network stacks
 
 ## Git Strategy
 
