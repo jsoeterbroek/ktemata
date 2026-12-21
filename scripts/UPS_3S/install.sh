@@ -1,13 +1,20 @@
 #!/usr/bin/env bash
-# Install the UPS tray app and its login autostart for the sudo invoking user.
+# Install the UPS tray app and its login autostart for the sudo invoking user, and the
+# low-battery shutdown service (ktemata-ups-guard) for the whole system.
 set -euo pipefail
 
 BUS=1
+THRESHOLD=9.9
+GUARD=true
 while [ $# -gt 0 ]; do
     case $1 in
         --i2c-bus) BUS=${2:?--i2c-bus needs a bus number}; shift ;;
+        --threshold-v) THRESHOLD=${2:?--threshold-v needs a voltage}; shift ;;
+        --no-guard) GUARD=false ;;
         -h|--help)
-            printf 'Usage: sudo %s [--i2c-bus N]\n' "$0"
+            printf 'Usage: sudo %s [--i2c-bus N] [--threshold-v V] [--no-guard]\n' "$0"
+            printf '  --threshold-v V  power off below this pack voltage, 9.0-11.5 (default 9.9)\n'
+            printf '  --no-guard       install the tray only, no low-battery shutdown\n'
             exit 0
             ;;
         *) printf 'Unknown option: %s\n' "$1" >&2; exit 2 ;;
@@ -15,6 +22,9 @@ while [ $# -gt 0 ]; do
     shift
 done
 case $BUS in ''|*[!0-9]*) printf 'I2C bus must be a non-negative integer\n' >&2; exit 2 ;; esac
+[[ $THRESHOLD =~ ^[0-9]+(\.[0-9]+)?$ ]] &&
+    awk -v v="$THRESHOLD" 'BEGIN { exit !(v >= 9.0 && v <= 11.5) }' ||
+    { printf 'Threshold must be a voltage from 9.0 to 11.5\n' >&2; exit 2; }
 if [ "$(id -u)" -ne 0 ]; then
     printf 'Run as root: sudo %s --i2c-bus %s\n' "$0" "$BUS" >&2
     exit 1
@@ -43,6 +53,30 @@ install -m 0644 "$SRC/INA219.py" "$LIB/INA219.py"
 install -m 0644 "$SRC"/icons/*.svg "$LIB/icons/"
 install -m 0755 "$SRC/ktemata-ups-tray" /usr/local/bin/ktemata-ups-tray
 
+if $GUARD; then
+    install -m 0755 "$SRC/ups_guard.py" "$LIB/ups_guard.py"
+    install -m 0755 "$SRC/ktemata-ups-guard" /usr/local/bin/ktemata-ups-guard
+    cat >/etc/systemd/system/ktemata-ups-guard.service <<EOF
+[Unit]
+Description=Ktemata low-battery shutdown (UPS Module 3S)
+Documentation=file:$LIB/ups_guard.py
+After=local-fs.target
+
+[Service]
+# Powers off when the pack stays below the threshold for 60 s while not charging.
+# Add --dry-run to log only. A sensor error is logged and never shuts down.
+ExecStart=/usr/local/bin/ktemata-ups-guard --i2c-bus $BUS --threshold-v $THRESHOLD
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    chmod 0644 /etc/systemd/system/ktemata-ups-guard.service
+    systemctl daemon-reload
+    systemctl enable --now ktemata-ups-guard.service
+fi
+
 install -d -m 0755 -o "$DESKTOP_USER" -g "$(id -gn "$DESKTOP_USER")" "$AUTO_START"
 cat >"$AUTO_START/ktemata-ups-tray.desktop" <<EOF
 [Desktop Entry]
@@ -57,5 +91,6 @@ chown "$DESKTOP_USER:$(id -gn "$DESKTOP_USER")" "$AUTO_START/ktemata-ups-tray.de
 chmod 0644 "$AUTO_START/ktemata-ups-tray.desktop"
 
 printf 'Installed. Test: ktemata-ups-tray --i2c-bus %s --once\n' "$BUS"
+$GUARD && printf 'Low-battery shutdown below %s V: ktemata-ups-guard --i2c-bus %s --once; journalctl -u ktemata-ups-guard\n' "$THRESHOLD" "$BUS"
 printf 'Tray starts at the next desktop login for %s.\n' "$DESKTOP_USER"
 printf 'Start now from that desktop session: ktemata-ups-tray --i2c-bus %s &\n' "$BUS"

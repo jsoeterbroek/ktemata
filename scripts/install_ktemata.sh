@@ -75,6 +75,11 @@ DISPLAY_OVERLAY="dtoverlay=vc4-kms-dsi-waveshare-panel,7_0_inchC,i2c1"
 # Optional Pi 5 UPS wiring on GPIO12/13 (physical pins 32/33), exposed as Linux I2C bus 2.
 UPS_I2C_ALT_PINS=${UPS_I2C_ALT_PINS:-false}
 UPS_I2C_OVERLAY="dtoverlay=i2c2-pi5,pins_12_13"
+# Low-battery shutdown: a root service powers the Pi off when the UPS pack stays below the
+# threshold while not charging, before the pack protection cuts the output. Headless too.
+WITH_UPS_GUARD=true
+UPS_GUARD_SERVICE=ktemata-ups-guard
+UPS_GUARD_THRESHOLD=${UPS_GUARD_THRESHOLD:-9.9}
 # Console mode for --rotate. Empty follows the selected panel: 1024x600M with the Waveshare
 # overlay, 720x1280M for the Touch Display 2.
 DISPLAY_MODE=${DISPLAY_MODE:-}
@@ -198,6 +203,11 @@ ${C_BOLD}OPTIONS${C_OFF}
                          (physical pins 32/33, Linux bus 2). Opt-in; reboot to apply.
       --no-brightness    Do not install the Waveshare Brightness app (Qt5 GUI).
       --no-gui           Skip desktop applications and the UPS tray (headless / server installs).
+      --no-ups-guard     Do not install the low-battery shutdown service (default: install it;
+                         it powers off below the threshold while the pack is not charging).
+      --ups-guard-threshold V
+                         Pack voltage to power off below, 9.0-11.5 (default: 9.9, 3.3 V a
+                         cell). Bench-test the pack's cutoff before changing it.
       --no-update        Skip the system upgrade (apt full-upgrade).
       --rotate WHAT      Rotate the display: normal | left | right | inverted,
                          or 0|90|180|270 (degrees clockwise, as the kernel takes them).
@@ -703,6 +713,33 @@ hw_ups() {
     esac
 }
 
+# After a low-battery shutdown a halted Pi 5 still draws ~1-1.4 W from the pack unless the
+# bootloader powers it off. Report only: the EEPROM is never changed here.
+hw_halt_power() {
+    is_pi || return 0
+    case $(pi_model) in *"Raspberry Pi 5"*) ;; *) return 0 ;; esac
+    local cfg value
+    if command -v rpi-eeprom-config >/dev/null 2>&1; then
+        cfg=$(rpi-eeprom-config 2>/dev/null) || cfg=
+    fi
+    if [ -z "${cfg:-}" ] && command -v vcgencmd >/dev/null 2>&1; then
+        cfg=$(vcgencmd bootloader_config 2>/dev/null) || cfg=
+    fi
+    if [ -z "${cfg:-}" ]; then
+        hw_skip "POWER_OFF_ON_HALT (cannot read the bootloader config)"
+        return
+    fi
+    value=$(printf '%s\n' "$cfg" | sed -n 's/^[[:space:]]*POWER_OFF_ON_HALT=\([0-9]*\).*/\1/p' | tail -n1)
+    if [ "${value:-0}" = 1 ]; then
+        hw_pass "POWER_OFF_ON_HALT=1: a halted Pi draws ~0.01 W, not ~1 W, from the pack"
+    elif $WITH_UPS_GUARD; then
+        hw_warn "POWER_OFF_ON_HALT=${value:-0 (default)}: after a low-battery shutdown the halted Pi keeps draining the pack (~1 W)"
+        hw_note "sudo rpi-eeprom-config --edit, add POWER_OFF_ON_HALT=1 under [all], then reboot"
+    else
+        hw_pass "POWER_OFF_ON_HALT=${value:-0 (default)} (no low-battery shutdown installed)"
+    fi
+}
+
 hw_rtc() {
     # The Pi 5 RTC needs the ML-2020 on J5 and the trickle-charge dtparam; both are checkable.
     local rtc
@@ -814,6 +851,7 @@ run_hw_tests() {
     hw_display
     hw_i2c_bus
     hw_ups
+    hw_halt_power
     hw_rtc
     hw_storage /
     hw_network
@@ -970,6 +1008,10 @@ install_packages() {
     if $WITH_GUI; then
         pkgs+=(python3 python3-gi python3-smbus gir1.2-gtk-3.0
                gir1.2-ayatanaappindicator3-0.1 gir1.2-notify-0.7)
+    fi
+    # The low-battery shutdown service reads the UPS gauge over I2C, with or without a desktop.
+    if $WITH_UPS_GUARD; then
+        pkgs+=(python3 python3-smbus)
     fi
     # desktop rotation is done with wlr-randr; only needed when a rotation was requested
     if [ -n "$ROTATE" ] && $WITH_GUI; then
@@ -2325,6 +2367,75 @@ EOF
     log_ok "$bin and $autostart/ktemata-ups-tray.desktop (I2C bus $bus)"
 }
 
+# Power the Pi off cleanly before the UPS pack protection cuts its output. Root service, no desktop
+# needed; it shares INA219.py with the tray in /usr/local/lib/ktemata-ups-tray.
+install_ups_guard() {
+    log_stage "UPS low-battery shutdown"
+    if ! $WITH_UPS_GUARD; then
+        log_info "skipped (--no-ups-guard)"
+        return 0
+    fi
+    [[ $UPS_GUARD_THRESHOLD =~ ^[0-9]+(\.[0-9]+)?$ ]] &&
+        awk -v v="$UPS_GUARD_THRESHOLD" 'BEGIN { exit !(v >= 9.0 && v <= 11.5) }' ||
+        die "--ups-guard-threshold must be a voltage from 9.0 to 11.5: $UPS_GUARD_THRESHOLD"
+
+    local dir src lib bin bus unit file
+    dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+    src="$dir/UPS_3S"
+    lib=/usr/local/lib/ktemata-ups-tray
+    bin=/usr/local/bin/ktemata-ups-guard
+    unit="/etc/systemd/system/$UPS_GUARD_SERVICE.service"
+    bus=1
+    $UPS_I2C_ALT_PINS && bus=2
+    for file in ups_guard.py INA219.py ktemata-ups-guard; do
+        [ -r "$src/$file" ] || die "cannot find $src/$file"
+    done
+
+    if $DRY_RUN; then
+        printf '%s  [dry-run]%s install %s/ups_guard.py -> %s and %s\n' \
+            "$C_YELLOW" "$C_OFF" "$src" "$lib" "$bin"
+        printf '%s  [dry-run]%s write %s (I2C bus %s, below %s V for 60 s)\n' \
+            "$C_YELLOW" "$C_OFF" "$unit" "$bus" "$UPS_GUARD_THRESHOLD"
+        printf '%s  [dry-run]%s systemctl enable --now %s.service\n' \
+            "$C_YELLOW" "$C_OFF" "$UPS_GUARD_SERVICE"
+        return 0
+    fi
+
+    install -d -m 0755 -o root -g root "$lib"
+    install -m 0755 -o root -g root "$src/ups_guard.py" "$lib/ups_guard.py"
+    install -m 0644 -o root -g root "$src/INA219.py" "$lib/INA219.py"
+    install -m 0755 -o root -g root "$src/ktemata-ups-guard" "$bin"
+
+    cat >"$unit" <<EOF
+[Unit]
+Description=Ktemata low-battery shutdown (UPS Module 3S)
+Documentation=file:$lib/ups_guard.py
+After=local-fs.target
+
+[Service]
+# Powers off when the pack stays below the threshold for 60 s while not charging.
+# Add --dry-run to log only. A sensor error is logged and never shuts down.
+ExecStart=$bin --i2c-bus $bus --threshold-v $UPS_GUARD_THRESHOLD
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    chmod 0644 "$unit"
+    log_ok "$bin and $unit (I2C bus $bus, below $UPS_GUARD_THRESHOLD V)"
+
+    if have_systemd; then
+        run systemctl daemon-reload
+        run systemctl enable --now "$UPS_GUARD_SERVICE.service"
+        log_ok "enabled; check it with: journalctl -u $UPS_GUARD_SERVICE"
+    else
+        log_warn "systemd not running here: enable it later with"
+        log_warn "  sudo systemctl enable --now $UPS_GUARD_SERVICE.service"
+    fi
+    log_info "on battery the Pi now powers off by itself; POWER_OFF_ON_HALT=1 keeps it off (POST_INSTALL.md)"
+}
+
 # Add the Waveshare DSI overlay to config.txt. The panel is not auto-detected on the Pi 5, so
 # without this it stays dark. Idempotent, one live line, backup kept once.
 setup_display_overlay() {
@@ -2595,6 +2706,8 @@ main() {
             --ups-i2c-alt-pins) UPS_I2C_ALT_PINS=true ;;
             --no-brightness) WITH_BRIGHTNESS=false ;;
             --no-gui)        WITH_GUI=false ;;
+            --no-ups-guard)  WITH_UPS_GUARD=false ;;
+            --ups-guard-threshold) UPS_GUARD_THRESHOLD=${2:?--ups-guard-threshold needs a voltage}; shift ;;
             --no-update)     WITH_UPDATE=false ;;
             --kiosk)         WITH_KIOSK=true ;;
             --no-hwtest)     WITH_HWTEST=false ;;
@@ -2708,6 +2821,7 @@ main() {
     install_reader
     install_library_icon
     install_ups_tray
+    install_ups_guard
     set_camera_autodetect_off
     setup_rtc_charge
     set_radio_off

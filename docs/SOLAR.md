@@ -83,6 +83,10 @@ cutoff. A 33–39 Wh pack charges from empty in roughly 1.2–1.5 h at full sun,
 - The old **22 × 16 mm MPPT pocket is r5**, not R7. The Genasun does not fit it; use a pouch or
   print a new holder.
 - The INA219 cannot distinguish mains from solar (`POWER.md`); record the source manually.
+- On a cloudy day a 30 W panel may not keep up with the load. The `ktemata-ups-guard` service
+  powers the Pi off cleanly when the pack stays below 9.9 V while not charging
+  ([`POST_INSTALL.md`](POST_INSTALL.md#low-battery-shutdown)); with `POWER_OFF_ON_HALT=1` it then
+  stays off instead of rebooting into a pack that has only just recovered.
 - **Do not connect the mains adapter and the solar controller at the same time.** One source per
   jack; the R7 design has no source ORing.
 

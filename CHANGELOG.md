@@ -16,6 +16,16 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Added
 
+- **Low-battery shutdown.** `scripts/UPS_3S/ups_guard.py` runs as the root service
+  `ktemata-ups-guard` and powers the Pi off when the UPS pack stays below 9.9 V for 60 s while not
+  charging, before the pack protection cuts the output. Voltage only, so it survives a saturated
+  current reading; a sensor error never shuts down. `install_ktemata.sh` installs it by default
+  (`--no-ups-guard`, `--ups-guard-threshold V`), as does `scripts/UPS_3S/install.sh`
+  (`--no-guard`, `--threshold-v V`). `docs/POST_INSTALL.md` covers testing and
+  `POWER_OFF_ON_HALT=1`; the new **Halt power** hardware check warns until the Pi 5 bootloader
+  has it, and never changes the EEPROM.
+- **Solar panel rule.** `docs/SOLAR.md` lists the limits any replacement panel must meet, with the
+  Raddy SP30 as backup for the Renogy E.FLEX-SE 30W PRO.
 - **Offline knowledge systems comparison.** `docs/COMPARISONS.md` compares Ktemata R7 with the
   ACID Laptop V2 and a typical Project NOMAD build: hardware, power and runtime, content, openness,
   cost, DIY effort, and "if you are X, choose Y" recommendations.
