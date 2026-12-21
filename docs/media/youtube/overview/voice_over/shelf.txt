@@ -1,0 +1,3 @@
+There are ZIM files for much more than Wikipedia. OpenStreetMap maps. Project Gutenberg's free books. WikiMed for medicine, Wikivoyage for travel, Wiktionary, repair guides and manuals.
+
+A sensible first shelf: Wikipedia without pictures, a medical reference, your own region's maps and Gutenberg. You choose what to carry, and you can swap a ZIM later without rebuilding anything.

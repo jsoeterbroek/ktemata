@@ -1,0 +1,5 @@
+Power is where the choice really shows. With the screen off and the Pi up, Ktemata draws about 4 watts. Screen on and idle, 6.2. Reading in Kiwix, 7.6. Browsing with maps, about 10; flat out, 13.6.
+
+The battery is three 18650 cells: 33 to 39 watt-hours. That is three to four hours of reading, or six to seven with the screen off. It is a session, not a day. These figures are calculated from component draws, not yet a measured discharge, so treat them as a model.
+
+For comparison: NOMAD's recommended mini PC idles at 7 to 9 watts — about what Ktemata draws with its screen on — but pulls 80 to 90 under load. The NOMAD Deck, its portable build, uses about 28 watts in normal use and carries a 240 watt-hour power station. Same library, a very different appetite: a smaller battery, a smaller panel, a smaller charger.

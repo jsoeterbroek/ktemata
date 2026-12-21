@@ -1,7 +1,8 @@
 # Solar charging — R7
 
 **Status: recommendation only.** No panel, controller or harness change is in the BOM or
-CAD yet. Prices checked 2026-12-08, EU/NL; they are indicative.
+CAD yet. Prices checked 2026-12-08, EU/NL, panel availability re-checked 2026-12-21; they are
+indicative.
 
 R7 has one charge input: the Waveshare UPS Module 3S DC5521, specified **12.6 V / 2 A**. Waveshare
 ships a 12.6 V / 2 A adapter for it; the input still needs a regulated 3S charge source, not a
@@ -40,6 +41,31 @@ against a 25 V source. Waveshare's own warning is to use the supplied 12.6 V sup
 The panel's **Voc 19.0 V** is inside the Genasun's 27 V limit and under its 22 V recommended
 maximum. Vmp 16 V leaves ~3.4 V headroom over the 12.5 V battery, so the buck MPPT tracks it.
 Worst-case output is `30 W × 0.95 / 12.5 V ≈ 2.3 A`.
+
+### Panel rule
+
+The panel is the part most likely to disappear. The E.FLEX-SE 30W PRO is still sold by Renogy EU
+(2026-12-21) but is no longer in its menus, and the US store lists it as unavailable. Any
+replacement must meet every line:
+
+| Rule | Limit | Why |
+|---|---|---|
+| Open-circuit voltage | **Voc ≤ 22 V** | Genasun recommended maximum input; 27 V is its absolute limit |
+| Maximum-power voltage | **Vmp ≥ 15 V** | ≥2.5 V over the 12.5 V pack, so the buck MPPT can track |
+| Rated power | **20–30 W** | `30 W × 0.95 / 12.5 V ≈ 2.3 A` stays under the 2.5 A fuse; less charges slowly |
+| Short-circuit current | **Isc ≈ 2 A** (≤2.5 A) | follows from 30 W at 16–18 V; a higher Isc means a bigger panel |
+| Output | **DC lead at panel voltage** (DC5521 or bare) | a USB-only panel cannot feed the Genasun |
+| Carry | ≤0.9 kg, folds flat | it travels with the case |
+
+Read Voc and Isc from the datasheet, then measure them before the first connection (see the
+checklist). A panel sold as "12 V" usually has Voc 21–25 V: check, do not assume.
+
+**Backup panel: Raddy SP30.** 30 W, **Vmp 16.8 V, Imp 1.8 A, Voc 20 V, Isc 1.95 A**, DC5521
+output at panel voltage (16.8 V / 1.95 A), QC3.0 and USB-C as well, **0.82 kg**, folded
+250 × 315 × 20 mm, CE, 1-year warranty. A 2 m DC5521-to-DC5521 lead is included. It meets the
+rule on every line; it is 260 g heavier than the Renogy and only splash-proof, so keep it out of
+rain. $49.49 at [Radioddity](https://www.radioddity.com/products/raddy-sp30) (US store); EU
+stock is unconfirmed: Amazon ASIN B0CHFHDS11.
 
 The UPS schematic's 1812 input fuse is marked 3 A, and 2.3 A is ≈0.7 C on 3.0–3.5 Ah cells, so a
 **2.5 A fuse** is the compromise. Waveshare's 2 A is the supplied adapter's rating, not a hard
@@ -109,7 +135,7 @@ Replace the two draft lines in `BOM.md` §B:
 | Draft line | Replace with | Price |
 |---|---|---|
 | 3S solar/charger module with 12.6 V output, €20–35 | Genasun **GV-5-Li-12.5V** (or CN3722 3S for the budget build) | €115 |
-| Foldable 20–30 W panel, €50–80 | Renogy **E.FLEX-SE 30W PRO** | €62.99 |
+| Foldable 20–30 W panel, €50–80 | Renogy **E.FLEX-SE 30W PRO**, or any panel that meets the [panel rule](#panel-rule) (backup: Raddy SP30) | €62.99 |
 | — | 2.5 A fuse, holder, DC5521 male plug | ~€8 |
 
 The Genasun exceeds the draft controller budget; the CN3722 stays inside it.
@@ -131,6 +157,8 @@ The Genasun exceeds the draft controller budget; the CN3722 stays inside it.
   [schematic](https://files.waveshare.com/wiki/UPS%20Module%203S/Ups01.pdf).
 - Jackery SolarSaga 100W: [user guide](https://mm.jackery.com/content/dam/jackery/mm/user-guide/sp/Jackery%20SolarSaga%20100W%20Solar%20Panel.pdf).
 - Renogy E.FLEX-SE 30W PRO: [EU listing](https://eu.renogy.com/products/renoy-30w-portable-solar-panel).
+- Raddy SP30: [user manual with specifications](https://raddy-download.s3.amazonaws.com/Raddy_SP30_User_Manual_20230913.pdf),
+  [Radioddity listing](https://www.radioddity.com/products/raddy-sp30).
 - Renogy 30W rigid: [EU listing](https://eu.renogy.com/pages/30w-monocrystalline-solar-rigid-panels-rng-30d-ss-html).
 - Genasun GV-5: [specifications](https://sunforgellc.com/product/gv-5/).
 - CN3722 3S: [module reference](https://www.laskakit.cz/en/solarni-nabijecka-li-ion-clanku-cn3722-3s/).

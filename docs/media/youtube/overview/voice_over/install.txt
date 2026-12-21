@@ -1,0 +1,3 @@
+Installing is two scripts on Raspberry Pi OS. The first prepares the device: display, power and network. The second, from the Ktemata Kiwix project, installs the library server, the admin page and, if you ask for it, the AI. It needs the internet while you install and download content, so build it on a normal week.
+
+After that, everything is managed from one admin page in the browser: storage, uploading a new ZIM, rebuilding the index, and the battery. Refresh the content once a season, and keep the previous copy until the new one checks out.

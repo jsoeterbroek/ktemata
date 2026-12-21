@@ -7,8 +7,12 @@ push on its plate, dipped to the background colour at both ends, and the master 
 loudness-normalised to YouTube's -14 LUFS. Slides change inside the silence between
 narration runs, so no sentence is cut.
 
-    python3 docs/media/youtube/build_video.py            # build ktemata_17_slides.mp4
-    python3 docs/media/youtube/build_video.py --dry-run  # print the plan only
+    python3 docs/media/youtube/timeline/build_video.py            # build ktemata_17_slides.mp4
+    python3 docs/media/youtube/timeline/build_video.py --dry-run  # print the plan only
+
+    # conservation narration, one clip per plate (see conservation_vo.py)
+    python3 docs/media/youtube/timeline/build_video.py --voice-dir voice_over_conservation \
+        --out ktemata_timeline_knowledge.mp4
 
 Needs ffmpeg with libx264. Intermediate wavs and segments go to build/ and are removed.
 """
@@ -129,12 +133,16 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
     ap.add_argument("--out", type=Path, default=OUT)
+    ap.add_argument("--voice-dir", type=Path,
+                    help="one clip per plate, named A.m4a..Q.m4a (e.g. voice_over_conservation)")
     ap.add_argument("--video", type=Path,
                     help="reuse an existing picture track instead of re-rendering")
     args = ap.parse_args()
 
     plates = [ROOT / f"{name}.png" for name in PLATES]
-    clips = [ROOT / "voice_over" / f"{name}.m4a" for name in CLIPS]
+    names = list(PLATES) if args.voice_dir else CLIPS
+    vo_dir = args.voice_dir or ROOT / "voice_over"
+    clips = [vo_dir / f"{name}.m4a" for name in names]
     missing = [p.name for p in plates + clips if not p.exists()]
     if missing:
         sys.exit(f"missing sources: {', '.join(missing)}")
@@ -143,7 +151,8 @@ def main() -> int:
     durs = [duration(c) for c in clips]
     for clip in clips:
         decode(clip)
-    groups = group_clips(CLIPS, durs)
+    groups = ([(i, i + 1) for i in range(SLIDES)] if args.voice_dir
+              else group_clips(names, durs))
 
     # --- audio timeline: lead, clips with gaps, run gap between slides, tail -----------
     events: list[tuple[float, float, Path]] = []   # start, length, source wav
@@ -154,7 +163,7 @@ def main() -> int:
         for k, ci in enumerate(range(a, b)):
             if k:
                 cursor += CLIP_GAP
-            events.append((cursor, durs[ci], WORK / (CLIPS[ci] + ".wav")))
+            events.append((cursor, durs[ci], WORK / (names[ci] + ".wav")))
             cursor += durs[ci]
         ends.append(cursor)
         if gi < len(groups) - 1:
@@ -171,7 +180,7 @@ def main() -> int:
     print(f"{len(groups)} slides, {cursor - TAIL:.1f}s of narration, "
           f"{audio_total:.1f}s total")
     for i, ((a, b), length) in enumerate(zip(groups, lengths)):
-        print(f"  {PLATES[i]}  {length:5.1f}s  {CLIPS[a:b]}")
+        print(f"  {PLATES[i]}  {length:5.1f}s  {names[a:b]}")
     if args.dry_run:
         return 0
 

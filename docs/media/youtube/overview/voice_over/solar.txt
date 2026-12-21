@@ -1,0 +1,5 @@
+Charging is one input: 12.6 volts, 2 amps, through a jack on the deck — mains through its adapter, a solar controller, or a hand crank, and you can read while it charges. One source at a time.
+
+A bare solar panel must not go straight in: a 100-watt panel opens at 25 volts. Put a three-S lithium MPPT controller between them. The recommended kit is a 30-watt folding panel and a Genasun controller: 640 grams, about 180 euros.
+
+Running all day with four hours of reading, Ktemata needs about 125 watt-hours — a 55-watt panel at three and a half sun hours. A NOMAD mini PC needs 84; a build with a graphics card, 369.

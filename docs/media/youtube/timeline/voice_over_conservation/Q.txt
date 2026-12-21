@@ -1,0 +1,7 @@
+Across sixteen steps the mechanism changes and the arithmetic does not. Each leap lowered what a copy costs and raised how many independent copies exist; each collapse came from the reverse — one master, one format, one place, one institution paying the bill. Stone was durable and immovable. Papyrus was portable and perishable. The codex was copyable and expensive. Print was cheap and censorable. The web is nearly free and mostly rented.
+
+What survives is selected twice: once by what someone chose to copy, and once by what the carrier and the institution could keep. The history of knowledge is a history of editing under constraint.
+
+Ktemata is an attempt to hold one position on this line deliberately: take the cheap copies the network makes possible — Wikipedia, maps, books, manuals — freeze them into a local, self-describing archive, verify it, and accept the maintenance job of the last step. It is not a bunker, and not a claim that the network will fail tomorrow. It is the observation that a library which exists only online has one copy, in one place, in one format, paid for by someone else — the arrangement that has failed at every previous step.
+
+The name is the argument. Thucydides called his history ktêma es aeí, a possession for all time: written down so that what happened stays available to whoever comes later. The shelf on the device — Alexandria, Wikipedia, maps, manuals — is the practical form of that sentence.

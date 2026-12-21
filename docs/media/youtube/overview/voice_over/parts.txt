@@ -1,0 +1,7 @@
+Here is the parts list. The computer is a Raspberry Pi 5 with 4 GB, about 121 euros. The display is the official Touch Display 2, seven inches, seven twenty by twelve eighty, 62 euros. The keyboard is a Rii K06 with a touchpad, 40 euros. It lives in the lid, and it is wireless, so no cable crosses the hinge.
+
+Storage is a Pimoroni NVMe Base Duo: two M.2 slots under the Pi, with two 512 GB drives. The library lives on NVMe, not on a memory card — it is faster, and it lasts longer when it is read all day.
+
+Power is a Waveshare UPS Module three S with three 18650 cells: five volts out to the Pi, and one 12.6-volt charge input. The case is a Peli twelve hundred, an I P sixty-seven-rated case.
+
+All in, about 550 to 660 euros in parts, plus filament and a 3D printer. Prices are indicative, December 2026.

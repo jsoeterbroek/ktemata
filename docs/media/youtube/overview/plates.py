@@ -134,7 +134,7 @@ def main() -> None:
        "Sizes change with every build: check download.kiwix.org")
 
     bars("ai", "A model needs about its size in memory", [
-        ("Llama 3.2, 3B  (Ktemata)", 2.0, "2.0 GB", AMBER),
+        ("Qwen 2.5, 3B  (Ktemata)", 1.9, "1.9 GB", AMBER),
         ("Gemma 3, 4B", 3.4, "3.4 GB", KHAKI),
         ("Gemma 3, 12B", 8.2, "8.2 GB", DIM),
         ("Gemma 3, 27B", 17, "17 GB", DIM),

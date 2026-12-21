@@ -13,10 +13,11 @@ handling sounds only; calm, practical, not apocalyptic, not an advert. Facts fol
 and [`docs/POST_INSTALL.md`](../../../POST_INSTALL.md).
 
 **Working title:** *Ktemata — an offline library in a Peli case*
-**Planned length:** 9:40 (+2 s tail)
+**Planned length:** 9:40 (+2 s tail); with the synthetic narration it runs 10:15.
 
 ```bash
 python3 docs/media/youtube/overview/plates.py                    # chapter cards + number plates
+python3 docs/media/youtube/overview/voice_over.py                # narration -> voice_over/<id>.m4a
 python3 docs/media/youtube/overview/build_overview.py            # -> ktemata_overview.mp4
 python3 docs/media/youtube/overview/build_overview.py --dry-run  # print the timeline only
 python3 docs/media/youtube/overview/build_overview.py --reel     # re-render the R7 CAD reel
@@ -26,6 +27,11 @@ The build regenerates the plates when any is missing. Every section has an id; d
 replace the placeholders, nothing else changes:
 
 - `voice_over/<id>.m4a` — the narration for that section. The section grows to fit the clip.
+  [`voice_over.py`](voice_over.py) synthesises them from the quotes below (edge-tts,
+  `en-US-AvaNeural`, the timeline video's voice); a recorded clip with the same name replaces it.
+- `screens/ktemata_reader.mov`, `screens/ktemata_admin.mov` — screen captures, cut into
+  `library`, `shelf`, `share` and `install` as excerpts (timings in `build_overview.py`). Every
+  screen grab is cropped below the browser bar, which shows private tabs.
 - `footage/<id>.mp4` — filmed footage. It replaces the section's shots (the chapter card stays).
 
 Without either, the build is a silent animatic on the planned timings: usable to check pacing.
@@ -136,7 +142,7 @@ answering with citations, then the cited article opened. *Placeholders:*
 
 > There is an optional local AI. Ollama runs a small model on the Pi itself — no account, and
 > nothing leaves the case. The rule of thumb: a model needs about its download size in memory.
-> Llama 3.2, with 3 billion parameters, is 2 GB, and that is what fits next to the system and Kiwix
+> Qwen 2.5, with 3 billion parameters, is 1.9 GB, and that is what fits next to the system and Kiwix
 > in the Pi's 4 GB. Gemma 3 at 12 billion is 8 GB; it does not.
 >
 > On a Pi that means a few tokens a second — slower than reading. So Ktemata uses it as a
@@ -257,22 +263,22 @@ Open hardware and software: parametric OpenSCAD case, print files, install scrip
 Chapters
 0:00 A library that works with the network off
 0:35 What Ktemata is
-1:15 The hardware, part by part
-2:25 The printed cassette
-3:10 Offline Wikipedia with Kiwix (ZIM sizes)
-4:00 Maps, books and references
-4:35 Optional local AI: what fits in 4 GB
-5:20 Power, battery and runtime
-6:35 Charging: mains, solar, crank
-7:20 Sharing it over its own Wi-Fi
-8:00 Install and keep it current
-8:45 What it is not
-9:10 Recap
+1:20 The hardware, part by part
+2:33 The printed cassette
+3:18 Offline Wikipedia with Kiwix (ZIM sizes)
+4:09 Maps, books and references
+4:44 Optional local AI: what fits in 4 GB
+5:35 Power, battery and runtime
+6:50 Charging: mains, solar, crank
+7:44 Sharing it over its own Wi-Fi
+8:24 Install and keep it current
+9:09 What it is not
+9:35 Recap
 
 Key numbers
 - Parts: Raspberry Pi 5 4 GB €121, Touch Display 2 7" €62, Rii K06 €40, NVMe Base Duo €40, 2 × 512 GB NVMe €80–120, UPS Module 3S + 3 × 18650 €37, Peli 1200 €100–145. About €550–660 in parts (December 2026, indicative), excluding the printer.
 - English Wikipedia ZIM files (Kiwix): with pictures 119 GB (Aug 2026 build), no pictures 49 GB, mini 13 GB. The full Ktemata library is 833 GiB (about 890 GB): one 512 GB drive holds Wikipedia, maps and small references; the second holds the rest.
-- Local AI rule of thumb: a model needs about its download size in memory. Llama 3.2 3B 2.0 GB fits the Pi's 4 GB; Gemma 3 12B (8.2 GB) does not. A few tokens per second on the Pi.
+- Local AI rule of thumb: a model needs about its download size in memory. Qwen 2.5 3B (1.9 GB) fits the Pi's 4 GB; Gemma 3 12B (8.2 GB) does not. A few tokens per second on the Pi.
 - Power (calculated at the 5 V rail): screen off 4.0 W, idle with screen 6.2 W, reading 7.6 W, browsing with maps 9.8 W, heavy 13.6 W.
 - Battery: 3 × 18650 in 3S, 33.3–38.9 Wh. Reading 3.3–3.8 h; screen off 6.2–7.3 h. Calculated, not yet a measured discharge.
 - Project NOMAD for comparison: recommended mini PC 7–9 W idle, 80–90 W loaded; NOMAD Deck about 28 W in normal use with a 240 Wh power station.
@@ -291,7 +297,7 @@ Comparison with Project NOMAD and ACID: https://github.com/jsoeterbroek/ktemata/
 Solar charging: https://github.com/jsoeterbroek/ktemata/blob/main/docs/SOLAR.md
 Project NOMAD: https://github.com/Crosstalk-Solutions/project-nomad
 Kiwix Wikipedia ZIM downloads: https://download.kiwix.org/zim/wikipedia/
-Ollama Llama 3.2: https://ollama.com/library/llama3.2
+Ollama Qwen 2.5: https://ollama.com/library/qwen2.5
 Ollama Gemma 3: https://ollama.com/library/gemma3
 Raspberry Pi 5 power: https://raspberry.tips/en/raspberrypi-tutorials/raspberry-pi-power-consumption-update-2026-all-models-compared
 Genasun GV-5-Li-12.5V: https://genasun.eu/products/genasun-gv-5-lithium-12-5-volt-mppt
@@ -301,8 +307,8 @@ Sizes and prices change. Check the download pages before you buy a drive.
 #OfflineLibrary #RaspberryPi5 #Kiwix
 ```
 
-Re-check the chapter times against the build's printed timeline once the voice-over is in:
-sections grow to fit their narration.
+Chapter times are from the build with the synthetic narration (10:15). Re-check them against
+the build's printed timeline whenever a clip changes: sections grow to fit their narration.
 
 **Tags:** offline library, raspberry pi 5, kiwix, offline wikipedia, peli case, cyberdeck,
 preparedness, project nomad, openscad, 3d printing, solar charging, 18650, off grid computer,

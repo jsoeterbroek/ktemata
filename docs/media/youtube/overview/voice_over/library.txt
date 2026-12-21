@@ -1,0 +1,3 @@
+The heart of it is Kiwix. Kiwix reads ZIM files — compressed, searchable snapshots of whole websites. English Wikipedia comes in three sizes: 119 GB with pictures, 49 without, and 13 GB for a mini version with the opening summary of each article. That is the August 2026 build.
+
+One 512 GB drive holds the system, Wikipedia, the maps and the small references. The whole Ktemata library — about 890 GB — does not fit on one; Gutenberg and Khan Academy need the second slot. Search works the way you would expect: type a word, follow the links, and it reads like the live site, frozen on the day it was built.
