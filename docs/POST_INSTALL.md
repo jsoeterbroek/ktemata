@@ -346,7 +346,7 @@ sudo ./scripts/install_ktemata.sh --strict        # exit 1 if any check failed
 | **DSI display** | a `card*-DSI-*` connector with `status=connected` | reports the connector (`DSI-1`) and active mode (`1024x600` for the r5 Waveshare, `720x1280` for the TD2) |
 | **I2C devices** | names the UPS Module 3S INA219 at `0x41` | Unknown addresses are only **counted**, not listed. Buses that answer for nearly every address are **ignored** and named |
 | **UPS gauge** | INA219 at `0x41` on bus `1`, a unique auto-detected bus, or bus `2` with `--ups-i2c-alt-pins` | FAIL when no gauge answers or several buses are ambiguous; SKIP when tools or an explicitly required bus are unavailable |
-| **Halt power** | Pi 5 bootloader `POWER_OFF_ON_HALT=1` (`rpi-eeprom-config`, else `vcgencmd bootloader_config`) | **WARN** when it is not `1` and the low-battery shutdown is installed: a halted Pi keeps drawing ~1 W from the pack. Report only; the EEPROM is never changed. SKIP when the config cannot be read |
+| **Halt power** | Pi 5 bootloader `POWER_OFF_ON_HALT=1` (`rpi-eeprom-config`, else `vcgencmd bootloader_config`) | **WARN** when it is not `1` and the low-battery shutdown is installed: a halted Pi keeps drawing ~1 W from the pack. Report only; the EEPROM is never changed. SKIP when the config cannot be read, e.g. without `sudo` |
 | **Pi RTC** | `/dev/rtc0` with a sane epoch | FAIL if the cell is flat/unset; the install step enables `dtparam=rtc_bbat_vchg=3000000` for the ML-2020 |
 | **Storage** | ≥ 2 GB free on `/`, and the active ZIM library not empty | `$ZIM_DIR` with `--library host`, `${NOMAD_STORAGE_PATH}/zim` with `nomad` |
 | **Network** | any interface `up` | SKIP when none — normal, Wi-Fi/LAN are off |
@@ -466,10 +466,33 @@ drains the pack further (about 1–1.4 W; with the option, about 0.01 W). The ha
 ```bash
 sudo rpi-eeprom-config --edit     # under [all], add or change:  POWER_OFF_ON_HALT=1
 sudo reboot                       # the change is staged and written at the next boot
-rpi-eeprom-config | grep POWER_OFF_ON_HALT   # expect POWER_OFF_ON_HALT=1
+sudo vcgencmd bootloader_config | grep POWER_OFF_ON_HALT   # expect POWER_OFF_ON_HALT=1
 ```
 
 The power button and the RTC keep working; the red LED stays lit while the Pi is off.
+
+Notes from setting it on R7:
+
+- **Read it with `sudo`.** `rpi-eeprom-config` and `vcgencmd` need root (or the `video` group) to
+  reach `/dev/vcio`; without it they print nothing, which looks like a missing setting.
+- **Without an editor.** `--edit` opens `nano`, which fails over SSH from a terminal the Pi has no
+  terminfo for (Ghostty: `Error opening terminal: xterm-ghostty`). Either run
+  `sudo env TERM=xterm-256color rpi-eeprom-config --edit`, install the terminfo once from the
+  client (`infocmp -x xterm-ghostty | ssh <device> -- sudo tic -x -`), or apply a file:
+
+  ```bash
+  sudo rpi-eeprom-config > /tmp/boot.conf
+  echo 'POWER_OFF_ON_HALT=1' >> /tmp/boot.conf     # the file has a single [all] section
+  cat /tmp/boot.conf
+  sudo rpi-eeprom-config --apply /tmp/boot.conf
+  sudo reboot
+  ```
+
+- **Check again after a bootloader upgrade.** `--apply` always writes the newest bootloader
+  image with the config. When that is also a version upgrade, the setting can be lost: on R7 the
+  2026-12-02 bootloader came up with the old config and no `POWER_OFF_ON_HALT`. Verify after the
+  reboot; if it is missing, apply the file again. With the bootloader current, the second apply
+  changes only the config. `sudo rpi-eeprom-update` reports `up to date` once nothing is pending.
 
 After a low-battery shutdown the Pi then stays off until it is started again with its power button
 or by switching the UPS off and on. With solar that is deliberate: a pack that has only just
