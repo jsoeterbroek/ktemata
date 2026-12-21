@@ -9,11 +9,6 @@ now finishes 5.48 mm under the Peli base rim instead of 4.5 mm above it, so the 
 seal. The electronics, display, keyboard and power architecture are unchanged from R6. R6 remains
 in the Git history; R5 is still in the tree as the last bench-verified build.
 
-Two power builds share the same printed parts:
-
-- **R7**: perfboard with DC5521 charge management.
-- **R7 PCH**: custom 63 × 66 mm two-layer power/charge carrier.
-
 ---
 
 ### Target Hardware
