@@ -422,7 +422,7 @@ The app is a precompiled vendor binary, not built from source; it is optional.
 
 ## UPS alternate I²C pins
 
-For the Pi 5 PCH wiring on GPIO12/GPIO13 (physical pins 32/33), opt in to the UPS bus overlay:
+For the R7 UPS gauge wiring on GPIO12/GPIO13 (physical pins 32/33), opt in to the UPS bus overlay:
 
 ```bash
 sudo ./scripts/install_ktemata.sh --ups-i2c-alt-pins

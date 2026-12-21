@@ -83,7 +83,7 @@ cyberdeck and the $2,400 Deck are detailed in the hardware and cost sections.*
 | Battery | 33.3 Wh (3.0 Ah cells) to 38.9 Wh (3.5 Ah cells) |
 | Cooling | Passive; guarded 38 mm deck opening and tray vent grid provision an optional fan |
 | Dimensions / mass | Case is 270 × 246 × 124 mm class; finished build ≈ 2.5–3.0 kg (**estimate, not published**) |
-| Build | Printed tray, deck halves and lid plate; off-the-shelf electronics; perfboard or PCH power carrier |
+| Build | Printed tray, deck halves and lid plate; off-the-shelf electronics, charged through the UPS's DC5521 input |
 
 The Pi 5 is the limiting part. Four gigabytes is enough for Kiwix, maps, the admin and a small
 model, but it is not an AI machine and it will thermal-limit under a sustained all-core load. The
@@ -230,7 +230,7 @@ includes assembly, finish, the case and a fixed library — that is what the pre
 
 | | Build time | Skills | Risk |
 |---|---|---|---|
-| **Ktemata R7** | 20–40 h printing + an afternoon assembling, flashing and installing | 3D printing, basic wiring/soldering (perfboard or PCH), Linux CLI, patience with fit | **Highest**: R7 is a design revision, not a bench-verified kit; first builds may need iteration; no certification |
+| **Ktemata R7** | 20–40 h printing + an afternoon assembling, flashing and installing | 3D printing, basic wiring, Linux CLI, patience with fit | **Highest**: R7 is a design revision, not a bench-verified kit; first builds may need iteration; no certification |
 | **ACID Laptop V2** | 0 | None | Lowest: a finished product with a warranty |
 | **NOMAD** | 1–2 h for the software (needs internet); a weekend or more for the Deck | Linux install; printing/assembly for the Deck | Low for software, medium for the portable build |
 

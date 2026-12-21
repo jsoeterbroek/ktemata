@@ -5,7 +5,7 @@
 # library directory, and enables kiwix-serve as a systemd service so the library is reachable
 # from a browser on the device or over USB tethering. --library nomad skips that stack and
 # leaves the library to Project NOMAD. Hardware checks target the Pi 5 and its directly attached
-# Waveshare UPS Module 3S on the simplified PCH.
+# Waveshare UPS Module 3S.
 #
 #   sudo ./scripts/install_ktemata.sh                 # update, install, enable the service
 #   sudo ./scripts/install_ktemata.sh --sample        # also fetch one small ZIM to test with

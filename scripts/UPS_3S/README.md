@@ -40,7 +40,7 @@ a panel that ignores AppIndicator text labels still shows the colored icon and d
 
 ## Pi 5 alternate I²C pins
 
-For the Ktemata PCH wiring on GPIO12/GPIO13 (physical pins **32/33**), add this once to
+For the Ktemata R7 wiring on GPIO12/GPIO13 (physical pins **32/33**), add this once to
 `/boot/firmware/config.txt`:
 
 ```ini
