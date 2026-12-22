@@ -10,6 +10,11 @@ CPU temperature and the backlight state; a ping tells "network up, SSH down" fro
 
   python3 scripts/UPS_3S/runtime_test.py --summary run.csv    # summary from a log, any time
 
+Before the first sample a pre-flight check refuses to start unless the device answers, runs
+on battery (charger unplugged), shows at least --full-pct charge (default 93 %: a full pack
+settles to about 93-97 % once unplugged) and has its display off. --force skips it; a log
+that already has samples is a resumed run and skips it too.
+
 The run starts at the first "On battery" sample and ends at the last sample that answered,
 once the device has been unreachable for --down-min minutes (default 10). A summary goes to
 the terminal and to <out>.summary.txt. The low-battery guard (ups_guard.py, default 9.9 V)
@@ -119,6 +124,34 @@ def sample(args):
     return {"status": "ping-only" if ping(args.host) else "down", "note": note}
 
 
+def preflight(row, full_pct):
+    """Problems that make the run unfair, as (problem, fix) pairs; empty when ready."""
+    if row.get("status") != "up":
+        return [("The device does not answer over SSH"
+                 + (" (it answers ping)" if row.get("status") == "ping-only" else ""),
+                 "Check that it is on and reachable: ssh " + "<host>")]
+    problems = []
+    state = row.get("state", "")
+    if state != "On battery":
+        problems.append((f"The charger is still connected (UPS state: {state or 'unknown'})",
+                         "Unplug the charger from the UPS DC5521 input."))
+    try:
+        charge = float(row.get("charge_pct") or "nan")
+    except ValueError:
+        charge = float("nan")
+    if not charge >= full_pct:
+        shown = f"{charge:.1f} %" if charge == charge else "unknown"
+        problems.append((f"The pack is not full: {shown} at {row.get('pack_v') or '?'} V "
+                         f"(need {full_pct:.0f} % or more)",
+                         "Charge to full first: about 100 % (12.6 V) with the charge "
+                         "current near zero, then unplug."))
+    if row.get("display") == "on":
+        problems.append(("The display is on",
+                         "Turn it off with the button under the brightness slider in the "
+                         "library admin."))
+    return problems
+
+
 def hms(seconds):
     seconds = int(seconds)
     return f"{seconds // 3600} h {seconds % 3600 // 60:02d} min"
@@ -214,16 +247,31 @@ def main(argv=None):
     p.add_argument("--out", help="CSV log (default runtime-<host>-<start>.csv here); "
                    "an existing log is appended to")
     p.add_argument("--summary", metavar="CSV", help="print the summary of a log and exit")
+    p.add_argument("--full-pct", type=float, default=93.0,
+                   help="charge %% needed to start, read on battery (default 93)")
+    p.add_argument("--force", action="store_true", help="start without the pre-flight check")
     args = p.parse_args(argv)
 
     if args.summary:
         print(summary(load(args.summary)))
-        return
+        return 0
 
     stamp = dt.datetime.now().strftime("%Y%m%d-%H%M")
     out = args.out or f"runtime-{args.host}-{stamp}.csv"
     new = not os.path.exists(out)
     rows = load(out)
+    if rows:
+        print(f"Resuming {out}: {len(rows)} earlier sample(s); pre-flight check skipped.")
+    elif not args.force:
+        problems = preflight(sample(args), args.full_pct)
+        if problems:
+            print("Not ready for a runtime test:\n")
+            for problem, fix in problems:
+                print(f"  - {problem}.\n    {fix.replace('<host>', args.host)}")
+            print("\nCharge your device to full first, unplug the charger and turn the display "
+                  "off, then run this test again (or pass --force).")
+            return 1
+        print("Pre-flight OK: on battery, full, display off.")
     down_since = None
     print(f"Logging {args.host} every {args.interval_s} s to {out}; Ctrl-C to stop.", flush=True)
     with open(out, "a", newline="") as fh:
@@ -259,7 +307,8 @@ def main(argv=None):
     with open(out + ".summary.txt", "w") as fh:
         fh.write(text + "\n")
     print("\n" + text)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())
