@@ -11,8 +11,9 @@ CPU temperature and the backlight state; a ping tells "network up, SSH down" fro
   python3 scripts/UPS_3S/runtime_test.py --summary run.csv    # summary from a log, any time
 
 Before the first sample a pre-flight check refuses to start unless the device answers, runs
-on battery (charger unplugged), shows at least --full-pct charge (default 93 %: a full pack
-settles to about 93-97 % once unplugged) and has its display off. --force skips it; a log
+on battery (charger unplugged), shows at least --full-pct charge (default 92 %: this UPS
+charger stops at about 12.3 V, 4.1 V per cell, which the gauge shows as about 92 %) and has
+its display off. --force skips it; a log
 that already has samples is a resumed run and skips it too.
 
 The run starts at the first "On battery" sample and ends at the last sample that answered,
@@ -247,8 +248,8 @@ def main(argv=None):
     p.add_argument("--out", help="CSV log (default runtime-<host>-<start>.csv here); "
                    "an existing log is appended to")
     p.add_argument("--summary", metavar="CSV", help="print the summary of a log and exit")
-    p.add_argument("--full-pct", type=float, default=93.0,
-                   help="charge %% needed to start, read on battery (default 93)")
+    p.add_argument("--full-pct", type=float, default=92.0,
+                   help="charge %% needed to start, read on battery (default 92)")
     p.add_argument("--force", action="store_true", help="start without the pre-flight check")
     args = p.parse_args(argv)
 
