@@ -56,16 +56,27 @@ class Mode:
     SANDBVOLT_CONTINUOUS    = 0x07      # shunt and bus voltage continuous
 
 
+# Ktemata: the UPS Module 3S gauge reads 5x low with the schematic's 0.1 ohm. Its effective shunt,
+# measured against the Pi 5 PMIC rails, a CPU load step and a full battery discharge, is 0.02 ohm.
+SHUNT_OHM = 0.02
+
+
 class INA219:
-    def __init__(self, i2c_bus=1, addr=0x40):
+    def __init__(self, i2c_bus=1, addr=0x40, shunt_ohm=SHUNT_OHM):
+        if shunt_ohm <= 0:
+            raise ValueError("shunt resistance must be positive")
         self.bus = smbus.SMBus(i2c_bus);
         self.addr = addr
+        self.shunt_ohm = shunt_ohm
 
         # Set chip to known config values to start
         self._cal_value = 0
         self._current_lsb = 0
         self._power_lsb = 0
         self.set_calibration_32V_2A()
+        # Same calibration register, scaled LSBs: current and power follow the real shunt.
+        self._current_lsb *= 0.1 / shunt_ohm
+        self._power_lsb *= 0.1 / shunt_ohm
 
     def read(self,address):
         data = self.bus.read_i2c_block_data(self.addr, address, 2)

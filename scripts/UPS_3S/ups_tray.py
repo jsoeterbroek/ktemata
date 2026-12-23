@@ -222,7 +222,8 @@ class SensorWorker(threading.Thread):
                     if sensor is None:
                         from INA219 import INA219
 
-                        sensor = INA219(i2c_bus=self.args.i2c_bus, addr=self.args.address)
+                        sensor = INA219(i2c_bus=self.args.i2c_bus, addr=self.args.address,
+                                        shunt_ohm=self.args.shunt_ohm)
                     reading = Reading(
                         voltage_v=sensor.getBusVoltage_V(),
                         current_ma=sensor.getCurrent_mA(),
@@ -263,7 +264,7 @@ class AlertState:
 def read_once(args: argparse.Namespace) -> Reading:
     from INA219 import INA219
 
-    sensor = INA219(i2c_bus=args.i2c_bus, addr=args.address)
+    sensor = INA219(i2c_bus=args.i2c_bus, addr=args.address, shunt_ohm=args.shunt_ohm)
     try:
         return Reading(
             voltage_v=sensor.getBusVoltage_V(),
@@ -309,6 +310,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     parser.add_argument("--i2c-bus", type=int, default=1, help="Linux I2C bus number (default: 1)")
     parser.add_argument("--address", type=lambda value: int(value, 0), default=0x41,
                         help="INA219 address, decimal or hex (default: 0x41)")
+    parser.add_argument("--shunt-ohm", type=float, default=0.02,
+                        help="effective gauge shunt in ohm (default: 0.02, measured)")
     parser.add_argument("--interval", type=float, default=5.0, help="poll seconds (default: 5)")
     parser.add_argument("--empty-v", type=float, default=9.0, help="empty pack voltage")
     parser.add_argument("--full-v", type=float, default=12.6, help="full pack voltage")
@@ -329,6 +332,8 @@ def parse_args(argv=None) -> argparse.Namespace:
             raise ValueError("I2C bus must not be negative")
         if args.interval <= 0:
             raise ValueError("interval must be positive")
+        if args.shunt_ohm <= 0:
+            raise ValueError("shunt resistance must be positive")
         model_from_args(args)
     except ValueError as exc:
         parser.error(str(exc))

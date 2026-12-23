@@ -7,7 +7,7 @@ a root systemd service (ktemata-ups-guard.service), independent of the desktop t
 The decision uses the pack voltage only. It shuts down when the pack is not charging and every
 reading stays below the threshold for the hold time; one reading at or above the threshold, or
 any charge current, resets the count. That ignores load spikes, and stays valid when the INA219
-current reading saturates near 3.2 A. A sensor error never shuts down: a lost gauge is not an
+current reading saturates. A sensor error never shuts down: a lost gauge is not an
 empty pack.
 
     ups_guard.py --once                 # one reading and the decision, then exit
@@ -28,6 +28,7 @@ from dataclasses import dataclass
 THRESHOLD_V = 9.9          # loaded 3S pack, 3.3 V a cell
 HOLD_S = 60.0              # sustained this long before shutting down
 INTERVAL_S = 5.0
+SHUNT_OHM = 0.02           # effective gauge shunt, measured (INA219.py)
 CHARGE_MA = 20.0           # above this the pack is charging: never shut down
 MIN_THRESHOLD_V, MAX_THRESHOLD_V = 9.0, 11.5   # 3.0-3.83 V a cell
 
@@ -66,9 +67,9 @@ class Guard:
         return 0.0 if self.low_since is None else max(0.0, self.hold_s - (now - self.low_since))
 
 
-def read(bus: int, address: int) -> Reading:
+def read(bus: int, address: int, shunt_ohm: float = SHUNT_OHM) -> Reading:
     from INA219 import INA219          # vendor driver beside this file; needs python3-smbus
-    sensor = INA219(i2c_bus=bus, addr=address)
+    sensor = INA219(i2c_bus=bus, addr=address, shunt_ohm=shunt_ohm)
     return Reading(sensor.getBusVoltage_V(), sensor.getCurrent_mA())
 
 
@@ -84,6 +85,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--i2c-bus", type=int, default=1, help="1 standard pins, 2 for GPIO12/13")
     ap.add_argument("--address", type=lambda s: int(s, 0), default=0x41)
+    ap.add_argument("--shunt-ohm", type=float, default=SHUNT_OHM,
+                    help=f"effective gauge shunt in ohm (default {SHUNT_OHM})")
     ap.add_argument("--threshold-v", type=float, default=THRESHOLD_V,
                     help=f"pack voltage to shut down below (default {THRESHOLD_V})")
     ap.add_argument("--hold-s", type=float, default=HOLD_S,
@@ -96,6 +99,8 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         ap.error("--i2c-bus must not be negative")
     if args.interval_s <= 0:
         ap.error("--interval-s must be positive")
+    if args.shunt_ohm <= 0:
+        ap.error("--shunt-ohm must be positive")
     if not MIN_THRESHOLD_V <= args.threshold_v <= MAX_THRESHOLD_V:
         ap.error(f"--threshold-v must be {MIN_THRESHOLD_V}-{MAX_THRESHOLD_V}")
     return args
@@ -107,7 +112,7 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.once:
         try:
-            r = read(args.i2c_bus, args.address)
+            r = read(args.i2c_bus, args.address, args.shunt_ohm)
         except Exception as exc:               # noqa: BLE001 - report any sensor failure
             print(f"UPS read failed on bus {args.i2c_bus}, 0x{args.address:02x}: {exc}",
                   file=sys.stderr)
@@ -123,7 +128,7 @@ def main(argv: list[str] | None = None) -> int:
     while True:
         now = time.monotonic()
         try:
-            r = read(args.i2c_bus, args.address)
+            r = read(args.i2c_bus, args.address, args.shunt_ohm)
         except Exception as exc:               # noqa: BLE001
             if not failing:
                 log(f"sensor error, not shutting down: {exc}")
