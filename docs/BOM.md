@@ -17,7 +17,7 @@ optional; see [`AIRFLOW.md`](AIRFLOW.md).
 | 1 | Raspberry Pi 5, 4 GB | 1 | 58 × 49 mm mount. No 40-pin header: the Pi + Duo mount behind the Touch Display 2, 7"; keep the Pi power and display terminations as in the [wiring rules](wiring/WIRING.md). | € 121 |
 | 2 | **Raspberry Pi Touch Display 2, 7"** | 1 | **R7 default display.** 189.32 × 120.24, 720 × 1280, 14.92 mm to its four outer **M2.5** bosses (70.71 × 140, 25 mm in from the edges; the corner tabs span 99.71 × 168.55). Mounts in the deck's seat ring with the display's own M2.5 screws, glass flush with the deck's top face at 68.92 mm above the host floor. | € 62 |
 | 3 | Touch Display 2 cable set | 1 set | **Included with the panel:** the 22-way → 15-way mini FFC for the Pi 5 and the 3-pin GPIO power cable. Touch I²C rides the DSI FFC, so no separate 4-pin lead is needed. | incl. |
-| 4 | **Waveshare UPS Module 3S** | 1 | **R7 power board.** 3S 18650 (9–12.6 V), 5 V / 5 A out, **12.6 V / 2 A charge input**, INA219 at **0x41** with a **0.1 Ω** shunt. 93 × 60 × 21.1 mm with cells, 86 × 46 mm mounting pattern, Ø3 mm holes. Use the supplied 12.6 V / 2 A adapter or a verified 3S regulator. | € 22 + adapter |
+| 4 | **Waveshare UPS Module 3S** | 1 | **R7 power board.** 3S 18650 (9–12.6 V), 5 V / 5 A out, **12.6 V / 2 A charge input**, INA219 at **0x41**; its shunt reads as **0.02 Ω** (measured; the schematic shows 0.1 Ω). 93 × 60 × 21.1 mm with cells, 86 × 46 mm mounting pattern, Ø3 mm holes. Use the supplied 12.6 V / 2 A adapter or a verified 3S regulator. | € 22 + adapter |
 | 4b | Waveshare XH2.54 self-lock output button, red/black, 15 cm | 1 | Supplied with the UPS Module 3S (item 4). Plugs directly into the UPS switch port. | Included |
 | 4c | XH2.54 → DC5521 female charge lead, 15 cm | 1 | Supplied with the UPS Module 3S (item 4). The 12.6 V / 2 A source plugs directly into the UPS through this lead. | Included |
 | 5 | 18650 Li-ion cells, flat-top, unprotected, matched triple | **3** | Same batch, ≤ 67 mm long, 3.0–3.5 Ah. Three in series for the R7 UPS Module 3S; do not mix old/new or different cell models. | € 5 ea |
@@ -26,7 +26,7 @@ optional; see [`AIRFLOW.md`](AIRFLOW.md).
 | 9 | WD SN740 512 GB, M.2 2242 | 2 | 2.38 mm single-sided, 4.7 W max, 300 TBW. | € 40–60 |
 | 10 | microSDHC 32 GB (A1/V30) | 1 | Boot card. Used only once. | € 13 |
 | 11 | Panasonic ML-2020, JST plug | 1 | Pi 5 clock backup on J5. Enable with `dtparam=rtc_bbat_vchg=3000000`. | € 5.43 |
-| 12 | Dupont jumpers, female–female, 20 cm | 1 set | R7 UPS INA219 I²C (**0x41**) to the Pi. The Module 3S gauge has a 0.1 Ω shunt; the software reads it directly. | € 5 |
+| 12 | Dupont jumpers, female–female, 20 cm | 1 set | R7 UPS INA219 I²C (**0x41**) to the Pi. The Module 3S gauge's effective shunt is 0.02 Ω; the software reads it directly. | € 5 |
 | 13a | M3 × 30 countersunk hex screws, steel | 5 | DIN 7991 / ISO 10642; **dk 6.0 mm, k 1.7 mm, 2.0 mm hex**. Five full-face-deck screws through the 17.92 mm deck + 5 mm support pads into the tray's wall-gusset heat-set inserts (the Waveshare deck is 13.5 mm and uses M3 × 25). The hidden x 200 screw is a **low-head M3 × 16**. The panel screws through the deck's 3 mm floor are **4 × M3 × 6–8**. | € 2.60 / 25 |
 | 23b | M3 × 6 countersunk hex screws, steel | 4 | Same DIN 7991 head and 2.0 mm hex. For the 4 mm lid cover **or** alternate plate into the display's rear inserts; gives ≈1.04 mm engagement. | € 2.45 / 25 |
 | 25 | Peli 1200 hard case | 1 | 236.5 × 181.1 mm plan, 74.4 mm base + 30.2 mm lid interior. | € 100–145 |
@@ -57,9 +57,9 @@ Price the R7 total after the parts are selected and bench-verified.
      Waveshare's, not the Touch Display 2's.
    - **Charge input is 12.6 V / 2 A.** The 8.4 V adapter and 2S solar/crank regulator are incompatible. The panel or
      crank can be retained only if the new regulator accepts their output and supplies a clean 12.6 V rail.
-   - The gauge is an **INA219 at 0x41 with a 0.1 Ω shunt**. The firmware must change address, current/power
-     calibration, pack-voltage model and capacity. The current channel can saturate near 3.2 A at low pack
-     voltage and full output; voltage-based protection must remain valid.
+   - The gauge is an **INA219 at 0x41**. The schematic shows a 0.1 Ω shunt, but the gauge reads 5× low with it:
+     the effective shunt is **0.02 Ω** (see [`R7.md`](R7.md#gauge-shunt)). Voltage-based protection must not
+     depend on the current reading.
    - The board is **93 × 60 mm**, with an **86 × 46 mm** Ø3 mm mounting pattern and its own three-cell holder.
      Preserve the supplied insulating panels and access for cell service and initial BOOT activation.
    - The supplied cable harness powers the Pi without a custom soldered feed. No USB-PD capability is

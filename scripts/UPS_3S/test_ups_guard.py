@@ -63,6 +63,11 @@ class CommandLineTests(unittest.TestCase):
         with self.assertRaises(SystemExit):
             parse_args(["--threshold-v", "13"])
 
+    def test_shunt_default_and_bad_value(self):
+        self.assertEqual(parse_args([]).shunt_ohm, 0.02)
+        with self.assertRaises(SystemExit):
+            parse_args(["--shunt-ohm", "0"])
+
 
 if __name__ == "__main__":
     unittest.main()

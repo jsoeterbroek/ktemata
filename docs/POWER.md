@@ -86,7 +86,7 @@ from:
 
 | Quantity | Source | Note |
 |---|---|---|
-| pack voltage, current, power | UPS Module 3S INA219 at **0x41**, 0.1 Ω shunt | 4 mV / 0.5 mA resolution, on the **pack branch** |
+| pack voltage, current, power | UPS Module 3S INA219 at **0x41**, 0.02 Ω effective shunt | 4 mV / 0.5 mA resolution, on the **pack branch** |
 | total system draw | pack power × η | exact on battery; **not observable on mains**, where the gauge sits in the charge branch and the charger feeds the regulator |
 | mains vs solar vs crank | **no** | one socket, one voltage; the telemetry says `steady`/`varying` rather than claim a type |
 | Pi per-rail current | Pi 5 PMIC (`vcgencmd pmic_read_adc`) | the basis for attributing draw to the Pi rather than the panel or the drive |

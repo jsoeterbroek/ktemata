@@ -136,9 +136,9 @@ journalctl -u ktemata-ups-guard
 python3 -m unittest test_ups_guard                 # decision logic, no hardware needed
 ```
 
-Voltage only: the current reading is used just to recognise charging, so a saturated INA219
-current (about 3.2 A) does not matter. Set `POWER_OFF_ON_HALT=1` in the Pi EEPROM so the halted Pi
-stops drawing from the pack; see [`docs/POST_INSTALL.md`](../../docs/POST_INSTALL.md#low-battery-shutdown).
+Voltage only: the current reading is used just to recognise charging, so the current scale
+(`--shunt-ohm`, default 0.02 Ω) does not affect the shutdown. Set `POWER_OFF_ON_HALT=1` in the Pi
+EEPROM so the halted Pi stops drawing from the pack; see [`docs/POST_INSTALL.md`](../../docs/POST_INSTALL.md#low-battery-shutdown).
 Bench-test the pack's real cutoff and keep the threshold above it.
 
 ## Troubleshooting
