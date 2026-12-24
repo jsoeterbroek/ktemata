@@ -42,7 +42,7 @@
 </div>
 
 <figure>
-  <img src="img/admin_1.png" width="800" height="605" loading="lazy"
+  <img src="img/admin_1.png" width="800" height="673" loading="lazy"
        alt="Ktemata management overview: storage use, Kiwix service, library index, UPS power, and the ZIM archive table.">
   <figcaption>The management overview: storage, Kiwix service, library index, UPS power and the archive
   table. The light/dark theme follows the browser.</figcaption>
@@ -60,14 +60,8 @@
 <p>
   <strong>Rebuild index &amp; restart</strong> runs <code>kiwix-library</code>, then restarts
   <code>kiwix-serve</code>. The index box flags an unreadable file, a missing index, an out-of-date
-  index, or a healthy one. Archive-row states use the same language everywhere:
+  index, or a healthy one.
 </p>
-<ul>
-  <li><b>green</b> — indexed and ready;</li>
-  <li><b>yellow</b> — not indexed yet;</li>
-  <li><b>orange</b> — being indexed now;</li>
-  <li><b>red</b> — an error that needs attention.</li>
-</ul>
 
 <h2>Power</h2>
 <p>
@@ -77,37 +71,6 @@
   I²C bus. When the DS18B20 case sensor is fitted, the box also appends the case-interior
   temperature. The details are on the <a href="power.html">power page</a>.
 </p>
-
-<h2>AI indexes and Ask</h2>
-<p>
-  Every ZIM can carry its own KiwixRAG vector index. The <b>AI index</b> column builds or rebuilds one
-  in the background through a systemd unit, and shows the same four states as the library index. The
-  page reports the article and chunk count when it finishes.
-</p>
-
-<figure>
-  <img src="img/admin_2.png" width="800" height="461" loading="lazy"
-       alt="Ask the library answer about economic mercantilism with six numbered source entries naming ZIM files, chapters and chunks.">
-  <figcaption>Ask the library: a local-model answer with numbered sources. Each source names the ZIM
-  archive, article and chunk.</figcaption>
-</figure>
-
-<p>
-  <b>Ask the library</b> has one question box. It queries every complete ZIM index, merges the chunks
-  by embedding distance, and answers from the best few. There is no source selector: all indexed ZIMs
-  are used every time.
-</p>
-<p>
-  The answer is local-model output, not a lookup. It can be wrong even when the retrieval is right; the
-  source paths under the answer are the part to check.
-</p>
-
-<figure>
-  <img src="img/admin_3.png" width="800" height="415" loading="lazy"
-       alt="Ask the library answer about Rikki-Tikki-Tavi with six numbered sources from The Jungle Book ZIM.">
-  <figcaption>A second question over the same all-ZIM search path; the sources still name the archive
-  and chunk.</figcaption>
-</figure>
 
 <h2>Theme and access</h2>
 <p>
