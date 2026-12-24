@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Admin — Ktemata</title>
-<meta name="description" content="Ktemata's built-in admin page: storage and archives, library index, power and battery status, ZIM AI indexes and one Ask form. No external management stack.">
+<title>Manage — Ktemata</title>
+<meta name="description" content="Ktemata's built-in management page: storage and archives, library index, power and battery status, ZIM AI indexes and one Ask form. No external management stack.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -14,14 +14,15 @@
   <a href="index.html">Ktemata</a>
   <a href="build.html">Build</a>
   <a href="power.html">Power</a>
-  <a href="compare.html">Compare</a>  <a href="admin.html" aria-current="page">Admin</a>
+  <a href="compare.html">Compare</a>
+  <a href="admin.html" aria-current="page">Manage</a>
   <a href="alexandria.html">Alexandria</a>
   <a href="conservation.html">Conservation</a>
   <a href="license.html">Licence</a>
   <a href="https://github.com/jsoeterbroek/ktemata">Source</a>
 </nav>
 
-<h1>Admin</h1>
+<h1>Manage</h1>
 <p class="deck">
   Ktemata is managed from its own page on the device, not from a separate stack. Open
   <code>http://&lt;device&gt;:8081/</code> on the hotspot or the LAN, sign in, and the library is
@@ -35,10 +36,15 @@
   <li><b>Dark / light</b><span>a theme that stays with the browser</span></li>
 </ul>
 
+<div class="note">
+  <p>The Kiwix server serves a modified and much improved Kiwix reader page, including all the
+  features mentioned on this page.</p>
+</div>
+
 <figure>
   <img src="img/admin_1.png" width="800" height="605" loading="lazy"
-       alt="Ktemata admin overview: storage use, Kiwix service, library index, UPS power, and the ZIM archive table.">
-  <figcaption>The admin overview: storage, Kiwix service, library index, UPS power and the archive
+       alt="Ktemata management overview: storage use, Kiwix service, library index, UPS power, and the ZIM archive table.">
+  <figcaption>The management overview: storage, Kiwix service, library index, UPS power and the archive
   table. The light/dark theme follows the browser.</figcaption>
 </figure>
 
@@ -105,10 +111,10 @@
 
 <h2>Theme and access</h2>
 <p>
-  The header has a dark/light theme button; the choice is stored in the browser. The admin listens on
-  <code>:8081</code> with HTTP Basic auth, but no TLS. Keep it on the hotspot or a trusted LAN, or bind
-  it to loopback and use an SSH tunnel. The library itself is on <code>:8080</code>; the admin is a
-  separate service so a broken library rebuild does not take the management page down.
+  The header has a dark/light theme button; the choice is stored in the browser. The management page
+  listens on <code>:8081</code> with HTTP Basic auth, but no TLS. Keep it on the hotspot or a trusted
+  LAN, or bind it to loopback and use an SSH tunnel. The library itself is on <code>:8080</code>. They
+  run as separate services, so a broken library rebuild does not take the management page down.
 </p>
 
 <div class="note">
@@ -117,12 +123,6 @@
     external service; the same CLI it calls is available over SSH for automation.
   </p>
 </div>
-
-<h2>Start it</h2>
-<pre><code>sudo ./scripts/install_ktemata.sh
-# admin:    http://&lt;device&gt;:8081/
-# library:  http://&lt;device&gt;:8080/
-# CLI:      ktemata-ai status</code></pre>
 
 <footer>
   <p>Ktemata · <a href="https://github.com/jsoeterbroek/ktemata">source</a> · text is CC BY-SA 4.0, see <a href="license.html">licence</a></p>
