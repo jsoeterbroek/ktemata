@@ -4,6 +4,8 @@ Parametric OpenSCAD case for a rugged offline library: a Peli 1200 holding a Ras
 Touch Display 2, a Rii K06 keyboard, an NVMe Base Duo and a Waveshare UPS Module 3S with three
 18650 cells. Wikipedia, maps and Gutenberg stay available when power and networking are gone.
 
+**Website:** [ktemata.org](https://ktemata.org/)
+
 **R7 is the current revision.** It is R6 with a cassette tray 10 mm shorter (65 → 55 mm): the deck
 now finishes 5.48 mm under the Peli base rim instead of 4.5 mm above it, so the lid closes on its
 seal. The electronics, display, keyboard and power architecture are unchanged from R6. R6 remains
