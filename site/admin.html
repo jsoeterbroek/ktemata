@@ -75,14 +75,6 @@
   Use <b>Display brightness</b> to adjust the screen and <b>Turn display off</b> to switch it off.
 </p>
 
-<h2>Theme and access</h2>
-<p>
-  The header has a dark/light theme button; the choice is stored in the browser. The management page
-  listens on <code>:8081</code> with HTTP Basic auth, but no TLS. Keep it on the hotspot or a trusted
-  LAN, or bind it to loopback and use an SSH tunnel. The library itself is on <code>:8080</code>. They
-  run as separate services, so a broken library rebuild does not take the management page down.
-</p>
-
 <div class="note">
   <p>
     The page is served by <code>ktemata-admin.py</code> in the <a href="https://github.com/jsoeterbroek/ktemata-kiwix">ktemata-kiwix repository</a>. It needs no framework and no
