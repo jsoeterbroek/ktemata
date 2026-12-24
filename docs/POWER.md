@@ -76,8 +76,15 @@ States and runtime. The pack column applies η = 0.88 and 0.85 usable depth of d
 
 R7's shipped three-cell pack gives a useful **3.3–4.0 h reading/idle buffer** with 3.0 Ah cells,
 or **3.8–4.7 h** with 3.5 Ah cells. The conservative headline remains about **2–3 h** for mixed
-screen-on use; screen-off server duty is longer. These are calculated estimates, not discharge
-measurements on the current pack.
+screen-on use; screen-off server duty is longer. These are calculated estimates; only the screen-off
+row has a discharge measurement so far.
+
+**Measured, screen off (2026-12-22).** On battery with the display off, Wi-Fi hotspot and Kiwix up,
+no AI requests, the device ran **5 h 24 min** from 12.17 V (88 %) to the 9.9 V low-battery guard
+(24 %). The gauge, corrected to its 0.02 Ω effective shunt (×5), averaged **3.2 W at the pack**
+(2.9–3.7 W), about **17 Wh** over the run. That is below the modelled 4.5 W, so the 6.2 h screen-off
+row is plausible, if anything conservative. The pack was not full (the charger stops near 12.3 V)
+and the run ended at the guard, not at the pack's cutoff. Logger: `scripts/UPS_3S/runtime_test.py`.
 
 ## What the build can measure
 
@@ -92,15 +99,16 @@ from:
 | Pi per-rail current | Pi 5 PMIC (`vcgencmd pmic_read_adc`) | the basis for attributing draw to the Pi rather than the panel or the drive |
 | display backlight, NVMe | A/B bench runs + datasheets | switch the Pi off and the INA219 reads what is left |
 
-A current reading on the assembled Pi is **12.29 V, 91% charge, battery idle** (on external power).
-That is a state check, not a discharge run: it confirms the gauge and 3S pack are alive, not the
-runtime table. The admin page's **Power** box reads this gauge through `ktemata-ups-tray --once`
+A reading on battery with the display off (2026-12-23) is **12.16 V, 88 %, 3.77 W at the pack,
+6 h 35 min estimated**. On external power with a full pack the charger stops near 12.3 V (about
+92 %). The admin page's **Power** box reads this gauge through `ktemata-ups-tray --once`
 and shows *On power* or *On battery*, charge percentage, and estimated runtime while discharging.
 
 Buck efficiency (η 0.88), usable depth of discharge (0.85) and the pack's capacity are still
 **assumptions**, and every table here labels them as such. They are the first things to replace
-once a logger has a discharge run to fit. The UPS Module 3S is a 3S board: its 5 V output is rated
-5 A, and its charge input is **12.6 V / 2 A**, not the old 8.4 V two-cell system.
+as more discharge runs come in; the screen-off run above is the first. The UPS Module 3S is a 3S
+board: its 5 V output is rated 5 A, and its charge input is **12.6 V / 2 A**, not the old 8.4 V
+two-cell system.
 
 ## Project NOMAD, AI off
 

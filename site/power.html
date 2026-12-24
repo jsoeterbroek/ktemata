@@ -75,7 +75,8 @@
 <h2>What is assumed</h2>
 
 <ul>
-  <li><strong>Efficiency 0.88, usable depth 0.85, 3.5 peak-sun-hours at 0.65 derate.</strong> The INA219 reads the pack directly; a full discharge run is still to do.</li>
+  <li><strong>Efficiency 0.88, usable depth 0.85, 3.5 peak-sun-hours at 0.65 derate.</strong> The INA219 reads the pack directly.</li>
+  <li><strong>Screen off is measured.</strong> 5&nbsp;h&nbsp;24&nbsp;min from 88&nbsp;% to the low-battery guard at about 3.2&nbsp;W at the pack, below the modelled 4.5&nbsp;W. The screen-on rows are still modelled.</li>
   <li><strong>The fans are modelled, not measured.</strong> 0.3&nbsp;W at low duty and 1.0&nbsp;W at full for the Active Cooler plus the 40&nbsp;mm fan; neither current is published. The 6.2&nbsp;W idle figure is without them.</li>
   <li><strong>Cell capacity drives runtime.</strong> 3.0&nbsp;Ah cells give 33.3&nbsp;Wh, 3.5&nbsp;Ah cells 38.9&nbsp;Wh.</li>
   <li><strong>The Pi throttles under sustained all-core load.</strong> That caps the heavy row in time, not in watts.</li>
