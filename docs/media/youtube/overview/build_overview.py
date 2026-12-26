@@ -14,8 +14,8 @@ optional drop-ins per section id:
     python3 docs/media/youtube/overview/build_overview.py --dry-run  # timeline only
     python3 docs/media/youtube/overview/build_overview.py --reel     # force a reel re-render
 
-The R7 reel is rendered once from r7_reel.scad (OpenSCAD --animate) to r7_reel.mp4 and reused.
-Needs openscad and ffmpeg with libx264. Intermediates go to build/ and are removed.
+The R7 reel is rendered once by r7_reel.py (FreeCAD meshes, Blender frames) to r7_reel.mp4 and
+reused. Needs FreeCAD, Blender and ffmpeg with libx264. Intermediates go to build/ and are removed.
 """
 from __future__ import annotations
 
@@ -27,6 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import r7_reel  # noqa: E402
 from plates import CHAPTERS  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -41,9 +42,7 @@ REEL = HERE / "r7_reel.mp4"
 
 W, H, FPS = 1920, 1080, 30
 BG = "0x2F2C28"                       # plate background
-REEL_BG = "0x1D1F21"                  # OpenSCAD "Tomorrow Night" background, keyed to BG
 REEL_S = 20.0                         # reel clip length
-REEL_CAMERA = "0,0,110,62,0,200,1000"
 FADE = 0.35                           # dip to BG at both ends of every shot
 ZOOM = 0.045                          # Ken Burns travel
 NARR_PAD = 1.0                        # silence added around a section's narration
@@ -131,18 +130,10 @@ def render_reel() -> None:
     shutil.rmtree(fdir, ignore_errors=True)
     fdir.mkdir(parents=True)
     print(f"rendering the R7 reel: {frames} frames")
-    run(["openscad", "-o", str(fdir / "f.png"), f"--animate={frames}",
-         f"--imgsize={W},{H}", "--colorscheme=Tomorrow Night", f"--camera={REEL_CAMERA}",
-         str(HERE / "r7_reel.scad")])
-    pngs = sorted(fdir.glob("f*.png"))
-    if len(pngs) != frames:
-        sys.exit(f"reel: expected {frames} frames, got {len(pngs)}")
-    for i, p in enumerate(pngs):                         # normalise the numbering
-        p.rename(fdir / f"r{i:05d}.png")
+    r7_reel.render(fdir, frames, (W, H))
     run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", str(fdir / "r%05d.png"),
          "-f", "lavfi", "-i", f"color=c={BG}:s={W}x{H}:r={FPS}",
-         "-filter_complex",
-         f"[0]colorkey={REEL_BG}:0.02:0.0[k];[1][k]overlay=shortest=1,format=yuv420p",
+         "-filter_complex", "[1][0]overlay=shortest=1,format=yuv420p",
          *X264, str(REEL)])
     shutil.rmtree(fdir, ignore_errors=True)
 

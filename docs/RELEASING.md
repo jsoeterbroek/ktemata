@@ -151,9 +151,10 @@ that changes printed geometry is **not** a hotfix; cut the next revision.
 Run this on `release/R<n>` before merging to `main`. It is the same gate the tag represents.
 
 - [ ] **CAD exports** — `python3 cad/tools/export.py` writes every shipped part to `stl/r<n>/` and
-      reports `bad edges: 0` for each. Commit the regenerated STLs.
-- [ ] **Asserts** — OpenSCAD builds the touched parts for the supported hosts, e.g.
-      `openscad -D 'HOST="1400"' -D 'PART="r7_tray"' cad/export.scad`.
+      reports `bad edges: 0` for each. Commit the regenerated STLs and `cad/freecad/` documents.
+- [ ] **Renders** — `python3 cad/tools/render.py`, then commit `renders/r<n>/`.
+- [ ] **Guards** — `python3 cad/tools/export.py --check` and `… --check --host 1400` build every part
+      with its guards for both hosts.
 - [ ] **Tests** — `bash -n scripts/*.sh`; in `ktemata-kiwix`, the admin/AI tests and
       `node --check scripts/ktemata-admin/app.js`.
 - [ ] **Paint/stencils** — if the deck or lid changed:

@@ -54,7 +54,7 @@ configured, and there is no install flag to pass.
 
 **No assembly, no printing, no wiring.** It arrives configured, tested, with a one-year warranty,
 60-day returns, 7,000+ units shipped and a 4.8-star review base. Ktemata r5 requires a 3D printer,
-a soldering iron for the pack leads, firmware flashing, an OpenSCAD toolchain, and the willingness to
+a soldering iron for the pack leads, firmware flashing, a FreeCAD toolchain, and the willingness to
 debug a buck converter. That is the whole point of this repository, but it is not a product.
 
 **Content is licensed and curated, and it updates.** Includes material you cannot assemble yourself:

@@ -16,6 +16,12 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ### Changed
 
+- **R7 CAD moved from OpenSCAD to FreeCAD, renders to Blender.** `cad/r7/params.py` holds the
+  dimensions and guards, `cad/r7/parts.py` the solids; `export.py` writes `stl/r7/` and
+  `cad/freecad/*.FCStd`. `render.py` draws the new `renders/r7/`, and the video reel is `r7_reel.py`.
+  The R7 `.scad` files are gone. No design dimension changed: arcs are now true arcs instead of
+  40-sided polygons, so meshes differ only by that. `render.py` without arguments now draws R7; the
+  R5 parts, views and checks still use OpenSCAD.
 - **Split the Kiwix library stack into `ktemata-kiwix`.** The ZIM server, browser admin, AI and
   ZIM tooling moved to <https://github.com/jsoeterbroek/ktemata-kiwix> with their history and a
   standalone `install_kiwix.sh`. Ktemata keeps the device: CAD, hardware docs, OS, display, power,

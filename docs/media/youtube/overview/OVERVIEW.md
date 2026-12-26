@@ -75,7 +75,7 @@ open both latches (keep the click), lift the lid; the display wakes to the Ktema
 ### `parts` — 1:15 · 70 s
 
 **CARD** `02 The hardware, part by part`. **PLATE:** `bom.png`. **CAD:** the R7 reel
-(`r7_reel.scad`). **FILM:** the parts laid out on the bench, one at a time, each named as it is
+(`r7_reel.py`). **FILM:** the parts laid out on the bench, one at a time, each named as it is
 picked up — Pi 5, Touch Display 2, K06, NVMe Base Duo with both drives, UPS Module 3S with its
 three cells, the empty Peli. *Placeholders:* reel, `ups.jpg`, `step3.jpg`.
 
@@ -105,7 +105,7 @@ display's back. *Placeholders:* reel, `site_r5_exploded.png`, `fan_temp_pcb.png`
 > keyboard.
 >
 > The UPS hangs under the deck; the Pi and the drives are bolted to the back of the display. Six
-> screws, and the whole top lifts out. Every part is parametric OpenSCAD and the STLs are
+> screws, and the whole top lifts out. Every part is parametric FreeCAD and the STLs are
 > published. Expect twenty to forty hours of printing.
 
 ### `library` — 3:10 · 50 s
@@ -258,7 +258,7 @@ on the shelf next to the torch.
 ```
 A small computer in a waterproof case can hold Wikipedia, offline maps and thousands of books, and keep reading when the power and the internet are gone. Ktemata is the Raspberry Pi route: a Pi 5 in a Peli 1200 with a 7" touch display, a keyboard in the lid, two NVMe drives and a three-cell battery. This video walks through the parts and what they cost, how much library fits, which AI fits in 4 GB, how long it runs, how to charge it from the sun, and how to share it with every phone in the room.
 
-Open hardware and software: parametric OpenSCAD case, print files, install scripts and documentation. Not sponsored, and no affiliate links.
+Open hardware and software: parametric FreeCAD case, print files, install scripts and documentation. Not sponsored, and no affiliate links.
 
 Chapters
 0:00 A library that works with the network off
@@ -311,7 +311,7 @@ Chapter times are from the build with the synthetic narration (10:15). Re-check 
 the build's printed timeline whenever a clip changes: sections grow to fit their narration.
 
 **Tags:** offline library, raspberry pi 5, kiwix, offline wikipedia, peli case, cyberdeck,
-preparedness, project nomad, openscad, 3d printing, solar charging, 18650, off grid computer,
+preparedness, project nomad, freecad, 3d printing, solar charging, 18650, off grid computer,
 project gutenberg, openstreetmap offline, local ai, open hardware
 
 **Thumbnail:** the open case on a kitchen shelf beside a torch, display lit with a Wikipedia

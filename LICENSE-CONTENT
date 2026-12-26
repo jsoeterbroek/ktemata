@@ -5,7 +5,8 @@ Copyright (c) 2026 Joost Soeterbroek
 
 This licence covers the non-software parts of this repository:
 
-  - cad/**.scad            the parametric OpenSCAD case geometry
+  - cad/**.scad, cad/r7/**, cad/freecad/**
+                            the parametric OpenSCAD and FreeCAD case geometry
   - docs/**.md, docs/**.svg, docs/**.png, docs/**.pdf, docs/**.csv
   - README.md, AGENTS.md and the other prose in the repository root
   - renders/**.png         the rendered previews
