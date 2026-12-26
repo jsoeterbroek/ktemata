@@ -62,7 +62,10 @@ def csk_up(x, y, z, head, extra):
 
 # ---------------------------------------------------------------- tray
 def tray():
-    """Cassette floor and walls. Prints floor down: walls and gussets grow upward, no support."""
+    """Cassette floor and walls. Prints floor down: walls and gussets grow upward, no support.
+
+    Modelled with y = 0 at the hinge, like the decks, so the two share one screw pattern.
+    """
     w, l, wall, floor = P.TRAY_W, P.TRAY_L, P.TRAY_WALL, P.TRAY_FLOOR
     shell = prism(rrect(0, 0, w, l, P.TRAY_R), 0, P.TRAY_H).cut(
         prism(rrect(wall, wall, w - 2 * wall, l - 2 * wall, P.TRAY_R - wall), floor, P.TRAY_H))
@@ -75,17 +78,17 @@ def tray():
             V(-P.SUPPORT_EMBED, -P.SUPPORT_W / 2, 0), V(-P.SUPPORT_EMBED, -P.SUPPORT_W / 2, top),
             V(P.SUPPORT_DEPTH, -P.SUPPORT_W / 2, top), V(-P.SUPPORT_EMBED, -P.SUPPORT_W / 2, 0)]))
         g = profile.extrude(V(0, P.SUPPORT_W, 0))
-        g.rotate(V(), Z, math.degrees(math.atan2(-ny, nx)))
-        g.translate(V(sx - nx * P.SUPPORT_INSET, l - (sy - ny * P.SUPPORT_INSET), floor))
+        g.rotate(V(), Z, math.degrees(math.atan2(ny, nx)))
+        g.translate(V(sx - nx * P.SUPPORT_INSET, sy - ny * P.SUPPORT_INSET, floor))
         gussets.append(g)
-        cuts.append(cyl(sx, l - sy, P.SUPPORT_TOP_Z - P.M3_INS_H, P.M3_INS_D, P.M3_INS_H + OVER))
+        cuts.append(cyl(sx, sy, P.SUPPORT_TOP_Z - P.M3_INS_H, P.M3_INS_D, P.M3_INS_H + OVER))
 
     # Vent grid through the floor, centred under the Pi's footprint.
     nx, ny = int(P.VENT_W // P.VENT_P), int(P.VENT_L // P.VENT_P)
     cx, cy = w / 2, P.WELL_Y0 + P.WELL_L / 2
     for i in range(nx + 1):
         for j in range(ny + 1):
-            cuts.append(cyl(cx + (i - nx / 2) * P.VENT_P, l - (cy + (j - ny / 2) * P.VENT_P),
+            cuts.append(cyl(cx + (i - nx / 2) * P.VENT_P, cy + (j - ny / 2) * P.VENT_P,
                             -OVER, P.VENT_D, floor + 2 * OVER))
     return shell.fuse(gussets).cut(cuts)
 
