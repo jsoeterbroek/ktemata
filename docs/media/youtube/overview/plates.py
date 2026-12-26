@@ -151,16 +151,16 @@ def main() -> None:
        "85 % usable. Not yet a measured discharge. Source: docs/POWER.md", left=0.36)
 
     bars("nomad", "Same library, different appetite", [
-        ("Ktemata R7, reading", 7.6, "7.6 W", AMBER),
+        ("Ktemata R8, reading", 7.6, "7.6 W", AMBER),
         ("NOMAD Deck, normal use", 28, "28 W", KHAKI),
         None,
-        ("Ktemata R7, heavy CPU", 13.6, "13.6 W", AMBER),
+        ("Ktemata R8, heavy CPU", 13.6, "13.6 W", AMBER),
         ("NOMAD mini PC, loaded", 85, "80–90 W", KHAKI),
     ], 100, "Watts. Ktemata calculated at the 5 V rail; NOMAD from the project's published "
        "builds. Source: docs/COMPARISONS.md", groups=((5.0, "Normal use"), (2.0, "Under load")))
 
     bars("solar", "Energy per day, and the panel that keeps up", [
-        ("Ktemata R7, 4 h reading", 125, "125 Wh  ·  55 W panel", AMBER),
+        ("Ktemata R8, 4 h reading", 125, "125 Wh  ·  55 W panel", AMBER),
         ("NOMAD mini PC (UM890)", 192, "192 Wh  ·  84 W panel", KHAKI),
         ("NOMAD budget (refurb SFF)", 348, "348 Wh  ·  153 W panel", KHAKI),
         ("NOMAD with RTX 3060", 840, "840 Wh  ·  369 W panel", KHAKI),

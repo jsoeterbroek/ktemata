@@ -3,7 +3,7 @@
 
 Sections run in order, one per chapter in plates.CHAPTERS; all but the cold open start on a
 chapter card. Each has a planned length and a list of weighted shots: a still (slow
-Ken Burns push, letterboxed on the plates' background), the R7 CAD reel, or a video clip. Two
+Ken Burns push, letterboxed on the plates' background), the R8 CAD reel, or a video clip. Two
 optional drop-ins per section id:
 
     voice_over/<id>.m4a   narration; the section grows to fit it (plus a short pad)
@@ -14,7 +14,7 @@ optional drop-ins per section id:
     python3 docs/media/youtube/overview/build_overview.py --dry-run  # timeline only
     python3 docs/media/youtube/overview/build_overview.py --reel     # force a reel re-render
 
-The R7 reel is rendered once by r7_reel.py (FreeCAD meshes, Blender frames) to r7_reel.mp4 and
+The R8 reel is rendered once by r8_reel.py (FreeCAD meshes, Blender frames) to r8_reel.mp4 and
 reused. Needs FreeCAD, Blender and ffmpeg with libx264. Intermediates go to build/ and are removed.
 """
 from __future__ import annotations
@@ -27,7 +27,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import r7_reel  # noqa: E402
+import r8_reel  # noqa: E402
 from plates import CHAPTERS  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
@@ -38,7 +38,7 @@ REPO = HERE.parents[3]
 SITE = REPO / "site" / "img"
 WORK = HERE / "build"
 OUT = HERE / "ktemata_overview.mp4"
-REEL = HERE / "r7_reel.mp4"
+REEL = HERE / "r8_reel.mp4"
 
 W, H, FPS = 1920, 1080, 30
 BG = "0x2F2C28"                       # plate background
@@ -129,8 +129,8 @@ def render_reel() -> None:
     fdir = WORK / "reel"
     shutil.rmtree(fdir, ignore_errors=True)
     fdir.mkdir(parents=True)
-    print(f"rendering the R7 reel: {frames} frames")
-    r7_reel.render(fdir, frames, (W, H))
+    print(f"rendering the R8 reel: {frames} frames")
+    r8_reel.render(fdir, frames, (W, H))
     run(["ffmpeg", "-y", "-v", "error", "-framerate", str(FPS), "-i", str(fdir / "r%05d.png"),
          "-f", "lavfi", "-i", f"color=c={BG}:s={W}x{H}:r={FPS}",
          "-filter_complex", "[1][0]overlay=shortest=1,format=yuv420p",
@@ -235,7 +235,7 @@ def stamp(s: float) -> str:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dry-run", action="store_true")
-    ap.add_argument("--reel", action="store_true", help="re-render r7_reel.mp4")
+    ap.add_argument("--reel", action="store_true", help="re-render r8_reel.mp4")
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args()
 

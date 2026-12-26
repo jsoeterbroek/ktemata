@@ -1,12 +1,12 @@
-# Ktemata wiring — R7
+# Ktemata wiring — R8
 
-The R7 build is a 3S pack, 12.6 V charging, the **Waveshare UPS Module 3S**, a Pi 5 and the
+The R8 build is a 3S pack, 12.6 V charging, the **Waveshare UPS Module 3S**, a Pi 5 and the
 **Raspberry Pi Touch Display 2, 7"**. This page is the assembly record; verify pinouts against the
 parts and the hardware as received before connecting or powering anything.
 
-## R7 assembly rules
+## R8 assembly rules
 
-Wire the R7 system with the Dupont jumpers (BOM 12): the UPS header connects straight to the Pi,
+Wire the R8 system with the Dupont jumpers (BOM 12): the UPS header connects straight to the Pi,
 with no carrier or prototyping board in between.
 
 1. **Pack and charging.** Three matched cells in 3S, with 12.6 V / 2 A charge equipment. Keep the
@@ -32,8 +32,8 @@ with no carrier or prototyping board in between.
 7. **First power-up.** With the Pi disconnected, verify the pack and regulated outputs, then confirm
    the UPS gauge at `0x41` once the Pi is connected. Repeat the undervoltage check under load.
 8. **Proposal gate.** The UPS, display, spacer stack and thermal design still require the bench and fit
-   gates in [`R7.md`](../R7.md).
+   gates in [`R8.md`](../R8.md).
 
-Cooling and case sensing are optional in R7: the deck opening, tray vent grid and fan curve exist,
+Cooling and case sensing are optional in R8: the deck opening, tray vent grid and fan curve exist,
 the hardware does not. The design and its installer setup are in [`AIRFLOW.md`](../AIRFLOW.md).
 

@@ -1,6 +1,6 @@
 # Release strategy — Gitflow
 
-Ktemata ships in **hardware revisions** (R5, R6, R7), not semantic versions. A revision is a frozen
+Ktemata ships in **hardware revisions** (R5 to R8), not semantic versions. A revision is a frozen
 set of CAD, STLs, documentation and device-image sources that someone can print and build. Releases
 are scheduled, not continuous, so the repository follows **Gitflow**, adapted to those revision
 numbers. The model and its commands come from Atlassian's
@@ -70,7 +70,7 @@ Rules:
   ```
 - The tag message names the one thing a builder must know. The details live in
   [`CHANGELOG.md`](../CHANGELOG.md) and the revision document (`docs/R<n>.md`, currently
-  [`R7.md`](R7.md)).
+  [`R8.md`](R8.md)).
 
 ## Workflows
 
@@ -158,8 +158,8 @@ Run this on `release/R<n>` before merging to `main`. It is the same gate the tag
 - [ ] **Tests** — `bash -n scripts/*.sh`; in `ktemata-kiwix`, the admin/AI tests and
       `node --check scripts/ktemata-admin/app.js`.
 - [ ] **Paint/stencils** — if the deck or lid changed:
-      `python3 cad/tools/paint.py --rev r7 --stencils --stickers` and
-      `python3 cad/tools/stencil_stl.py --rev r7`, then commit the outputs.
+      `python3 cad/tools/paint.py --rev r8 --stencils --stickers` and
+      `python3 cad/tools/stencil_stl.py --rev r8`, then commit the outputs.
 - [ ] **Documentation** — `docs/R<n>.md` matches the CAD, `README.md` names the new default
       revision, `docs/BOM.md` and `docs/POST_INSTALL.md` follow the parts and software, and
       `TODO.md` is current.

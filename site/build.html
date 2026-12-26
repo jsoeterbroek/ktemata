@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Build guide — Ktemata</title>
-<meta name="description" content="Ktemata R7 build guide: placeholders for the step-by-step photo and video record of the cassette, 7-inch display and UPS Module 3S build.">
+<meta name="description" content="Ktemata R8 build guide: placeholders for the step-by-step photo and video record of the cassette, 7-inch display and UPS Module 3S build.">
 <link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -25,22 +25,23 @@
 
 <h1>Build guide</h1>
 <p class="deck">
-  A step-by-step record of the R7 cassette build, with photographs and short video of each stage.
+  A step-by-step record of the R8 cassette build, with photographs and short video of each stage.
   Steps 01–04 and 10 are written; the middle steps follow as the build progresses.
 </p>
 
 <p class="note">
   <b>Status: steps 01–04 and 10 written; 05–09 pending.</b> The measurements, print settings and fit
-  checks live in <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R7.md">docs/R7.md</a>,
+  checks live in <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R8.md">docs/R8.md</a>,
   and the STLs in the <a href="https://github.com/jsoeterbroek/ktemata">repository</a>.
 </p>
 
-<h2>R7 deck revision</h2>
+<h2>R8 deck revision</h2>
 <p>
-  R7 is R6 with the cassette tray <b>10&nbsp;mm shorter</b> (65 → <b>55&nbsp;mm</b>). With the
-  8&nbsp;mm foam pad the display glass now finishes at <b>68.92&nbsp;mm</b> above the host floor,
-  5.48&nbsp;mm under the Peli 1200 base rim, so the lid closes on its seal. R6 put the glass at
-  78.92&nbsp;mm, 4.5&nbsp;mm <i>above</i> the rim.
+  R8 is R7 with a corrected cassette tray. The R7 tray was mirrored against the deck, so two of the
+  six deck screws missed their inserts by 6&nbsp;mm and the floor vents missed the Pi. <b>Reprint an R7
+  tray</b>; the deck and lid plate are unchanged. The tray is <b>55&nbsp;mm</b> tall and, with the
+  8&nbsp;mm foam pad, the display glass finishes at <b>68.92&nbsp;mm</b> above the host floor,
+  5.48&nbsp;mm under the Peli 1200 base rim, so the lid closes on its seal.
 </p>
 <ul>
   <li><b>Display:</b> Raspberry Pi Touch Display 2, 7" (189.32 × 120.24) in a <b>190.02 × 120.94 ×
@@ -60,11 +61,11 @@
   <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/AIRFLOW.md">AIRFLOW.md</a>.</li>
 </ul>
 <p class="note">
-  Source and dimensions: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R7.md">docs/R7.md</a>.
-  STLs: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_tray.stl">tray</a>,
-  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_deck_lower.stl">deck lower</a>,
-  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_deck_upper.stl">deck upper</a>,
-  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_lid_plate.stl">lid plate</a>.
+  Source and dimensions: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/docs/R8.md">docs/R8.md</a>.
+  STLs: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r8/ktemata_r8_tray.stl">tray</a>,
+  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r8/ktemata_r8_deck_lower.stl">deck lower</a>,
+  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r8/ktemata_r8_deck_upper.stl">deck upper</a>,
+  <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r8/ktemata_r8_lid_plate.stl">lid plate</a>.
 </p>
 
 <h2>Build steps</h2>
@@ -85,7 +86,7 @@
 <figure>
   <img src="img/start.jpg" width="444" height="402" loading="lazy"
        alt="Prototype parts (R6 hardware) laid out on a table: yellow Peli case, prototype printed tray and deck, display, keyboard, UPS Module 3S with three cells, NVMe Base Duo, tools and fasteners.">
-  <figcaption><b>Prototype parts (R6 hardware), not the final R7.</b> This is the starting layout for the
+  <figcaption><b>Prototype parts (R6 hardware), not the final R8.</b> This is the starting layout for the
   prototype build; the final deck, UPS mounting and some printed parts differ. Use it as a parts
   check, not as a dimensioned assembly drawing.</figcaption>
 </figure>
@@ -112,7 +113,7 @@
 
 <h3>04 — Cooling and deck fan (optional)</h3>
 <p>
-  The R7 build ships without the cooler, deck fan and case sensor; the openings, vent grid and fan
+  The R8 build ships without the cooler, deck fan and case sensor; the openings, vent grid and fan
   curve are in place. Fit them for sustained load. The tray's Ø4 floor grid sits over the 8&nbsp;mm
   foam pad on the Peli floor; check that the pad does not block the grid, and do not assume a flow
   rate without measuring the cavity temperature.
@@ -139,7 +140,7 @@
   1-Wire; the Manage Power box shows the case temperature.
 </p>
 <p class="note">
-  Deck: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r7/ktemata_r7_deck.stl">ktemata_r7_deck.stl</a>.
+  Deck: <a href="https://github.com/jsoeterbroek/ktemata/blob/main/stl/r8/ktemata_r8_deck.stl">ktemata_r8_deck.stl</a>.
   Parts: BOM&nbsp;27–30.
 </p>
 

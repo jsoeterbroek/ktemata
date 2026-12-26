@@ -1,6 +1,6 @@
-# Power budget — Ktemata R7 vs Project NOMAD, all running 24/7, no AI
+# Power budget — Ktemata R8 vs Project NOMAD, all running 24/7, no AI
 
-R7 is the current build: Raspberry Pi 5 (4 GB), **Touch Display 2, 7-inch**, NVMe Base Duo,
+R8 is the current build: Raspberry Pi 5 (4 GB), **Touch Display 2, 7-inch**, NVMe Base Duo,
 Rii K06, and a **Waveshare UPS Module 3S with three 18650 cells in
 3S**. R5 (Pi 5, 5-inch Touch Display 2, UPS HAT (B) with 2×18650) is historical; this page is
 recalculated for the 3S pack and larger display.
@@ -17,10 +17,10 @@ device, so its profiles include screen-off and screen-on duty:
 
 | Platform (24/7, AI off) | Draw | Wh/day | Solar panel | Battery, 1 day | €/yr at €0.30/kWh |
 |---|---|---|---|---|---|
-| Ktemata R7 — screen off 24 h | 4.0 W (5 V) | 109 | 48 W | 128 Wh | €12 |
-| Ktemata R7 — 4 h reading + 20 h off | 4.6 W (5 V) | 125 | 55 W | 148 Wh | €14 |
-| Ktemata R7 — kiosk, display on 24 h | 6.2 W (5 V) | 169 | 74 W | 199 Wh | €19 |
-| Ktemata R7 — Wi-Fi hotspot (est. +0.4 W) | 4.4 W (5 V) | 120 | 53 W | 141 Wh | €13 |
+| Ktemata R8 — screen off 24 h | 4.0 W (5 V) | 109 | 48 W | 128 Wh | €12 |
+| Ktemata R8 — 4 h reading + 20 h off | 4.6 W (5 V) | 125 | 55 W | 148 Wh | €14 |
+| Ktemata R8 — kiosk, display on 24 h | 6.2 W (5 V) | 169 | 74 W | 199 Wh | €19 |
+| Ktemata R8 — Wi-Fi hotspot (est. +0.4 W) | 4.4 W (5 V) | 120 | 53 W | 141 Wh | €13 |
 | NOMAD budget (refurb SFF) | 14.5 W (wall) | 348 | 153 W | 409 Wh | €38 |
 | NOMAD recommended (UM890 class) | 8.0 W (wall) | 192 | 84 W | 226 Wh | €21 |
 | NOMAD power (+RTX 3060) | 35.0 W (wall) | 840 | 369 W | 988 Wh | €92 |
@@ -31,10 +31,10 @@ actually has to supply. Panel and daily-battery columns use 3.5 peak-sun-hours a
 
 **The 3S pack is a session buffer, not a 24/7 battery.** It holds 33.3 Wh with 3.0 Ah cells or
 38.9 Wh with 3.5 Ah cells. The 24/7 profiles need 128–199 Wh of battery for one day without sun;
-R7 is carried and recharged, or run from the 12.6 V supply. The three-cell holder is the case's
+R8 is carried and recharged, or run from the 12.6 V supply. The three-cell holder is the case's
 floor; a 6× pack does not fit.
 
-## Ktemata R7
+## Ktemata R8
 
 Component draws, from measurements where measurements exist:
 
@@ -45,7 +45,7 @@ Component draws, from measurements where measurements exist:
 | NVMe, WD SN740 | ~0.5 W | 4.7 W max | drive datasheet; Pi 5 NVMe figures |
 | UPS Module 3S, 3S → 5 V | — | η ≈ 0.88 **assumed** | not measured on this build |
 
-The R7 idle-screen-on figure is therefore **6.2 W** (Pi 3.0 + 7-inch panel 2.5 + NVMe 0.5 +
+The R8 idle-screen-on figure is therefore **6.2 W** (Pi 3.0 + 7-inch panel 2.5 + NVMe 0.5 +
 0.2 W margin), and heavy load is **13.6 W** (Pi load + 7-inch panel). The Pi still thermal-limits a
 sustained all-core load, so the heavy figure is a power ceiling, not a promise of indefinite
 full-speed operation.
@@ -66,7 +66,7 @@ States and runtime. The pack column applies η = 0.88 and 0.85 usable depth of d
 - 3.0 Ah pack: **33.3 Wh**, usable **24.9 Wh at the 5 V rail**
 - 3.5 Ah pack: **38.9 Wh**, usable **29.1 Wh at the 5 V rail**
 
-| State (R7) | 5 V rail | at pack | runtime, 33.3 Wh | runtime, 38.9 Wh |
+| State (R8) | 5 V rail | at pack | runtime, 33.3 Wh | runtime, 38.9 Wh |
 |---|---|---|---|---|
 | screen off, Pi up | 4.0 W | 4.5 W | 6.2 h | 7.3 h |
 | idle, screen on | 6.2 W | 7.0 W | 4.0 h | 4.7 h |
@@ -74,7 +74,7 @@ States and runtime. The pack column applies η = 0.88 and 0.85 usable depth of d
 | browsing + maps | 9.8 W | 11.1 W | 2.5 h | 3.0 h |
 | heavy (video/CPU) | 13.6 W | 15.5 W | 1.8 h | 2.1 h |
 
-R7's shipped three-cell pack gives a useful **3.3–4.0 h reading/idle buffer** with 3.0 Ah cells,
+R8's shipped three-cell pack gives a useful **3.3–4.0 h reading/idle buffer** with 3.0 Ah cells,
 or **3.8–4.7 h** with 3.5 Ah cells. The conservative headline remains about **2–3 h** for mixed
 screen-on use; screen-off server duty is longer. These are calculated estimates; only the screen-off
 row has a discharge measurement so far.
@@ -133,7 +133,7 @@ ThinkCentre M710q 11–13 W, M920q 12–15 W, M75q Gen 2 ≈ 12 W (same series);
 
 | Platform | Idle | Load | Ratio load/idle |
 |---|---|---|---|
-| Ktemata R7 | 6.2 W (5 V) | 13.6 W (5 V) | 2.2x |
+| Ktemata R8 | 6.2 W (5 V) | 13.6 W (5 V) | 2.2x |
 | NOMAD budget (refurb SFF) | 14.5 W | 50 W | 3.4x |
 | NOMAD recommended (UM890 class) | 8.0 W | 85 W | 10.6x |
 | NOMAD power (+RTX 3060) | 35.0 W | 250 W | 7.1x |
@@ -146,7 +146,7 @@ much ($500–800 against $150–300).
 
 ## The comparison
 
-| | Ktemata R7 | NOMAD budget | NOMAD recommended | NOMAD power |
+| | Ktemata R8 | NOMAD budget | NOMAD recommended | NOMAD power |
 |---|---|---|---|---|
 | Energy per day (24/7) | **96–149 Wh at 5 V; 109–169 Wh at pack** | 348 Wh | 192 Wh | 840 Wh |
 | Solar panel to sustain it | **48–74 W** | 153 W | 84 W | 369 W |
@@ -210,6 +210,6 @@ step as well.
   that exact combination. It is marked as such wherever it appears.
 - **AI-off NOMAD still loads hard when busy**: installing content, transcoding or compiling reaches
   65–90 W. The daily figures assume idle-dominated use, which is what a library server is.
-- **R7's thermal limit is a time limit.** In the flat-open case the Pi 5 still throttles under
-  sustained load, so a NOMAD-style always-busy workload is not something R7 could do even at its
+- **R8's thermal limit is a time limit.** In the flat-open case the Pi 5 still throttles under
+  sustained load, so a NOMAD-style always-busy workload is not something R8 could do even at its
   wattage. Closing the host lid means power off; powered operation is flat-open.

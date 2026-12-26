@@ -5,36 +5,17 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+## [R8] — 2026-12-26
+
+**Reprint the tray.** The deck and lid plate are the same as R7.
+
 ### Fixed
 
-- **R7 tray was mirrored against the deck.** The tray model flipped y and the decks did not, so two of
-  the six gusset inserts (x 14 and x 20) sat 6 mm off their deck screws and the vent grid missed the
-  Pi. The tray now uses the deck's orientation. Only `ktemata_r7_tray` changes; an already printed
-  tray does not match.
-
-### Removed
-
-- **Perfboard and PCH carrier from R7.** R7 is one build: off-the-shelf electronics with the UPS
-  Module 3S charged through its DC5521 input and its gauge wired straight to Pi GPIO12/13 with
-  Dupont jumpers. `docs/INSTALL_Simplified_PCH.md` and the PCH rules in `docs/wiring/WIRING.md` are
-  gone; README, AGENTS.md, R7.md, the pinout, POST_INSTALL.md, COMPARISONS.md and the UPS README no
-  longer mention either. `r7_tray.scad` drops the unused PCH footprint values and their check; the
-  exported tray is byte-identical.
-
-### Changed
-
-- **R7 CAD moved from OpenSCAD to FreeCAD, renders to Blender.** `cad/r7/params.py` holds the
-  dimensions and guards, `cad/r7/parts.py` the solids; `export.py` writes `stl/r7/` and
-  `cad/freecad/*.FCStd`. `render.py` draws the new `renders/r7/`, and the video reel is `r7_reel.py`.
-  The R7 `.scad` files are gone. No design dimension changed: arcs are now true arcs instead of
-  40-sided polygons, so meshes differ only by that. `render.py` without arguments now draws R7; the
-  R5 parts, views and checks still use OpenSCAD.
-- **Split the Kiwix library stack into `ktemata-kiwix`.** The ZIM server, browser admin, AI and
-  ZIM tooling moved to <https://github.com/jsoeterbroek/ktemata-kiwix> with their history and a
-  standalone `install_kiwix.sh`. Ktemata keeps the device: CAD, hardware docs, OS, display, power,
-  network, reader/kiosk launchers and the device installer.
-- `docs/POST_INSTALL.md` is now the device guide; the library/admin/AI sections moved to the new
-  repository. The device installer no longer installs kiwix-tools, the admin or the AI.
+- **The cassette tray was mirrored against the deck.** The tray model flipped y and the decks did not,
+  so two of the six gusset inserts (x 14 and x 20) sat 6 mm off their deck screws and the vent grid
+  missed the Pi. The tray now uses the deck's orientation. An R7 tray does not fit.
+- **UPS gauge read about 5× low.** The software now uses the measured 0.02 Ω effective shunt
+  (`--shunt-ohm`, `SHUNT_OHM`) instead of the schematic's 0.1 Ω.
 
 ### Added
 
@@ -46,11 +27,48 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
   (`--no-guard`, `--threshold-v V`). `docs/POST_INSTALL.md` covers testing and
   `POWER_OFF_ON_HALT=1`; the new **Halt power** hardware check warns until the Pi 5 bootloader
   has it, and never changes the EEPROM.
+- **Battery runtime test.** `scripts/UPS_3S/runtime_test.py` logs a full discharge, with a pre-flight
+  check before it starts.
 - **Solar panel rule.** `docs/SOLAR.md` lists the limits any replacement panel must meet, with the
   Raddy SP30 as backup for the Renogy E.FLEX-SE 30W PRO.
+- Previews of every R8 part and of the assembly in `renders/r8/`.
+
+### Changed
+
+- **Revision R7 → R8.** `cad/r8/`, `stl/r8/ktemata_r8_*.stl`, `renders/r8/`, `docs/R8.md`,
+  `docs/paint/r8/`, `stl/stencil/r8/` and `--rev r8`. R7 stays available under its tags.
+- **CAD moved from OpenSCAD to FreeCAD, renders to Blender.** `cad/r8/params.py` holds the
+  dimensions and guards, `cad/r8/parts.py` the solids; `export.py` writes `stl/r8/` and
+  `cad/freecad/*.FCStd`, and the video reel is `r8_reel.py`. The R7 `.scad` files are gone. Arcs are
+  now true arcs instead of 40-sided polygons, so the deck and lid meshes differ from R7 only by that.
+  `render.py` without arguments draws R8; the R5 parts, views and checks still use OpenSCAD.
+
+### Removed
+
+- **Perfboard and PCH carrier.** There is one build: off-the-shelf electronics with the UPS Module 3S
+  charged through its DC5521 input and its gauge wired straight to Pi GPIO12/13 with Dupont jumpers.
+  `docs/INSTALL_Simplified_PCH.md` and the PCH rules in `docs/wiring/WIRING.md` are gone.
+
+## [R7.3] — 2026-12-17
+
+### Changed
+
+- **Split the Kiwix library stack into `ktemata-kiwix`.** The ZIM server, browser admin, AI and
+  ZIM tooling moved to <https://github.com/jsoeterbroek/ktemata-kiwix> with their history and a
+  standalone `install_kiwix.sh`. Ktemata keeps the device: CAD, hardware docs, OS, display, power,
+  network, reader/kiosk launchers and the device installer.
+- `docs/POST_INSTALL.md` is now the device guide; the library/admin/AI sections moved to the new
+  repository. The device installer no longer installs kiwix-tools, the admin or the AI.
+
+### Added
+
 - **Offline knowledge systems comparison.** `docs/COMPARISONS.md` compares Ktemata R7 with the
   ACID Laptop V2 and a typical Project NOMAD build: hardware, power and runtime, content, openness,
   cost, DIY effort, and "if you are X, choose Y" recommendations.
+
+## [R7.2] — 2026-12-17
+
+Documentation only: the changelog labels the R7.1 release.
 
 ## [R7.1] — 2026-12-17
 

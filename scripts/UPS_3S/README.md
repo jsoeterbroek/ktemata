@@ -40,7 +40,7 @@ a panel that ignores AppIndicator text labels still shows the colored icon and d
 
 ## Pi 5 alternate I²C pins
 
-For the Ktemata R7 wiring on GPIO12/GPIO13 (physical pins **32/33**), add this once to
+For the Ktemata R8 wiring on GPIO12/GPIO13 (physical pins **32/33**), add this once to
 `/boot/firmware/config.txt`:
 
 ```ini
@@ -73,7 +73,7 @@ charge % = clamp((pack voltage - 9.0) / (12.6 - 9.0) × 100, 0, 100)
 ```
 
 The default pack is three 3.0 Ah 18650 cells: `3 × 3.7 V × 3.0 Ah = 33.3 Wh`. Only 85% is
-counted as usable, matching the conservative R7 runtime model:
+counted as usable, matching the conservative R8 runtime model:
 
 ```text
 usable Wh remaining = 33.3 Wh × 0.85 × charge %

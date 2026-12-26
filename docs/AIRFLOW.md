@@ -1,11 +1,11 @@
-# Airflow and case cooling — R7
+# Airflow and case cooling — R8
 
-**Status: optional hardware. R7 provides the guarded deck opening, the tray vent grid and the
+**Status: optional hardware. R8 provides the guarded deck opening, the tray vent grid and the
 installer fan curve, but ships without the cooler, fan or case sensor.** This page holds the cooling
-design and the material that used to sit in [`R7.md`](R7.md), [`wiring/WIRING.md`](wiring/WIRING.md),
+design and the material that used to sit in [`R8.md`](R8.md), [`wiring/WIRING.md`](wiring/WIRING.md),
 [`BOM.md`](BOM.md), [`POST_INSTALL.md`](POST_INSTALL.md) and [`PAINT.md`](PAINT.md).
 
-Without the parts below R7 is a flat-open, passively cooled machine: it is powered off before the host
+Without the parts below R8 is a flat-open, passively cooled machine: it is powered off before the host
 lid is closed. Fitting them lets the Pi 5 sustain load with the lid open.
 
 ## Cooling set
@@ -14,7 +14,7 @@ lid is closed. Fitting them lets the Pi 5 sustain load with the lid open.
 
 | Part | Role | Notes |
 |---|---|---|
-| **Raspberry Pi Active Cooler** | SoC cooler | 63.5 × 42.5 × 13.7 mm; clips to the Pi's component side, which faces down into the cassette. With the R7 Pi plane 29.9 mm behind the glass, its intake sits **14.3 mm** above the tray floor top (11 mm = 8 mm pad + 3 mm floor), over the Ø4 grid. Plugs into the Pi 5 4-pin fan header. |
+| **Raspberry Pi Active Cooler** | SoC cooler | 63.5 × 42.5 × 13.7 mm; clips to the Pi's component side, which faces down into the cassette. With the R8 Pi plane 29.9 mm behind the glass, its intake sits **14.3 mm** above the tray floor top (11 mm = 8 mm pad + 3 mm floor), over the Ø4 grid. Plugs into the Pi 5 4-pin fan header. |
 | **40 mm 4010 fan** (2-pack) | Deck exhaust | 5 V, 4-pin **JST-SH 1.0** plug, 32 mm hole pattern. One fan goes through the deck's Ø38 opening; the second is a spare. Check that the screws span the deck plus the 10 mm fan; otherwise add 4 × M3 × 30 pan-head + nyloc nuts. |
 | **2-way 4-pin JST-SH 1.0 splitter** | Shared header | Feeds the Active Cooler and deck fan from the Pi 5's single header. Pass **one tach** only; never parallel tach wires. If unavailable, make one from a JST-SH 4-pin pigtail. |
 
@@ -151,7 +151,7 @@ is unpublished. Unplug the pair and read the UPS INA219 to replace the estimate.
 
 ### Thermal gates
 
-R7 should repeat the R7 gates with the cooling fitted:
+R8 should repeat the R8 gates with the cooling fitted:
 
 - Measure Pi temperature, throttling and internal ambient in the flat-open posture under
   representative light and sustained heavy loads.
@@ -160,9 +160,9 @@ R7 should repeat the R7 gates with the cooling fitted:
 - Confirm the deck opening stays clear of the jack, switch, connector recesses and panel pocket.
 - Confirm the fan/temp board and its solder side stay off the Ø4 grid and the Active Cooler intake.
 
-## Parts (moved from the R7 BOM)
+## Parts (moved from the R8 BOM)
 
-These were R7 BOM items 27–30. They are R7 parts and are not in the R7 purchasing list.
+These were R8 BOM items 27–30. They are R8 parts and are not in the R8 purchasing list.
 
 | # | Part | Qty | Spec / role | ≈ Price |
 |---|---|---|---|---|
@@ -171,14 +171,14 @@ These were R7 BOM items 27–30. They are R7 parts and are not in the R7 purchas
 | 29 | **2-way 4-pin JST-SH 1.0 fan splitter** | 1 | Shares the Pi header; one tach only. | € 4 |
 | 30 | **DS18B20 case temperature sensor** | 1 | Genuine TO-92, 3.0–5.5 V, ±0.5 °C; supplied pull-up is a spare. | € 2.89 |
 
-## Provenance in the R7 tree
+## Provenance in the R8 tree
 
-The feature is deferred. The current R7 CAD still cuts the guarded deck opening and the tray vent
+The feature is deferred. The current R8 CAD still cuts the guarded deck opening and the tray vent
 grid, and the installer still supports the fan curve and case sensor. The KiCad sources for the
-fan/temp breakout were removed with `cad/kicad/`; this page retains the design. The R7 BOM, wiring
+fan/temp breakout were removed with `cad/kicad/`; this page retains the design. The R8 BOM, wiring
 page and build notes no longer carry them.
 
-If an R7 deck must be fully closed, remove the opening from the deck model before printing; the R7
+If an R8 deck must be fully closed, remove the opening from the deck model before printing; the R8
 build does not populate it.
 
 ## Sources

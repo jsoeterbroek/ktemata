@@ -99,7 +99,7 @@ the full 833 GiB Ktemata library: 512 GB formats to ~477 GiB, so both are at rou
 terminal, `ssh`, Python, an editor. The Prepper Disk is an appliance: browse what it serves, and
 that is the contract. If the library is one tool among many, a computer is the better shape.
 
-**A future r7 could shield the case itself.** The Peli 1200 is a large, flat-walled, moulded ABS
+**A future revision could shield the case itself.** The Peli 1200 is a large, flat-walled, moulded ABS
 enclosure with a single continuous lid seam — nothing like an ideal Faraday box, but far easier to
 convert than a milled aluminium brick with a USB-C port. The proposal for a later version is a
 conductive lining plus a conductive seam gasket, so the machine is protected *while sitting in its
@@ -123,7 +123,7 @@ battery-percentage bug is a pull request, not a support ticket.
 
 ## EMP: a case lining versus a bag
 
-This is a **planned r7 direction, not a shipped feature**, so treat it as an assessment of what is
+This is a **possible later direction, not a shipped feature**, so treat it as an assessment of what is
 achievable rather than a claim about the current build.
 
 A Peli 1200's interior is 1730 cm² of moulded ABS with one continuous lid/base joint. Coating that
@@ -151,7 +151,7 @@ contact spacing — not its material — sets the result:
 | 40 dB (typical MIL-STD-461) | 1.50 mm | finger-stock or a machined gasket channel |
 | 80 dB (CISA Level 4) | 0.01 mm | a welded, seamless metal box — not a moulded case |
 
-The practical build for r7:
+The practical build:
 
 - **Coating:** copper-loaded conductive paint over the whole interior, two coats, ≈ 69 mL at 5 m²/L.
   Vendor data puts such coatings at 75 dB+ from 1 MHz to 1 GHz on plastic; on its own that is not the

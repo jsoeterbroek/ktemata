@@ -2,7 +2,7 @@
 
 The Waveshare UPS Module 3S is the only battery and charge stage. Its INA219 gauge (`0x41`, 0.02 Ω
 effective shunt) is read by the Pi 5 directly on I²C bus 2; there is no separate controller, display or ADC
-sense line anywhere in the R7 harness.
+sense line anywhere in the R8 harness.
 
 ## Connection reference
 

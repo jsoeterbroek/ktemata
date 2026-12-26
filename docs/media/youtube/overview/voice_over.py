@@ -33,7 +33,7 @@ SPEECH = [
     ("CC BY-SA", "Creative Commons share-alike"),
     ("UPS Module 3S", "UPS Module three S"),
     ("3S lithium", "three-S lithium"),
-    ("R7", "R seven"),
+    ("R8", "R eight"),
     ("R5", "R five"),
     ("IP67", "I P sixty-seven"),
     ("720 by 1280", "seven twenty by twelve eighty"),

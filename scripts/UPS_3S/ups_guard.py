@@ -15,7 +15,7 @@ empty pack.
     ups_guard.py --threshold-v 10.2     # a more cautious cutoff
 
 The default threshold, 9.9 V (3.3 V a cell under load), is a starting point until the pack's
-discharge cutoff is bench-tested (docs/R7.md).
+discharge cutoff is bench-tested (docs/R8.md).
 """
 from __future__ import annotations
 

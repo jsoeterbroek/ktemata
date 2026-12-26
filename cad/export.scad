@@ -2,7 +2,7 @@
 //   openscad -D 'PART="r5_deck"' -o deck.stl export.scad
 //
 // R5 only: tray, deck, lid plate, lid cover and alternatives. They print as modelled except the
-// deck, which flips. The R7 parts are FreeCAD models in cad/r7/.
+// deck, which flips. The R8 parts are FreeCAD models in cad/r8/.
 ASSEMBLY = true;
 include <common.scad>
 use <r5_tray.scad>

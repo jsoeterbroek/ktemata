@@ -67,7 +67,7 @@ WITH_CUSTOM_INDEX=true
 # when run by hand from the desktop.
 WITH_ARTWORK=true
 ARTWORK_SERVICE=ktemata-artwork
-# The Waveshare 7inch DSI LCD (C) needs its overlay in config.txt or the panel stays dark. R7's
+# The Waveshare 7inch DSI LCD (C) needs its overlay in config.txt or the panel stays dark. R8's
 # default Touch Display 2 7" is auto-detected, so the overlay is OPT-IN: --display-overlay.
 # --no-display-overlay is kept as the explicit off.
 WITH_DISPLAY_OVERLAY=false
@@ -105,7 +105,7 @@ WITH_NOCAMERA=false     # opt-in: only edit config.txt when asked
 # The Pi 5 RTC cell is a rechargeable ML-2020 on J5. Enable the PMIC trickle charge so it
 # stays topped up; --no-rtc-charge skips this (and must be used with a non-rechargeable cell).
 WITH_RTC_CHARGE=true
-# The R7 cooling set puts an Active Cooler and a 40 mm deck fan on the Pi 5's single 4-pin header
+# The R8 cooling set puts an Active Cooler and a 40 mm deck fan on the Pi 5's single 4-pin header
 # through a splitter. The firmware curve is written to config.txt; --no-fan-curve keeps a custom
 # curve or covers a build with no fan.
 WITH_FAN_CURVE=true
@@ -196,7 +196,7 @@ ${C_BOLD}OPTIONS${C_OFF}
                          NOMAD's library ($NOMAD_STORAGE_PATH/zim).
       --no-artwork       Do not install the wallpaper/boot-splash unit at graphical.target.
       --display-overlay  Add the Waveshare 7inch DSI LCD (C) overlay to config.txt. Opt-in:
-                         the R7 default Touch Display 2, 7" is auto-detected.
+                         the R8 default Touch Display 2, 7" is auto-detected.
       --no-display-overlay
                          Leave config.txt's panel overlay alone (the default).
       --ups-i2c-alt-pins Add dtoverlay=i2c2-pi5,pins_12_13 for the UPS on Pi 5 GPIO12/13
@@ -1180,7 +1180,7 @@ autologin_gdm() {
 }
 
 
-# Apply the Pi 5 firmware fan curve for the R7 cooling pair. The Active Cooler and the 40 mm
+# Apply the Pi 5 firmware fan curve for the R8 cooling pair. The Active Cooler and the 40 mm
 # deck fan share the single 4-pin header through a splitter, so one curve drives both. The
 # firmware reads the SoC temperature; the splitter passes only the Active Cooler's tach.
 # Replaces any live dtparam=fan_temp* lines; --no-fan-curve keeps a custom curve.

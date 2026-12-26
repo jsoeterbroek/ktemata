@@ -262,7 +262,7 @@ hciconfig -a 2>/dev/null           # nothing
 | 4 | Install `curl`, `ca-certificates`, Git, Python venv/pip for Ktemata Reader, Firefox for the library icon, `i2c-tools` for the hardware report and `util-linux-extra` (provides `hwclock` on Debian 12+) | `--no-gui` skips the reader prerequisites |
 | 6b | Clone/update **Ktemata Reader** and install it in the desktop user's environment; then write the **Ktemata Library** icon (`firefox --kiosk http://127.0.0.1:8080/`) — after the reader, which deletes an older copy of that shortcut | `--no-gui` skips it; works with host and NOMAD libraries; no icon when Firefox is absent |
 | 6c | **Write and enable `ktemata-artwork.service`**: wallpaper + boot splash at `graphical.target` — see [ARTWORK.md](ARTWORK.md) | `--no-artwork` |
-| 6d | **Optionally add the Waveshare 7inch DSI LCD (C) overlay** (`vc4-kms-dsi-waveshare-panel,7_0_inchC,i2c1`) and ensure `vc4-kms-v3d`. The R7 default Touch Display 2 is auto-detected and needs no overlay | `--display-overlay` (opt-in); the default leaves `config.txt` alone |
+| 6d | **Optionally add the Waveshare 7inch DSI LCD (C) overlay** (`vc4-kms-dsi-waveshare-panel,7_0_inchC,i2c1`) and ensure `vc4-kms-v3d`. The R8 default Touch Display 2 is auto-detected and needs no overlay | `--display-overlay` (opt-in); the default leaves `config.txt` alone |
 | 6e | **Optionally install Waveshare's Brightness app** and the Qt5 libs it needs — Waveshare panel only; the Touch Display 2 uses the admin's brightness slider | `--display-overlay` enables it; `--no-brightness`, `--no-gui` |
 | 7 | Set the display rotation (console mode follows the panel: 720 × 1280 for the Touch Display 2, 1024 × 600 for the Waveshare) | `--rotate left\|right\|inverted\|normal` |
 | 8 | Optionally install the kiosk launcher + autostart | `--kiosk` |
@@ -289,10 +289,10 @@ not get a Kiwix build that is already superseded.
 
 ## Display rotation
 
-The **R7 default Touch Display 2** is 720 × 1280 natively (portrait) and sits with its long axis along
+The **R8 default Touch Display 2** is 720 × 1280 natively (portrait) and sits with its long axis along
 the cassette's x, so the flat-open posture needs a **90° rotation**. It is auto-detected: no overlay flag
 is needed; pick `--rotate left` or `--rotate right` by which way the panel is fitted.
-The alternative `r7_deck_waveshare_7in` deck uses the Waveshare 7inch DSI LCD (C), **1024 × 600 natively
+The alternative `r8_deck_waveshare_7in` deck uses the Waveshare 7inch DSI LCD (C), **1024 × 600 natively
 (landscape)**, which needs `--display-overlay` instead and no rotation. R5's lid carries the 5" Touch
 Display 2, also 720 × 1280 portrait.
 
@@ -422,7 +422,7 @@ The app is a precompiled vendor binary, not built from source; it is optional.
 
 ## UPS alternate I²C pins
 
-For the R7 UPS gauge wiring on GPIO12/GPIO13 (physical pins 32/33), opt in to the UPS bus overlay:
+For the R8 UPS gauge wiring on GPIO12/GPIO13 (physical pins 32/33), opt in to the UPS bus overlay:
 
 ```bash
 sudo ./scripts/install_ktemata.sh --ups-i2c-alt-pins
@@ -456,7 +456,7 @@ sudo ./scripts/install_ktemata.sh --no-ups-guard               # do not install 
 To test without powering off, add `--dry-run` to `ExecStart` in
 `/etc/systemd/system/ktemata-ups-guard.service`, then `sudo systemctl daemon-reload` and
 `sudo systemctl restart ktemata-ups-guard`. The 9.9 V default is a starting point: the pack's
-discharge cutoff is still a bench test ([`R7.md`](R7.md)). Discharge to the cutoff once on the bench
+discharge cutoff is still a bench test ([`R8.md`](R8.md)). Discharge to the cutoff once on the bench
 and set the threshold comfortably above the voltage where the UPS output dropped.
 
 **Keep a halted Pi off.** By default a halted Pi 5 keeps its power circuitry running and slowly
@@ -498,9 +498,9 @@ After a low-battery shutdown the Pi then stays off until it is started again wit
 or by switching the UPS off and on. With solar that is deliberate: a pack that has only just
 recovered would otherwise boot, drain and cut out again.
 
-## Cooling (R7)
+## Cooling (R8)
 
-The R7 build does not include the Active Cooler, deck fan or case sensor; they are optional. The
+The R8 build does not include the Active Cooler, deck fan or case sensor; they are optional. The
 design, wiring and installer setup are in [`AIRFLOW.md`](AIRFLOW.md).
 
 ## Desktop artwork

@@ -9,7 +9,7 @@ this one is the Pi route, with the hardware in full.
 Tone, as the long-form ([`../VOICE_OVER.md`](../VOICE_OVER.md)): **no music**, room tone and
 handling sounds only; calm, practical, not apocalyptic, not an advert. Facts follow
 [`docs/POWER.md`](../../../POWER.md), [`docs/COMPARISONS.md`](../../../COMPARISONS.md),
-[`docs/R7.md`](../../../R7.md), [`docs/BOM.md`](../../../BOM.md), [`docs/SOLAR.md`](../../../SOLAR.md)
+[`docs/R8.md`](../../../R8.md), [`docs/BOM.md`](../../../BOM.md), [`docs/SOLAR.md`](../../../SOLAR.md)
 and [`docs/POST_INSTALL.md`](../../../POST_INSTALL.md).
 
 **Working title:** *Ktemata — an offline library in a Peli case*
@@ -20,7 +20,7 @@ python3 docs/media/youtube/overview/plates.py                    # chapter cards
 python3 docs/media/youtube/overview/voice_over.py                # narration -> voice_over/<id>.m4a
 python3 docs/media/youtube/overview/build_overview.py            # -> ktemata_overview.mp4
 python3 docs/media/youtube/overview/build_overview.py --dry-run  # print the timeline only
-python3 docs/media/youtube/overview/build_overview.py --reel     # re-render the R7 CAD reel
+python3 docs/media/youtube/overview/build_overview.py --reel     # re-render the R8 CAD reel
 ```
 
 The build regenerates the plates when any is missing. Every section has an id; drop files in to
@@ -74,8 +74,8 @@ open both latches (keep the click), lift the lid; the display wakes to the Ktema
 
 ### `parts` — 1:15 · 70 s
 
-**CARD** `02 The hardware, part by part`. **PLATE:** `bom.png`. **CAD:** the R7 reel
-(`r7_reel.py`). **FILM:** the parts laid out on the bench, one at a time, each named as it is
+**CARD** `02 The hardware, part by part`. **PLATE:** `bom.png`. **CAD:** the R8 reel
+(`r8_reel.py`). **FILM:** the parts laid out on the bench, one at a time, each named as it is
 picked up — Pi 5, Touch Display 2, K06, NVMe Base Duo with both drives, UPS Module 3S with its
 three cells, the empty Peli. *Placeholders:* reel, `ups.jpg`, `step3.jpg`.
 
@@ -218,7 +218,7 @@ the admin page — storage, a ZIM upload, the index rebuilding, the Power box.
 **CARD** `11 What it is not`. **FILM:** the bench, a half-assembled cassette.
 *Placeholder:* `site_r5_showcase_realistic.png`.
 
-> Two honest notes. R7 is a design revision: the parts are modelled and exported, but the assembly
+> Two honest notes. R8 is a design revision: the parts are modelled and exported, but the assembly
 > is not yet bench-verified — the last verified build is R5. And it is a build, not a product: you
 > source the parts, print the case and own the integration. The Peli case is IP67; the finished
 > build is not rated.
@@ -285,7 +285,7 @@ Key numbers
 - Charging: one 12.6 V / 2 A input. Never connect a bare panel: use a 3S Li-ion MPPT controller. Recommended kit: 30 W folding panel + Genasun GV-5-Li-12.5V, 0.64 kg, about €178.
 - 24/7 with 4 h of reading: about 125 Wh/day, a 55 W panel at 3.5 peak sun hours (NOMAD mini PC 84 W; with an RTX 3060, 369 W).
 - Hotspot: its own Wi-Fi network with a captive portal that opens the library; no uplink. About +0.4 W.
-- Status: R7 is a design revision, not yet bench-verified as an assembly. The Peli case is IP67; the finished build is not rated.
+- Status: R8 is a design revision, not yet bench-verified as an assembly. The Peli case is IP67; the finished build is not rated.
 - A local AI model can be confidently wrong. Check answers against the library, especially anything medical.
 
 Sources (checked December 2026)

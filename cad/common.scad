@@ -6,7 +6,7 @@
 // One build: the r5 cassette for a Peli host case - Pi 5, Raspberry Pi Touch Display 2 (5"),
 // Waveshare UPS HAT (B) with 2x18650 in 2S, Rii K06 keyboard, no air-quality sensor.
 // Every dimension is one value; there are no build switches. See docs/R5.md.
-// R7 is not here: its parameters are cad/r7/params.py (FreeCAD).
+// R8 is not here: its parameters are cad/r8/params.py (FreeCAD).
 
 $fn = 40;
 

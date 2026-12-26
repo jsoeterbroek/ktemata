@@ -1,4 +1,4 @@
-"""Run a build job in headless FreeCAD (see cad/r7/build.py for the job format).
+"""Run a build job in headless FreeCAD (see cad/r8/build.py for the job format).
 
 FreeCAD is found through $FREECADCMD, the PATH or the macOS app bundle.
 """
@@ -10,7 +10,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-BUILD = Path(__file__).resolve().parent.parent / "r7" / "build.py"
+BUILD = Path(__file__).resolve().parent.parent / "r8" / "build.py"
 MAC_APP = "/Applications/FreeCAD.app/Contents/Resources/bin/freecadcmd"
 
 

@@ -1,40 +1,40 @@
-# Ktemata paint schemes — R5 and R7 prototype
+# Ktemata paint schemes — R5 and R8 prototype
 
 ## Revision selection and output directories
 
 The generator defaults to **R5** and preserves its established files in `docs/paint/` and
-`stl/stencil/`. R7 is explicitly selected and isolated:
+`stl/stencil/`. R8 is explicitly selected and isolated:
 
 ```bash
 python3 cad/tools/paint.py --rev r5 --stencils --stickers
 python3 cad/tools/stencil_stl.py --rev r5
-python3 cad/tools/paint.py --rev r7 --stencils --stickers
-python3 cad/tools/stencil_stl.py --rev r7
+python3 cad/tools/paint.py --rev r8 --stencils --stickers
+python3 cad/tools/stencil_stl.py --rev r8
 # one scheme/pass/part still works, for example:
-python3 cad/tools/paint.py --rev r7 --scheme 2 --stencils
-python3 cad/tools/stencil_stl.py --rev r7 --part deck --pass amber
+python3 cad/tools/paint.py --rev r8 --scheme 2 --stencils
+python3 cad/tools/stencil_stl.py --rev r8 --part deck --pass amber
 ```
 
 | Revision | Colour sheets / SVG masks / stickers | Rigid STL masks |
 |---|---|---|
 | R5 | `docs/paint/` (existing paths) | `stl/stencil/` (existing paths) |
-| R7 | `docs/paint/r7/` | `stl/stencil/r7/` |
+| R8 | `docs/paint/r8/` | `stl/stencil/r8/` |
 
-### R7 prototype — not paint-ready
+### R8 prototype — not paint-ready
 
-**R7 output is for fit and layout review, not production painting.** The keyboard lid plate and the
+**R8 output is for fit and layout review, not production painting.** The keyboard lid plate and the
 Touch Display 2 deck exist in CAD, but their physical fit gates remain open. The generated rigid panels
 are real, manifold-checkable geometry, but that does not make them released masks. Do not cut final
-vinyl or spray a part from them until the R7 fit gates in [`R7.md`](R7.md) are closed.
+vinyl or spray a part from them until the R8 fit gates in [`R8.md`](R8.md) are closed.
 
-R7 uses the same three schemes and shared hinge datum, but swaps the component distribution:
+R8 uses the same three schemes and shared hinge datum, but swaps the component distribution:
 
-| Surface | R7 prototype contents |
+| Surface | R8 prototype contents |
 |---|---|
 | Upper `cover` / **keyboard lid** | K06 opening, KTEMATA wordmark and motto |
 | Lower `deck` | Touch Display 2, 7" opening, six deck screws, charge jack and latching switch — no lettering |
 
-The geometry comes from `paint_probe()` in `cad/r7/params.py`, the same numbers the FreeCAD parts
+The geometry comes from `paint_probe()` in `cad/r8/params.py`, the same numbers the FreeCAD parts
 are built from:
 
 - Deck **227.9 × 172.5 mm** at (2.8, 2.8), R5.2; six M3 screw centres at
@@ -52,16 +52,16 @@ are built from:
   and the K06 opening: the 91.0 × 22.4 mm wordmark on the hinge side, a 12 mm gap, then the
   113.6 × 26.4 mm motto. The deck has no field for either — its widest, right of the switch, is
   85 × 30 mm, and the strip at its hinge edge is 6 mm.
-- The two R7 sticker files are therefore both lid stickers:
+- The two R8 sticker files are therefore both lid stickers:
   `ktemata_sticker_cover_wordmark_91x22.4mm_bleed.pdf` and
   `ktemata_sticker_cover_motto_113.6x26.4mm_bleed.pdf`.
 
 Strata's six SVG passes and six rigid masks are generated for each surface. Meridian's display-border
 pass follows the Touch Display 2 opening to the deck. Bearing retains its `x 215.5` trace, but its
-R7 sheet explicitly downgrades it to an unverified layout lane; it is not a measured final clearance.
+R8 sheet explicitly downgrades it to an unverified layout lane; it is not a measured final clearance.
 
-Every R7 colour sheet says **R7 PROTOTYPE / NOT PAINT-READY**. R7 stencil sheets carry the same warning,
-and `stencil_stl.py --rev r7` labels every exported rigid mask likewise. The existing `docs/paint/r7/.touch`
+Every R8 colour sheet says **R8 PROTOTYPE / NOT PAINT-READY**. R8 stencil sheets carry the same warning,
+and `stencil_stl.py --rev r8` labels every exported rigid mask likewise. The existing `docs/paint/r8/.touch`
 marker is preserved; generators create/populate the directory without cleaning it.
 
 ## R5 reference schemes — deck and lid cover

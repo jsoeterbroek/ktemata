@@ -3,12 +3,12 @@
 > **ACID for a turnkey rugged appliance; NOMAD for AI/multi-user/server duty; Ktemata for an
 > open, low-power, repairable build you own.**
 
-**Ktemata R7 vs ACID Laptop V2 vs a typical Project NOMAD build.**
+**Ktemata R8 vs ACID Laptop V2 vs a typical Project NOMAD build.**
 
 Three answers to the same question — how do you keep a useful library when the network is gone —
 from three different directions:
 
-- **Ktemata R7** is a DIY rugged laptop: a Peli 1200, a Raspberry Pi 5, a 7" touch display and a
+- **Ktemata R8** is a DIY rugged laptop: a Peli 1200, a Raspberry Pi 5, a 7" touch display and a
   3S UPS, with printed parts and open CAD. It is the project this repository documents.
 - **ACID Laptop V2** is a turnkey product from Avant-Garde Labs: a sealed, IP67-rated 10.1" offline
   library laptop with a fixed content set.
@@ -28,7 +28,7 @@ number is unmeasured or unpublished, it says so.
 
 ## At a glance
 
-| | **Ktemata R7** | **ACID Laptop V2** | **Project NOMAD** |
+| | **Ktemata R8** | **ACID Laptop V2** | **Project NOMAD** |
 |---|---|---|---|
 | **What it is** | DIY printed laptop in a Peli 1200 | Turnkey rugged offline laptop | Software for an x86 mini PC; Deck and cyberdeck builds add portability |
 | **Price** | ≈ €550–660 in parts (≈ $600–720) | $690–700 | $850–1,150 typical cyberdeck; $500–800 headless server; Deck ≈ $2,400 |
@@ -50,7 +50,7 @@ cyberdeck and the $2,400 Deck are detailed in the hardware and cost sections.*
 
 ## Feature matrix
 
-| Feature | Ktemata R7 | ACID V2 | NOMAD recommended | NOMAD Deck |
+| Feature | Ktemata R8 | ACID V2 | NOMAD recommended | NOMAD Deck |
 |---|---|---|---|---|
 | Screen included | 7" touch | 10.1" touch | No | 16.1", no touch |
 | Keyboard included | Compact, with touchpad | Full-size | No | Folding, with trackpad |
@@ -70,7 +70,7 @@ cyberdeck and the $2,400 Deck are detailed in the hardware and cost sections.*
 
 ## Hardware
 
-### Ktemata R7
+### Ktemata R8
 
 | Item | Detail |
 |---|---|
@@ -154,7 +154,7 @@ where the Deck's single 240 Wh station is not.
 Ktemata's figures are calculated from component draws; NOMAD's Deck figures are measured; ACID only
 publishes hours, not watt-hours.
 
-| | Ktemata R7 | ACID Laptop V2 | NOMAD server | NOMAD Deck |
+| | Ktemata R8 | ACID Laptop V2 | NOMAD server | NOMAD Deck |
 |---|---:|---:|---:|---:|
 | Idle, screen off | 4.0 W | — | 7–9 W | 21 W |
 | Idle, screen on | 6.2–6.5 W | — | — | 28 W (normal use) |
@@ -178,7 +178,7 @@ Two honest notes:
 
 ## Content and software
 
-| | Ktemata R7 | ACID Laptop V2 | NOMAD |
+| | Ktemata R8 | ACID Laptop V2 | NOMAD |
 |---|---|---|---|
 | **Library** | Any Kiwix ZIM: Wikipedia, Wikivoyage, WikiMed, Gutenberg, OSM maps, etc. Two 512 GB drives; the full 833 GiB library does not fit, so choose the set. | Curated, fixed: 60,000 books, Wikipedia, WikiMed, Wikivoyage, iFixit, Ready.gov, TED, Khan, survival docs | Full Wikipedia, world street maps, Khan K–12, survival/medical/agriculture/cooking, optional media (Jellyfin) |
 | **Updates** | Upload ZIMs through the admin; rebuild the index | **No easy path**; storage is full and the format is rendered | Checks for newer content when online; Docker services update |
@@ -196,7 +196,7 @@ Ktemata is the weak choice.
 
 ## Openness and ownership
 
-| | Ktemata R7 | ACID Laptop V2 | NOMAD |
+| | Ktemata R8 | ACID Laptop V2 | NOMAD |
 |---|---|---|---|
 | **Source** | Software MIT, prose/CAD CC BY-SA 4.0; STLs, BOM, scripts in the repo | Closed | Apache 2.0 |
 | **Hardware** | Off-the-shelf modules + printed parts; you can substitute | Proprietary assembly | Your choice; Deck files free |
@@ -214,7 +214,7 @@ the three; if it must work without you becoming a sysadmin, ACID is the stronges
 
 | Build | Base | Extras | Realistic total |
 |---|---:|---:|---:|
-| **Ktemata R7** | €508–613 (BOM lines: Pi 121, display 62, UPS 22, cells 15, keyboard 40, Duo 40, drives 80–120, SD 13, RTC 5, jumpers 5, screws 5, case 100–145) | 12.6 V supply €15–25, filament ≈ €25 | **€550–660** (≈ $600–720) |
+| **Ktemata R8** | €508–613 (BOM lines: Pi 121, display 62, UPS 22, cells 15, keyboard 40, Duo 40, drives 80–120, SD 13, RTC 5, jumpers 5, screws 5, case 100–145) | 12.6 V supply €15–25, filament ≈ €25 | **€550–660** (≈ $600–720) |
 | **ACID Laptop V2** | $690–700 | Tax, shipping; no assembly | **$690–750+** |
 | **NOMAD recommended** | $500–800 server | Display/keyboard/mouse $150–400; UPS/power station $209+ if portable | **$900–1,400** for a workstation |
 | **NOMAD cyberdeck (typical)** | $850–1,150 complete (Gridless Geek build) | Power banks or a power station if not included | **$850–1,150** |
@@ -230,7 +230,7 @@ includes assembly, finish, the case and a fixed library — that is what the pre
 
 | | Build time | Skills | Risk |
 |---|---|---|---|
-| **Ktemata R7** | 20–40 h printing + an afternoon assembling, flashing and installing | 3D printing, basic wiring, Linux CLI, patience with fit | **Highest**: R7 is a design revision, not a bench-verified kit; first builds may need iteration; no certification |
+| **Ktemata R8** | 20–40 h printing + an afternoon assembling, flashing and installing | 3D printing, basic wiring, Linux CLI, patience with fit | **Highest**: R8 is a design revision, not a bench-verified kit; first builds may need iteration; no certification |
 | **ACID Laptop V2** | 0 | None | Lowest: a finished product with a warranty |
 | **NOMAD** | 1–2 h for the software (needs internet); a weekend or more for the Deck | Linux install; printing/assembly for the Deck | Low for software, medium for the portable build |
 
@@ -265,7 +265,7 @@ NOMAD is the right shape.
 - **A developer, AI tinkerer or homelab owner who wants local models and a real Linux box** →
   **NOMAD recommended** (or the power tier with a GPU). Do not buy Ktemata for AI; the Pi is for
   retrieval, not inference.
-- **A maker who wants to print, repair, modify and truly own the whole stack** → **Ktemata R7.**
+- **A maker who wants to print, repair, modify and truly own the whole stack** → **Ktemata R8.**
   No vendor, no lock-in, component-level repair, and a case you can reprint.
 - **Someone who needs 16+ hours away from power** → **ACID.** Ktemata's three cells are a 3–4 hour
   reading buffer; NOMAD's server has no battery at all.
@@ -314,7 +314,7 @@ Winners only; no invented scores.
 
 ## What each is not
 
-- **Ktemata R7 is not a finished product and not an AI box.** It is a design revision with open
+- **Ktemata R8 is not a finished product and not an AI box.** It is a design revision with open
   CAD, a calculated power model and a first-build risk. The AI is a 3B model at a few tokens per
   second; the 7" screen and small keyboard are compromises.
 - **ACID is not open, upgradeable or an AI machine.** It documents no local AI, the compute is
@@ -340,7 +340,7 @@ Winners only; no invented scores.
 
 ## Sources
 
-- Ktemata: [`BOM.md`](BOM.md), [`POWER.md`](POWER.md), [`R7.md`](R7.md), repository `README.md`.
+- Ktemata: [`BOM.md`](BOM.md), [`POWER.md`](POWER.md), [`R8.md`](R8.md), repository `README.md`.
 - ACID Laptop V2: <https://avantgardelabs.co/products/acidlaptopv2> and the Etsy listing FAQ
   (content format, storage, shipping) — accessed 2026-12-17.
 - Project NOMAD: <https://www.projectnomad.us/hardware>, <https://www.projectnomad.us/deck>,

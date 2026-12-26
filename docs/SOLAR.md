@@ -1,10 +1,10 @@
-# Solar charging — R7
+# Solar charging — R8
 
 **Status: recommendation only.** No panel, controller or harness change is in the BOM or
 CAD yet. Prices checked 2026-12-08, EU/NL, panel availability re-checked 2026-12-21; they are
 indicative.
 
-R7 has one charge input: the Waveshare UPS Module 3S DC5521, specified **12.6 V / 2 A**. Waveshare
+R8 has one charge input: the Waveshare UPS Module 3S DC5521, specified **12.6 V / 2 A**. Waveshare
 ships a 12.6 V / 2 A adapter for it; the input still needs a regulated 3S charge source, not a
 bare panel. A **3S MPPT/CC-CV block** goes between the panel and the jack.
 
@@ -25,7 +25,7 @@ against a 25 V source. Waveshare's own warning is to use the supplied 12.6 V sup
 
 | Build | Controller | Panel | Added weight | Cost | Verdict |
 |---|---|---|---|---|---|
-| **Compact** | Genasun **GV-5-Li-12.5V** | Renogy **E.FLEX-SE 30W PRO** | **0.64 kg** | **€178** | **Recommended** for the carried R7 |
+| **Compact** | Genasun **GV-5-Li-12.5V** | Renogy **E.FLEX-SE 30W PRO** | **0.64 kg** | **€178** | **Recommended** for the carried R8 |
 | Budget, exact 12.6 V | **CN3722 3S** module | Renogy **30 W rigid** | 2.9 kg | €61 | Cheapest correct electrical match; rigid panel, bare board |
 | Reuse a 100 W panel | Victron **SmartSolar MPPT 75/10** | SolarSaga 100W | 4.1 kg | €95 + panel | Only path that clamps the 100 W panel to 2 A |
 
@@ -36,7 +36,7 @@ against a 25 V source. Waveshare's own warning is to use the supplied 12.6 V sup
 | **Genasun GV-5-Li-12.5V** | 3S Li-ion MPPT, **12.5 V CC/CV**, 5 A max, **27 V max input**, 55 W panel rating, 80 g, 110 × 56 × 29 mm, IP40, 10-year warranty | €115 ([Genasun Europe/DSB Power](https://genasun.eu/products/genasun-gv-5-lithium-12-5-volt-mppt)); $104 ([Sunforge](https://sunforgellc.com/product/gv-5/)) |
 | **Renogy E.FLEX-SE 30W PRO** | 30 W, **Vmp 15.96 V, Imp 1.88 A, Voc 19.04 V, Isc 1.97 A**, DC + USB outputs, 0.56 kg, folded **268 × 225 × 18 mm** | €62.99 ([Renogy EU](https://eu.renogy.com/products/renoy-30w-portable-solar-panel)) |
 | Fuse + holder | **2.5 A** blade in the positive lead | ~€5 |
-| DC5521 male plug | into the R7 deck jack, centre-positive | ~€3 |
+| DC5521 male plug | into the R8 deck jack, centre-positive | ~€3 |
 
 The panel's **Voc 19.0 V** is inside the Genasun's 27 V limit and under its 22 V recommended
 maximum. Vmp 16 V leaves ~3.4 V headroom over the 12.5 V battery, so the buck MPPT tracks it.
@@ -78,9 +78,9 @@ cutoff. A 33–39 Wh pack charges from empty in roughly 1.2–1.5 h at full sun,
   every few months, or order the factory-custom **GV-5-Li-CV at 12.6 V** ($135).
 - The Genasun is **IP40**. Treat it as an inline dongle in a dry pouch on the panel lead; its
   LVD load output stays open.
-- The R7 deck jack is in the deck top face and is reachable with the **lid open**. Closed-case
+- The R8 deck jack is in the deck top face and is reachable with the **lid open**. Closed-case
   solar charging needs a new sealed feed-through; the current design has none.
-- The old **22 × 16 mm MPPT pocket is r5**, not R7. The Genasun does not fit it; use a pouch or
+- The old **22 × 16 mm MPPT pocket is r5**, not R8. The Genasun does not fit it; use a pouch or
   print a new holder.
 - The INA219 cannot distinguish mains from solar (`POWER.md`); record the source manually.
 - On a cloudy day a 30 W panel may not keep up with the load. The `ktemata-ups-guard` service
@@ -88,7 +88,7 @@ cutoff. A 33–39 Wh pack charges from empty in roughly 1.2–1.5 h at full sun,
   ([`POST_INSTALL.md`](POST_INSTALL.md#low-battery-shutdown)); with `POWER_OFF_ON_HALT=1` it then
   stays off instead of rebooting into a pack that has only just recovered.
 - **Do not connect the mains adapter and the solar controller at the same time.** One source per
-  jack; the R7 design has no source ORing.
+  jack; the R8 design has no source ORing.
 
 ## Alternatives
 
@@ -121,7 +121,7 @@ cutoff. A 33–39 Wh pack charges from empty in roughly 1.2–1.5 h at full sun,
 panel DC output ──► controller IN+ / IN−
                     controller BAT+ ──► 2.5 A fuse ──► DC5521 centre
                     controller BAT− ─────────────────► DC5521 sleeve
-DC5521 male ──► R7 deck DC-099 jack (5.5 × 2.1, centre-positive)
+DC5521 male ──► R8 deck DC-099 jack (5.5 × 2.1, centre-positive)
              ──► supplied lead ──► UPS Module 3S charge input
 ```
 
