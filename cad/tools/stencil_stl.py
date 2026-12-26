@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Ktemata R5 and R7-prototype paint stencils as printable STL masks (Strata by default).
 
-R5 retains the dimensions, paths and cover-plane notes below. `--rev r7` uses the R7 probe, moves the
+R5 retains the dimensions, paths and cover-plane notes below and is built by OpenSCAD. `--rev r7`
+is built by FreeCAD from the R7 parameters, moves the
 keyboard lid/deck apertures accordingly and writes explicitly provisional masks; those are
 fit/layout tools, not paint-ready production parts.
 
@@ -49,6 +50,7 @@ REPO = HERE.parent.parent
 OUT = REPO / "stl" / "stencil"
 
 sys.path.insert(0, str(HERE))
+import freecad_run  # noqa: E402
 import paint  # noqa: E402  (same directory: shares Model, scheme marks, apertures)
 
 THICKNESS = 1.2      # thin enough to follow the plate, thick enough to survive handling
@@ -62,7 +64,7 @@ NUDGE = 0.05         # ... and the perpendicular nudge that keeps a cut off a co
 VINYL_ONLY = {"MERIDIAN": {"ash"}, "STRATA": set()}
 
 
-# ---------------------------------------------------------------- OpenSCAD emitters
+# ---------------------------------------------------------------- OpenSCAD emitters (R5)
 def rrect_2d(x, y, w, h, r) -> str:
     """A rounded rectangle of exactly w x h at (x, y).
 
@@ -87,9 +89,23 @@ def circle_solid(cx, cy, d, z, tz) -> str:
             f"cylinder(d={d:.4f}, h={tz:.4f}, $fn=64);")
 
 
-def mask_source(m: "paint.Model", cover: bool, group: str,
-                thickness: float, scheme: int = paint.SELECTED_SCHEME) -> tuple[str, str]:
-    """OpenSCAD source for one mask, plus a one-line description of what it is."""
+def mask_scad(spec: dict) -> str:
+    """OpenSCAD source for one mask spec."""
+    t = spec["thickness"]
+    cuts = [circle_solid(*c["circle"], -1.0, t + 2.0) if "circle" in c
+            else rrect_solid(*c["rrect"], -1.0, t + 2.0) for c in spec["cuts"]]
+    dx, dy = spec["shift"]
+    return (f"translate([{dx:.4f}, {dy:.4f}]) difference() {{ linear_extrude({t:.4f}) "
+            + rrect_2d(*spec["outline"]["rrect"]) + " " + " ".join(cuts) + " }")
+
+
+# ---------------------------------------------------------------- mask layout
+def mask_spec(m: "paint.Model", cover: bool, group: str,
+              thickness: float, scheme: int = paint.SELECTED_SCHEME) -> tuple[dict, str]:
+    """One mask as plain shapes, plus a one-line description of what it is.
+
+    Shapes are {"rrect": (x, y, w, h, r)} or {"circle": (x, y, d)}; every cut goes right through.
+    """
     scheme_name, mark_fn, _passes = paint.stencil_spec(scheme)
     if cover:
         x0, y0, w, l, r = 0.0, 0.0, m.w, m.l, m.cover_r
@@ -101,8 +117,8 @@ def mask_source(m: "paint.Model", cover: bool, group: str,
     # where the cover is drawn above the deck to make one open-flat picture.  The deck's outline
     # starts at (x0, y0) (it overhangs the tray); the finished mask is shifted to the origin so it
     # prints as a plain w x l panel.
-    solids = [f"linear_extrude({thickness:.4f}) " + rrect_2d(x0, y0, w, l, r)]
-    cuts: list[str] = []
+    outline = {"rrect": (x0, y0, w, l, r)}
+    cuts: list[dict] = []
 
     for mk in mark_fn(m, cover):
         if mk.group != group:
@@ -127,49 +143,34 @@ def mask_source(m: "paint.Model", cover: bool, group: str,
         if ey0 or ey1:
             ex0 = ex0 or NUDGE
             ex1 = ex1 or NUDGE
-        cuts.append(rrect_solid(mk.x0 - ex0, mk.y0 - ey0,
-                                (mk.x1 - mk.x0) + ex0 + ex1,
-                                (mk.y1 - mk.y0) + ey0 + ey1, mk.r,
-                                -1.0, thickness + 2.0))
+        cuts.append({"rrect": (mk.x0 - ex0, mk.y0 - ey0,
+                               (mk.x1 - mk.x0) + ex0 + ex1,
+                               (mk.y1 - mk.y0) + ey0 + ey1, mk.r)})
         # A ring mark's inner rectangle is not a cut: the hole in a frame is the thing you spray
         # THROUGH, so the mask is the ring itself.  Nothing to do - the ring is already the shape.
 
     for a in paint.apertures(m, cover):
         if a.kind == "circle":
-            cuts.append(circle_solid(a.x, a.y, 2 * a.r, -1.0, thickness + 2.0))
+            cuts.append({"circle": (a.x, a.y, 2 * a.r)})
         else:
-            cuts.append(rrect_solid(a.x, a.y, a.w, a.h, a.r, -1.0, thickness + 2.0))
-
-    body = "difference() { union() { " + " ".join(solids) + " } " + " ".join(cuts) + " }"
-    if x0 or y0:
-        body = f"translate([{-x0:.4f}, {-y0:.4f}]) " + body
+            cuts.append({"rrect": (a.x, a.y, a.w, a.h, a.r)})
+    shift = (-x0, -y0)
 
     if paint.display_on_part(m, cover) and group == "bezel":
         # Keep the separate ring-shaped mask for the slate border. It lies on the same flat front
         # as every other cover mask; only its plan shape is different.
-        bx, by, bw, bh, br = m.bezel_ring
-        wx, wy, ww, wh, wr = m.well
-        body = ("difference() { "
-                f"linear_extrude({thickness:.4f}) " + rrect_2d(bx, by, bw, bh, br) +
-                f" translate([0, 0, -1]) linear_extrude({thickness + 2:.4f}) "
-                + rrect_2d(wx, wy, ww, wh, wr) + " }")
-
+        outline, cuts, shift = {"rrect": m.bezel_ring}, [{"rrect": m.well}], (0.0, 0.0)
 
     desc = f"{scheme_name} {paint.part_name(m, cover, short=True)} - {group} pass, {thickness} mm mask"
     if m.rev == "r7":
         desc = "R7 PROTOTYPE / NOT PAINT-READY - " + desc
-    return body, desc
+    return {"outline": outline, "cuts": cuts, "shift": shift, "thickness": thickness}, desc
 
 
-def emit(m: "paint.Model", cover: bool, group: str, thickness: float,
-         scheme: int = paint.SELECTED_SCHEME, out_dir: Path = OUT) -> Path:
-    src, desc = mask_source(m, cover, group, thickness, scheme)
-    side = "cover" if cover else "deck"
-    name = f"stencil_{side}_{group}"
-    out = out_dir / f"{name}.stl"
+def emit_scad(name: str, spec: dict, out: Path) -> int | None:
     with tempfile.TemporaryDirectory() as td:
         scad = Path(td) / "m.scad"
-        scad.write_text("$fn = 64;\n" + src + "\n")
+        scad.write_text("$fn = 64;\n" + mask_scad(spec) + "\n")
         # binary STL, like every other file export.py writes: ASCII triples the file size and
         # every other tool in this repo reads the binary header
         res = subprocess.run(["openscad", "-o", str(out), "--export-format=binstl", str(scad)],
@@ -177,7 +178,26 @@ def emit(m: "paint.Model", cover: bool, group: str, thickness: float,
         if res.returncode or not out.exists():
             sys.exit(f"{name}: openscad failed\n{res.stderr[-2000:]}")
         vols = [ln for ln in res.stderr.splitlines() if "Volumes:" in ln]
-        pieces = int(vols[-1].split(":")[1]) - 1 if vols else None
+        return int(vols[-1].split(":")[1]) - 1 if vols else None
+
+
+def emit(m: "paint.Model", cover: bool, group: str, thickness: float,
+         scheme: int = paint.SELECTED_SCHEME, out_dir: Path = OUT) -> Path:
+    spec, desc = mask_spec(m, cover, group, thickness, scheme)
+    side = "cover" if cover else "deck"
+    name = f"stencil_{side}_{group}"
+    out = out_dir / f"{name}.stl"
+    if m.rev == "r7":
+        for c in spec["cuts"] + [spec["outline"]]:
+            if "rrect" in c:           # a mark's radius can exceed half its width
+                x, y, w, h, r = c["rrect"]
+                c["rrect"] = (x, y, w, h, max(0.0, min(r, w / 2, h / 2)))
+        res, = freecad_run.build([{"name": name, "mask": spec, "stl": out}])
+        if res["bad_edges"]:
+            sys.exit(f"{name}: {res['bad_edges']} bad edges")
+        pieces = res["solids"]
+    else:
+        pieces = emit_scad(name, spec, out)
     detail = f"   ({pieces} piece{'s' if pieces != 1 else ''})" if pieces is not None else ""
     shown = out.relative_to(REPO) if out.is_relative_to(REPO) else out
     print(f"{shown}   {desc}{detail}")

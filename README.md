@@ -1,6 +1,6 @@
 ## Ktemata (R7 — Default Build)
 
-Parametric OpenSCAD case for a rugged offline library: a Peli 1200 holding a Raspberry Pi 5, a 7"
+Parametric FreeCAD case for a rugged offline library: a Peli 1200 holding a Raspberry Pi 5, a 7"
 Touch Display 2, a Rii K06 keyboard, an NVMe Base Duo and a Waveshare UPS Module 3S with three
 18650 cells. Wikipedia, maps and Gutenberg stay available when power and networking are gone.
 
@@ -53,9 +53,13 @@ seat kept clean.
 
 ### Build
 
+Needs FreeCAD 1.x for the parts and Blender 5.x for the previews. Both are found on the `PATH` or in
+`/Applications`; `FREECADCMD` and `BLENDER` override that.
+
 ```bash
 python3 cad/tools/export.py            # default R7 set -> stl/r7
 python3 cad/tools/export.py r7_tray    # one part
+python3 cad/tools/render.py            # previews -> renders/r7
 ```
 
 Optional decks use the same tray and export on request:
@@ -65,10 +69,12 @@ python3 cad/tools/export.py r7_deck_td2_5in         # Touch Display 2, 5"
 python3 cad/tools/export.py r7_deck_waveshare_7in   # Waveshare 7inch DSI LCD (C)
 ```
 
-The earlier R5 parts (`r5_tray`, `r5_deck`, `r5_lid_cover`) are still in `cad/` and export only when
-named. Every export is binary, centred on x/y, dropped to z=0 and checked for directed-edge
-manifoldness. OpenSCAD `assert()`s guard the host envelope, the deck/tray interface and the closed
-lid clearance at compile time.
+The earlier R5 parts (`r5_tray`, `r5_deck`, `r5_lid_cover`) are still OpenSCAD models in `cad/` and
+export only when named. Every export is binary, centred on x/y, dropped to z=0 and checked for directed-edge
+manifoldness. The dimensions live in [`cad/r7/params.py`](cad/r7/params.py), whose guards check the
+host envelope, the deck/tray interface and the closed lid clearance on every build. Each part is also
+saved as a FreeCAD document in [`cad/freecad/`](cad/freecad); it holds the finished solid, so change
+the Python source rather than the document.
 
 ---
 

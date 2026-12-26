@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Export the shipped R7 set to ../stl/r7; R5 and the optional decks export on request.
+"""Export the shipped R7 set with FreeCAD: STLs to stl/r7, FreeCAD documents to cad/freecad.
 
   python3 cad/tools/export.py                                  # the R7 set (tray, decks, lid)
   python3 cad/tools/export.py r7_tray                          # only some R7 parts
@@ -7,82 +7,95 @@
   python3 cad/tools/export.py r7_deck_td2_5in                  # R7 deck, Touch Display 2 5"
   python3 cad/tools/export.py r7_deck_td2_5in_lower r7_deck_td2_5in_upper  # its two halves
   python3 cad/tools/export.py r7_deck_waveshare_7in            # the superseded Waveshare 7" deck
-  python3 cad/tools/export.py r5_deck                          # the legacy R5 parts
+  python3 cad/tools/export.py --check --host 1400              # build + guards only, write nothing
+  python3 cad/tools/export.py r5_deck                          # legacy R5 parts, needs OpenSCAD
 
-The optional decks and every R5 part are skipped unless named. Every export is binary, centred on
-x/y, dropped to z=0 and checked for directed-edge manifoldness.
+The optional decks and every R5 part are skipped unless named. Every STL is binary, centred on
+x/y, dropped to z=0 and checked for directed-edge manifoldness. A FreeCAD document holds the part's
+solid in its modelled orientation; the source is cad/r7/, so edit that and re-export.
 """
-import subprocess, struct, sys, os, tempfile
-HERE = os.path.dirname(os.path.abspath(__file__)); CAD = os.path.dirname(HERE)
-OUT_R5 = os.path.join(os.path.dirname(CAD), 'stl', 'r5')
-OUT_R7 = os.path.join(os.path.dirname(CAD), 'stl', 'r7')
-PARTS = {'r5_tray':'ktemata_r5_tray', 'r5_deck':'ktemata_r5_deck',
-         'r5_lid_plate':'ktemata_r5_lid_plate', 'r5_lid_cover':'ktemata_r5_lid_cover',
-         'r5_lid_cover_test_dimensions':'ktemata_r5_lid_cover_test_dimensions',
-         'r5_lid_cover_waveshare_7in':'ktemata_r5_lid_cover_waveshare_7in',
-         'r7_lid_plate':'ktemata_r7_lid_plate',
-         'r7_tray':'ktemata_r7_tray',
-         'r7_deck':'ktemata_r7_deck',
-         'r7_deck_lower':'ktemata_r7_deck_lower',
-         'r7_deck_upper':'ktemata_r7_deck_upper',
-         'r7_deck_td2_5in':'ktemata_r7_deck_td2_5in',
-         'r7_deck_td2_5in_lower':'ktemata_r7_deck_td2_5in_lower',
-         'r7_deck_td2_5in_upper':'ktemata_r7_deck_td2_5in_upper',
-         'r7_deck_waveshare_7in':'ktemata_r7_deck_waveshare_7in'}
-# Skipped unless named: the legacy R5 set and the optional R7 decks.
-ALTERNATIVES = {'r5_tray', 'r5_deck', 'r5_lid_plate', 'r5_lid_cover',
-                'r5_lid_cover_test_dimensions', 'r5_lid_cover_waveshare_7in',
-                'r7_deck_td2_5in', 'r7_deck_td2_5in_lower', 'r7_deck_td2_5in_upper',
-                'r7_deck_waveshare_7in'}
+import argparse
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
 
-def read_ascii(path):
-    tris, cur = [], []
-    for line in open(path):
-        t = line.split()
-        if t and t[0] == 'vertex':
-            cur.append(tuple(map(float, t[1:4])))
-            if len(cur) == 3: tris.append(cur); cur = []
-    return tris
+import freecad_run
+import stl
 
-def write_bin(path, tris, name):
-    with open(path, 'wb') as f:
-        f.write(name.encode()[:80].ljust(80, b' ')); f.write(struct.pack('<I', len(tris)))
-        for a, b, c in tris:
-            u = [b[i]-a[i] for i in range(3)]; v = [c[i]-a[i] for i in range(3)]
-            n = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]]
-            l = sum(x*x for x in n) ** .5 or 1
-            f.write(struct.pack('<12fH', *[x/l for x in n], *a, *b, *c, 0))
+CAD = Path(__file__).resolve().parent.parent
+ROOT = CAD.parent
+R7_DEFAULT = ["r7_lid_plate", "r7_tray", "r7_deck", "r7_deck_lower", "r7_deck_upper"]
+R7_OPTIONAL = ["r7_deck_td2_5in", "r7_deck_td2_5in_lower", "r7_deck_td2_5in_upper",
+               "r7_deck_waveshare_7in"]
+R5 = ["r5_tray", "r5_deck", "r5_lid_plate", "r5_lid_cover", "r5_lid_cover_test_dimensions",
+      "r5_lid_cover_waveshare_7in"]
 
-def check_manifold(tris):
-    """Edges not shared by exactly one face in each direction (open or non-manifold, as slicers report)."""
-    edges = {}
-    for t in tris:
-        for i in range(3):
-            e = (t[i], t[(i+1) % 3])
-            edges[e] = edges.get(e, 0) + 1
-    return sum(1 for (a, b), n in edges.items() if n != 1 or edges.get((b, a), 0) != 1)
 
-args = sys.argv[1:]
-unknown = [a for a in args if a not in PARTS]
-if unknown:
-    sys.exit(f'unknown part(s) {unknown}: choose from {sorted(PARTS)}')
+def show(name, r):
+    x, y, z = r["size"]
+    print(f'{name:36s} {x:6.1f} x {y:6.1f} x {z:5.1f} mm  {r["tris"]:6d} tris  '
+          f'bad edges: {r["bad_edges"]}')
+    return r["bad_edges"] == 0
 
-for part, fname in PARTS.items():
-    if not args and part in ALTERNATIVES: continue
-    if args and part not in args: continue
-    out_dir = OUT_R7 if part.startswith('r7_') else OUT_R5
-    os.makedirs(out_dir, exist_ok=True)
+
+def export_r7(names, check):
     with tempfile.TemporaryDirectory() as td:
-        tmp = os.path.join(td, 'p.stl')
-        r = subprocess.run(['openscad', '-o', tmp, '-D', f'PART="{part}"', os.path.join(CAD, 'export.scad')],
-                           capture_output=True, text=True)
-        if r.returncode or not os.path.exists(tmp): print(r.stderr); sys.exit(1)
-        tris = read_ascii(tmp)
-    if not tris:
-        print(f'{fname:28s} EMPTY (part not available in this mode)'); continue
-    xs = [p[0] for t in tris for p in t]; ys = [p[1] for t in tris for p in t]; zs = [p[2] for t in tris for p in t]
-    off = (-(min(xs)+max(xs))/2, -(min(ys)+max(ys))/2, -min(zs))
-    tris = [[tuple(p[i]+off[i] for i in range(3)) for p in t] for t in tris]
-    write_bin(os.path.join(out_dir, fname + '.stl'), tris, fname)
-    print(f'{fname:28s} {max(xs)-min(xs):6.1f} x {max(ys)-min(ys):6.1f} x {max(zs)-min(zs):5.1f} mm  '
-          f'{len(tris):6d} tris  bad edges: {check_manifold(tris)}')
+        stl_dir, doc_dir = (Path(td),) * 2 if check else (ROOT / "stl" / "r7", CAD / "freecad")
+        stl_dir.mkdir(parents=True, exist_ok=True)
+        doc_dir.mkdir(parents=True, exist_ok=True)
+        results = freecad_run.build(
+            [{"part": n, "title": f"ktemata_{n}", "print": True, "stl": stl_dir / f"ktemata_{n}.stl",
+              "fcstd": None if check else doc_dir / f"ktemata_{n}.FCStd"} for n in names])
+    return all([show(f'ktemata_{r["name"]}', r) for r in results])
+
+
+def export_r5(name):
+    """The frozen R5 parts are still OpenSCAD."""
+    out = ROOT / "stl" / "r5" / f"ktemata_{name}.stl"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory() as td:
+        tmp = Path(td) / "p.stl"
+        r = subprocess.run(["openscad", "-o", str(tmp), "-D", f'PART="{name}"',
+                            str(CAD / "export.scad")], capture_output=True, text=True)
+        if r.returncode or not tmp.exists():
+            sys.exit(r.stderr)
+        verts = [tuple(map(float, line.split()[1:4])) for line in tmp.read_text().splitlines()
+                 if line.split()[:1] == ["vertex"]]
+    lo, hi = [min(c) for c in zip(*verts)], [max(c) for c in zip(*verts)]
+    off = (-(lo[0] + hi[0]) / 2, -(lo[1] + hi[1]) / 2, -lo[2])
+    verts = [tuple(p[i] + off[i] for i in range(3)) for p in verts]
+    tris = [verts[i:i + 3] for i in range(0, len(verts), 3)]
+    stl.write(out, tris, f"ktemata_{name}")
+    return show(f"ktemata_{name}", stl.report(tris))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("parts", nargs="*", metavar="part")
+    ap.add_argument("--host", choices=("1200", "1400"), default="1200", help="host case (R7)")
+    ap.add_argument("--check", action="store_true",
+                    help="build R7 parts and run the guards without writing files")
+    args = ap.parse_args()
+    known = R7_DEFAULT + R7_OPTIONAL + R5
+    unknown = [p for p in args.parts if p not in known]
+    if unknown:
+        ap.error(f"unknown part(s) {unknown}: choose from {sorted(known)}")
+    if args.host != "1200" and not args.check:
+        ap.error("stl/r7 holds the Peli 1200 set: use --check with another --host")
+    os.environ["KTEMATA_HOST"] = args.host
+
+    wanted = args.parts or R7_DEFAULT + (R7_OPTIONAL if args.check else [])
+    r7 = [p for p in wanted if p not in R5]
+    r5 = [p for p in wanted if p in R5]
+    if args.check and r5:
+        ap.error("--check covers R7 only; use scripts/check_r5.sh for R5")
+    ok = export_r7(r7, args.check) if r7 else True
+    ok = all([export_r5(p) for p in r5]) and ok
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

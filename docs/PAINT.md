@@ -34,8 +34,8 @@ R7 uses the same three schemes and shared hinge datum, but swaps the component d
 | Upper `cover` / **keyboard lid** | K06 opening, KTEMATA wordmark and motto |
 | Lower `deck` | Touch Display 2, 7" opening, six deck screws, charge jack and latching switch — no lettering |
 
-The geometry comes from `cad/tools/paint_probe_r7.scad`, which now reads the deck CAD itself
-(`r7_deck.scad` → `r7_deck_td2.scad`) instead of carrying its own proposal:
+The geometry comes from `paint_probe()` in `cad/r7/params.py`, the same numbers the FreeCAD parts
+are built from:
 
 - Deck **227.9 × 172.5 mm** at (2.8, 2.8), R5.2; six M3 screw centres at
   (20,9.5) (200,9.5) (14,168.6) (200,168.6) (9.5,89.05) (224,89.05) in cassette coordinates.

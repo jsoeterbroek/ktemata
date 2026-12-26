@@ -4,7 +4,7 @@
 R5 writes the established docs/paint/ files. `--rev r7` writes docs/paint/r7/ and swaps the visible
 hardware: keyboard on the lid, Touch Display 2, 7-inch deck and its controls on the cassette frame.
 R7 output is explicitly a fit/layout prototype, not paint-ready production tooling. Every dimension
-comes from the selected OpenSCAD probe; SVG, printable STL and sticker geometry share the same model.
+comes from the CAD (cad/r7/params.py, or the OpenSCAD probe for R5); SVG, printable STL and sticker geometry share the same model.
 
     python3 cad/tools/paint.py                         # R5: three schemes + contact sheet
     python3 cad/tools/paint.py --scheme 2 --stencils   # R5 Strata + cut files
@@ -61,12 +61,16 @@ LABEL = "#8fa0ad"     # the grey that names printed features
 
 # ---------------------------------------------------------------- model probe
 def probe(rev: str = "r5") -> dict:
-    """Geometry from the selected OpenSCAD probe; no dimension is duplicated in Python."""
+    """Geometry from the CAD's own parameters; no dimension is duplicated in Python."""
     if rev not in ("r5", "r7"):
         raise ValueError(f"unknown paint revision {rev}")
+    if rev == "r7":
+        sys.path.insert(0, str(HERE.parent))
+        from r7 import params
+        return params.paint_probe()
     if not shutil.which("openscad"):
         sys.exit("openscad not found: the sheets are generated from the model")
-    source = HERE / ("paint_probe.scad" if rev == "r5" else "paint_probe_r7.scad")
+    source = HERE / "paint_probe.scad"
     res = subprocess.run(
         ["openscad", "-o", f"/tmp/ktemata_paint_probe_{rev}.csg", str(source)],
         capture_output=True, text=True,
@@ -596,7 +600,7 @@ def _in_circle(px, py, cx, cy, r, pad=0.0) -> bool:
 
 # ---------------------------------------------------------------- apertures, as shapes
 # Apertures are emitted as data first and rendered twice: to SVG path data for the cut sheets and
-# to OpenSCAD solids for the printed masks (cad/tools/stencil_stl.py).  Keeping the two renderings
+# to solids for the printed masks (cad/tools/stencil_stl.py).  Keeping the two renderings
 # off one shape list is what stops the sheet and the STL from disagreeing about where a hole is -
 # they did, because the cover's marks are mirrored into the sheet's frame and its apertures were
 # not, which put the DSI notch on the wrong half of the drawing.

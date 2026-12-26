@@ -25,6 +25,6 @@ SOFTWARE.
 This licence covers the software in this repository: the Python tooling in
 cad/tools/ and scripts/, and the site's stylesheet (site/style.css).
 
-The prose, drawings, renders and OpenSCAD geometry are licensed separately,
+The prose, drawings, renders and CAD geometry are licensed separately,
 under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA
 4.0). See LICENSE-CONTENT for the exact scope.

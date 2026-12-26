@@ -1,6 +1,6 @@
 # Runtime Python dependencies for the project tooling.
 #
-#   cad/tools/export.py, cad/tools/render.py   stdlib only (drive the openscad CLI)
+#   cad/tools/export.py, cad/tools/render.py   stdlib only (drive FreeCAD, Blender; openscad for R5)
 #   cad/tools/paint.py                         matplotlib + numpy + Pillow
 #   scripts/crop.py                            Pillow (PDF page crops with a measurement grid)
 #   scripts/zim.py                             libzim (inspect/verify the Kiwix ZIM library)

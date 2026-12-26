@@ -6,6 +6,7 @@
 // One build: the r5 cassette for a Peli host case - Pi 5, Raspberry Pi Touch Display 2 (5"),
 // Waveshare UPS HAT (B) with 2x18650 in 2S, Rii K06 keyboard, no air-quality sensor.
 // Every dimension is one value; there are no build switches. See docs/R5.md.
+// R7 is not here: its parameters are cad/r7/params.py (FreeCAD).
 
 $fn = 40;
 
@@ -675,38 +676,3 @@ assert(sqrt((R5_BTN_X-R5_CHG_X)^2 + (R5_BTN_Y-R5_CHG_Y)^2)
 // ---------------- rugged exterior ----------------
 
 module rrect(w, h, r) offset(r=r) offset(delta=-r) square([w, h]);
-
-// ---------------- r7 prototype: keyboard lid plate ----------------
-// R7 moves the main display into the cassette; this plate carries only the K06. Drawing coordinates
-// and the measured keyboard position stay shared with the R5 deck so the paint probe and this plate
-// cannot drift apart. z = 0 is the rear/tape face, z = 15 the visible front. Print visible-front
-// down; export.scad performs that flip.
-R7_LID_W = COVER_W;
-R7_LID_L = COVER_L;
-R7_LID_R = COVER_R;
-R7_LID_T = 15.0;                       // 4 mm behind the K06 + its 11 mm body, keys flush
-R7_LID_KB_SEAT_Z = 4.0;                // K06 underside above the rear/tape datum
-// R7's default full-face deck sits on the tray bosses 12 mm under the rim and is 17.92 mm thick
-// (Touch Display 2, 7" boss depth plus the 3 mm seat), so the glass and the deck's top face finish
-// 5.92 mm proud of the rim. Height is measured from the host floor, which is why the 8 mm foam pad
-// counts: the tray underside is R7_PAD above the floor, not on it.
-// Was 65 (glass at 8 + 65 + 5.92 = 78.92): the deck 4.5 mm PROUD of the 74.4 mm base rim is what
-// stopped the lid from closing. The rim now finishes at 63, the deck at 68.92, 5.48 mm under the rim.
-R7_TRAY_H = 55;                        // tray underside -> rim (r7_tray.scad's R7T_H)
-R7_PAD = 8;                            // closed-cell foam under the tray
-R7_DECK_Z = R7_TRAY_H - 12;            // 43, deck underside, tray coordinates
-R7_BASE_GLASS_Z = R7_DECK_Z + 17.92;   // 60.92 above the tray underside, 68.92 above the host floor
-R7_GLASS_HOST_Z = R7_PAD + R7_BASE_GLASS_Z;
-R7_CLOSED_CLEAR = HOST_BOT + HOST_LID - R7_LID_T - R7_GLASS_HOST_Z;
-// The deck has to pass under the base rim, or the lid lands on the display instead of the seal.
-assert(R7_GLASS_HOST_Z <= HOST_BOT - 1,
-       str("host ", HOST, ": R7 deck top at ", R7_GLASS_HOST_Z,
-           " mm is above the ", HOST_BOT, " mm base interior: shorten the tray"));
-assert(R7_LID_KB_SEAT_Z + KB_BODY[2] == R7_LID_T,
-       "R7 keyboard seat + 11 mm body must equal the plate's visible front");
-assert(R7_LID_T + 4 <= HOST_LID,
-       str("host ", HOST, ": R7 lid plate + service clearance needs ", R7_LID_T + 4,
-           " mm, lid is ", HOST_LID));
-assert(R7_CLOSED_CLEAR >= 5,
-       str("host ", HOST, ": only ", R7_CLOSED_CLEAR,
-           " mm between the R7 keyboard face and cassette display glass"));
