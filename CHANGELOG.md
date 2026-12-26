@@ -5,6 +5,13 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 
 ## [Unreleased]
 
+### Fixed
+
+- **R7 tray was mirrored against the deck.** The tray model flipped y and the decks did not, so two of
+  the six gusset inserts (x 14 and x 20) sat 6 mm off their deck screws and the vent grid missed the
+  Pi. The tray now uses the deck's orientation. Only `ktemata_r7_tray` changes; an already printed
+  tray does not match.
+
 ### Removed
 
 - **Perfboard and PCH carrier from R7.** R7 is one build: off-the-shelf electronics with the UPS
